@@ -51,14 +51,14 @@ export default function FitPicker({ title = "Vestibilità", variant = "default",
               key={key} type="button" disabled={!!reason} aria-pressed={on}
               title={reason || undefined}
               onClick={() => !reason && onChange(key)}
-              className={`flex-1 min-w-0 max-w-[112px] py-2 px-1.5 rounded-xl text-xs font-medium border transition-all ${
+              className={`flex-1 min-w-0 max-w-[112px] py-2 px-0.5 rounded-xl text-xs font-medium tracking-tight border transition-all ${
                 reason
                   ? "bg-gray-100 text-gray-300 border-dashed border-gray-200 line-through cursor-not-allowed"
-                  : on ? "bg-white text-gray-900 border-gray-900 ring-2 ring-gray-900 font-semibold" : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+                  : on ? "bg-white text-gray-900 border-gray-900 ring-2 ring-gray-900" : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
               }`}
             >
               <FitIcon kind={kind} fit={key} color={color} dim={!!reason} />
-              {reason ? "🔒 " : ""}{labels[key]}
+              <span className="block truncate">{reason ? "🔒 " : ""}{labels[key]}</span>
             </button>
           );
         })}

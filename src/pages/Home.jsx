@@ -476,7 +476,7 @@ export default function Home() {
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-8 pb-44 sm:pb-28">
-        <StepIndicator steps={stepItems} currentStep={stepIndex} onJump={(k) => goTo(k)} />
+        <StepIndicator steps={stepItems.filter((it) => it.key !== "result")} currentStep={stepIndex} onJump={(k) => goTo(k)} />
 
         <AnimatePresence mode="wait">
           <motion.div key={s.step} {...fadeVariant}>
