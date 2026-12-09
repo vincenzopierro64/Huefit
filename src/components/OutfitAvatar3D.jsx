@@ -354,7 +354,8 @@ function disposeGroup(group) {
   });
 }
 
-export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDressMode, height = 440 }) {
+// view: "front" | "back" → vista fissa (usata dalla modalità 2D), senza rotazione
+export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDressMode, height = 440, view = null }) {
   const mountRef = useRef(null);
   const stateRef = useRef(null);
   const [autoRotate, setAutoRotate] = useState(false);
@@ -366,7 +367,8 @@ export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDr
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#FFFFFF");
     const camera = new THREE.PerspectiveCamera(30, el.clientWidth / height, 0.1, 100);
-    camera.position.set(2.5, 2.35, 8.2); // vista 3/4
+    if (view) { camera.position.set(0, 2.0, 7.6); camera.lookAt(0, 1.78, 0); } // per il retro si gira l'omino, così la luce resta la stessa
+    else camera.position.set(2.5, 2.35, 8.2); // vista 3/4
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(el.clientWidth, height);
@@ -404,7 +406,9 @@ export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDr
     contact.rotation.x = -Math.PI / 2; contact.position.set(0, 0.003, 0.08); contact.renderOrder = 1;
     scene.add(contact);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
+    // vista fissa: nessun controllo, si disegna solo quando cambia qualcosa
+    const controls = view ? { update() {}, dispose() {}, autoRotate: false } : new OrbitControls(camera, renderer.domElement);
+    if (!view) {
     controls.target.set(0, 1.85, 0);
     controls.enablePan = false;
     controls.enableDamping = true;
@@ -414,18 +418,21 @@ export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDr
     controls.maxPolarAngle = Math.PI * 0.56;
     controls.autoRotateSpeed = 2.2;
     controls.update();
+    }
 
     let raf;
-    const loop = () => { controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
-    loop();
+    const draw = () => renderer.render(scene, camera);
+    const loop = () => { controls.update(); draw(); raf = requestAnimationFrame(loop); };
+    if (view) draw(); else loop();
     const ro = new ResizeObserver(() => {
       const w = el.clientWidth || 300;
       renderer.setSize(w, height);
       camera.aspect = w / height;
       camera.updateProjectionMatrix();
+      if (view) draw();
     });
     ro.observe(el);
-    stateRef.current = { scene, controls, figure: null };
+    stateRef.current = { scene, controls, figure: null, draw };
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -437,7 +444,7 @@ export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDr
       el.removeChild(renderer.domElement);
       stateRef.current = null;
     };
-  }, [height]);
+  }, [height, view]);
 
   // Ricostruisce il manichino quando cambiano colori o opzioni
   const key = JSON.stringify({ outfit, options, gender, isDressMode });
@@ -446,13 +453,16 @@ export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDr
     if (!st) return;
     if (st.figure) { st.scene.remove(st.figure); disposeGroup(st.figure); }
     st.figure = buildFigure(outfit, options, gender, isDressMode);
+    if (view === "back") st.figure.rotation.y = Math.PI;
     st.scene.add(st.figure);
+    if (view) st.draw();
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (stateRef.current) stateRef.current.controls.autoRotate = autoRotate;
   }, [autoRotate]);
 
+  if (view) return <div ref={mountRef} className="w-full rounded-xl overflow-hidden" style={{ height }} />;
   return (
     <div>
       <div ref={mountRef} className="w-full rounded-xl overflow-hidden" style={{ height }} />

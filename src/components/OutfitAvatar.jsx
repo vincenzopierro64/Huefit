@@ -36,19 +36,36 @@ export default function OutfitAvatar({ aside = null, ...props }) {
           </div>
         )}
       </div>
-      {/* Avatar a sinistra, anteprima dei colori accanto */}
-      <div className="flex gap-3 items-start">
-        <div className="flex-1 min-w-0">
-          {mode === "3d" ? (
-            <Suspense fallback={<div className="h-[440px] rounded-xl bg-gray-100 animate-pulse" />}>
-              <OutfitAvatar3D {...props} />
-            </Suspense>
-          ) : (
-            <OutfitAvatar2D {...props} bare />
-          )}
+      {mode === "2d" && webgl ? (
+        // 2D: lo stesso omino del 3D, fermo, visto davanti e dietro; anteprima dei colori sotto
+        <div>
+          <Suspense fallback={<div className="h-[340px] rounded-xl bg-gray-100 animate-pulse" />}>
+            <div className="grid grid-cols-2 gap-2">
+              {[["front", "Davanti"], ["back", "Dietro"]].map(([v, label]) => (
+                <figure key={v} className="m-0">
+                  <OutfitAvatar3D {...props} view={v} height={340} />
+                  <figcaption className="mt-1 text-center text-[11px] font-semibold text-gray-400 uppercase tracking-wider">{label}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </Suspense>
+          {aside && <div className="mt-4 pt-4 border-t border-gray-100 [&_.space-y-2\.5]:grid [&_.space-y-2\.5]:grid-cols-2 [&_.space-y-2\.5]:gap-x-4 [&_.space-y-2\.5]:space-y-0 [&_.space-y-2\.5]:gap-y-2.5">{aside}</div>}
         </div>
-        {aside && <div className="w-[38%] max-w-[220px] flex-shrink-0 pt-2">{aside}</div>}
-      </div>
+      ) : (
+        /* Avatar a sinistra, anteprima dei colori accanto */
+        <div className="flex gap-3 items-start">
+          <div className="flex-1 min-w-0">
+            {mode === "3d" ? (
+              <Suspense fallback={<div className="h-[440px] rounded-xl bg-gray-100 animate-pulse" />}>
+                <OutfitAvatar3D {...props} />
+              </Suspense>
+            ) : (
+              <OutfitAvatar2D {...props} bare />
+            )}
+          </div>
+          {aside && <div className="w-[38%] max-w-[220px] flex-shrink-0 pt-2">{aside}</div>}
+        </div>
+      )}
     </div>
   );
 }
