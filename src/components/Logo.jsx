@@ -1,6 +1,6 @@
-// Marchio HueFit: bottone sartoriale a quattro tinte + scritta "Huefit" (Hue sfumato, fit in corsivo)
+// Marchio HueFit: bottone sartoriale a quattro tinte + scritta "Huefit" (Hue sfumato, fit pieno)
 const R = "#E4572E", Y = "#F2C14E", T = "#2EC4B6", B = "#3A86FF";
-const SERIF = "'DM Serif Display', Georgia, serif";
+const SERIF = "'Nunito', 'Inter', sans-serif"; // carattere del marchio: Nunito nero, arrotondato
 
 export function ButtonMark({ size = 40, holes = "#111827", ring = "#ffffff" }) {
   return (
@@ -19,9 +19,9 @@ export function ButtonMark({ size = 40, holes = "#111827", ring = "#ffffff" }) {
 
 export function Wordmark({ size = 28, dark = false }) {
   return (
-    <span style={{ fontFamily: SERIF, fontSize: size, lineHeight: 1, whiteSpace: "nowrap", letterSpacing: 0 }} aria-label="HueFit">
-      <span style={{ fontFamily: SERIF, background: `linear-gradient(90deg,${R},${Y},${T},${B})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>Hue</span>
-      <span style={{ fontFamily: SERIF, fontStyle: "italic", color: dark ? "#ffffff" : "#111111" }}>fit</span>
+    <span style={{ fontFamily: SERIF, fontWeight: 900, fontSize: size, lineHeight: 1, whiteSpace: "nowrap", letterSpacing: "-0.02em" }} aria-label="HueFit">
+      <span style={{ fontFamily: SERIF, fontWeight: 900, background: `linear-gradient(90deg,${R},${Y},${T},${B})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>Hue</span>
+      <span style={{ fontFamily: SERIF, fontWeight: 900, color: dark ? "#ffffff" : "#111111" }}>fit</span>
     </span>
   );
 }

@@ -1,7 +1,7 @@
 {
   "name": "stileperfetto",
   "private": true,
-  "version": "3.5.0",
+  "version": "3.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,8 +10,8 @@
     "test": "esbuild tests/engine.test.mjs --bundle --platform=node --format=esm --alias:@=./src --loader:.jsx=jsx --outfile=tests/.engine.bundle.mjs --log-level=warning && node tests/.engine.bundle.mjs"
   },
   "dependencies": {
-    "@fontsource/dm-serif-display": "^5.3.1",
     "@fontsource/inter": "^5.1.0",
+    "@fontsource/nunito": "^5.3.1",
     "clsx": "^2.1.1",
     "framer-motion": "^11.16.4",
     "lucide-react": "^0.475.0",
