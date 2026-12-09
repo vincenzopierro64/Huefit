@@ -556,7 +556,7 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                   {RESULT_ORDER.filter((p) => applies(p, ctx) && !locked.includes(p)).map((p) => {
                     const rest = Object.fromEntries(Object.entries(outfit).filter(([k]) => k !== p));
                     const opts = options(p, ctx, rest, locked);

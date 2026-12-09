@@ -92,7 +92,9 @@ export function applies(piece, ctx) {
     case "socks": // niente calze con i sandali, calza invisibile con mocassini e pantalone corto
       return !female && (ctx.shoesStyle || "closed") !== "open" && ctx.shoeType !== "sandali" && !(ctx.shoeType === "mocassini" && ctx.pantsLength === "short");
     case "tie": return !female && (ctx.occasion === "formale" || ctx.occasion === "semiformale") && (ctx.topType || "shirt") === "shirt";
-    case "collant": return female && (ctx.shoesStyle || "closed") === "closed" && (ctx.occasion === "formale" || ctx.occasion === "semiformale");
+    // i collant esistono solo sotto gonna o vestito, con scarpe chiuse, nel formale e nel business casual
+    case "collant": return female && (ctx.outfitType === "dress" || ctx.bottomType === "gonna")
+      && (ctx.shoesStyle || "closed") === "closed" && (ctx.occasion === "formale" || ctx.occasion === "semiformale");
     case "bag": case "jewels": return female;
     default: return false;
   }

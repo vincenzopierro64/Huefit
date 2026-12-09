@@ -13,7 +13,7 @@ const ctxs = [];
 for (const gender of ["uomo","donna"]) for (const timeSlot of ["giorno","sera","misto"]) for (const occasion of ["formale","semiformale","casual"])
   for (const outfitType of gender === "donna" ? ["two_piece","dress"] : [null])
     for (const shoeType of TYPES(gender, occasion)) for (const pantsLength of (gender === "uomo" && occasion === "casual" ? ["long","short"] : ["long"]))
-      ctxs.push({ gender, timeSlot, occasion, outfitType, shoeType, ...shoeStyleOf(shoeType), topType: "shirt", pantsLength });
+      ctxs.push({ gender, timeSlot, occasion, outfitType, shoeType, ...shoeStyleOf(shoeType), topType: "shirt", pantsLength, bottomType: gender === "donna" ? "gonna" : "pants" });
 function check(ctx, start, out, tag) {
   checks++;
   for (const p of ["dress","top","bottom","shoes","jacket","socks","belt","hat","tie","collant","bag","jewels"]) {
