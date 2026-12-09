@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +44,7 @@ export default function StepIndicator({ steps, currentStep, onJump }) {
                       {st.dots.map((hex, j) => <span key={j} className="w-2.5 h-2.5 rounded-full border border-black/10" style={{ backgroundColor: hex }} />)}
                     </span>
                   )}
-                  <span className="w-full text-center [overflow-wrap:normal] whitespace-pre-line tracking-tight">{st.summary}</span>
+                  <FitText text={st.summary} />
                 </button>
               ) : (
                 <p className={cn("mt-1.5 -mx-1 text-center text-[10.5px] tracking-tight leading-tight [overflow-wrap:normal]",
@@ -60,5 +60,29 @@ export default function StepIndicator({ steps, currentStep, onJump }) {
         </div>
       )}
     </nav>
+  );
+}
+
+// Testo che resta sempre dentro il riquadro: se una parola è più larga, il carattere si rimpicciolisce quanto serve
+function FitText({ text }) {
+  const ref = useRef(null);
+  const [size, setSize] = useState(10.5);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = "10.5px";
+      let fs = 10.5;
+      while (fs > 7 && el.scrollWidth > el.clientWidth + 0.5) { fs -= 0.5; el.style.fontSize = fs + "px"; }
+      setSize(fs);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [text]);
+  return (
+    <span ref={ref} style={{ fontSize: size }}
+      className="block w-full overflow-hidden text-center whitespace-pre-line [overflow-wrap:normal] tracking-tight">{text}</span>
   );
 }
