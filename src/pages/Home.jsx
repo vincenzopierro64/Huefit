@@ -16,6 +16,7 @@ import ColorTypeSelector from "@/components/ColorTypeSelector";
 import OutfitExplanation from "@/components/OutfitExplanation";
 import { appliedRules, fixFits, fitRule, FITS, shoeTypes, shoeStyleOf, fitReason } from "@/engine/style";
 import FitPicker from "@/components/FitPicker";
+import ChoiceGroup from "@/components/ChoiceGroup";
 import { sortColors } from "@/engine/style";
 import GenderSelector from "@/components/GenderSelector";
 import TimeSlotSelector from "@/components/TimeSlotSelector";
@@ -254,17 +255,10 @@ export default function Home() {
     const skirt = piece === "bottom" && bottomIsSkirt;
     // per "Maglietta / Camicia" si sceglie subito il tipo, prima della vestibilità
     const typePick = piece === "top" && !avLocks.topType && (
-      <div className={`space-y-1.5 mb-3 ${center ? "text-center" : ""}`}>
-        <p className="text-xs font-medium text-gray-600">Che capo è?</p>
-        <div className={`flex gap-2 ${center ? "justify-center" : ""}`} role="radiogroup" aria-label="Tipo di capo superiore">
-          {[["shirt", "👔 Camicia"], ["tshirt", "👕 T-shirt"]].map(([k, l]) => (
-            <button key={k} type="button" role="radio" aria-checked={avFull.topType === k}
-              onClick={() => dispatch({ type: "avatar", value: { ...s.avatar, topType: k } })}
-              className={`min-h-[40px] px-4 rounded-xl text-sm font-medium border transition-all ${avFull.topType === k ? "bg-white text-gray-900 border-gray-900 ring-2 ring-gray-900 font-semibold" : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"}`}>
-              {l}
-            </button>
-          ))}
-        </div>
+      <div className="mb-3 text-left">
+        <ChoiceGroup label="Tipo di top" value={avFull.topType}
+          onChange={(k) => dispatch({ type: "avatar", value: { ...s.avatar, topType: k } })}
+          options={[{ key: "shirt", label: "👔 Camicia" }, { key: "tshirt", label: "👕 T-shirt" }]} />
       </div>
     );
     return (

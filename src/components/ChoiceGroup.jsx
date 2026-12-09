@@ -1,0 +1,55 @@
+// Selettore unico per tutta l'app (stesso aspetto ovunque):
+// fino a 3 opzioni → selettore segmentato a tutta larghezza; oltre → griglia di riquadri uguali, 3 per riga.
+// options: [{ key, label, icon? }]  (label può iniziare con un'emoji: "👔 Camicia")
+
+export const TILE_ON = "bg-white text-gray-900 border-gray-900 ring-2 ring-gray-900 font-medium";
+export const TILE_OFF = "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100";
+export const TILE_BASE = "min-w-0 flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl text-xs border transition-all active:scale-95";
+
+export function splitIcon(text) {
+  const m = /^(\S+)\s+(.+)$/.exec(text);
+  return m && !/\p{L}/u.test(m[1]) ? [m[1], m[2]] : [null, text];
+}
+
+export function Segmented({ options, value, onChange, label, className = "" }) {
+  return (
+    <div className={`flex gap-1 p-1 rounded-xl bg-gray-100 ${className}`} role="group" aria-label={label}>
+      {options.map(({ key, label: optLabel, icon }) => {
+        const [ic, name] = icon !== undefined ? [icon, optLabel] : splitIcon(optLabel);
+        const on = value === key;
+        return (
+          <button key={key} type="button" aria-pressed={on} onClick={() => onChange(key)}
+            className={`flex-1 min-w-0 flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-xs transition-all ${
+              on ? "bg-white text-gray-900 font-semibold shadow-sm ring-1 ring-black/5" : "text-gray-500 hover:text-gray-800"}`}>
+            {ic && <span aria-hidden="true">{ic}</span>}
+            <span className="truncate">{name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function ChoiceGroup({ label, options, value, onChange }) {
+  const tiles = options.length > 3;
+  return (
+    <div className="flex flex-col gap-1.5 min-w-0">
+      {label && <p className="text-xs font-medium text-gray-600">{label}</p>}
+      {tiles ? (
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label={label}>
+          {options.map(({ key, label: optLabel }) => {
+            const [icon, name] = splitIcon(optLabel); const on = value === key;
+            return (
+              <button key={key} type="button" aria-pressed={on} onClick={() => onChange(key)} className={`${TILE_BASE} ${on ? TILE_ON : TILE_OFF}`}>
+                {icon && <span className="text-lg leading-none" aria-hidden="true">{icon}</span>}
+                <span className="w-full truncate text-center">{name}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <Segmented options={options} value={value} onChange={onChange} label={label} />
+      )}
+    </div>
+  );
+}

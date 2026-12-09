@@ -2,6 +2,7 @@
 // options: { topType, topSleeves, jacketOpen, hatStyle, pantsLength, shoesStyle, heelType, heelOpen }
 
 import { SHOE_LABELS } from "@/engine/style";
+import ToggleGroup from "@/components/ChoiceGroup";
 
 const HAT_STYLES = [
   { key: "baseball", label: "⛹ Baseball" },
@@ -11,51 +12,6 @@ const HAT_STYLES = [
   { key: "bucket",   label: "🪣 Bucket" },
   { key: "cowboy",   label: "🤠 Cowboy" },
 ];
-
-// Separa l'eventuale emoji iniziale dal nome ("👔 Camicia" → ["👔", "Camicia"])
-function splitIcon(text) {
-  const m = /^(\S+)\s+(.+)$/.exec(text);
-  return m && !/\p{L}/u.test(m[1]) ? [m[1], m[2]] : [null, text];
-}
-
-// Fino a 3 opzioni: selettore segmentato a tutta larghezza. Oltre: griglia di riquadri uguali (3 per riga).
-function ToggleGroup({ label, options, value, onChange }) {
-  const tiles = options.length > 3;
-  return (
-    <div className="flex flex-col gap-1.5 min-w-0" role="group" aria-label={label}>
-      <p className="text-xs font-medium text-gray-600">{label}</p>
-      {tiles ? (
-        <div className="grid grid-cols-3 gap-2">
-          {options.map(({ key, label: optLabel }) => {
-            const [icon, name] = splitIcon(optLabel); const on = value === key;
-            return (
-              <button key={key} type="button" aria-pressed={on} onClick={() => onChange(key)}
-                className={`min-w-0 flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl text-xs border transition-all active:scale-95 ${
-                  on ? "bg-white text-gray-900 border-gray-900 ring-2 ring-gray-900 font-medium" : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"}`}>
-                {icon && <span className="text-lg leading-none" aria-hidden="true">{icon}</span>}
-                <span className="w-full truncate text-center">{name}</span>
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="flex gap-1 p-1 rounded-xl bg-gray-100">
-          {options.map(({ key, label: optLabel }) => {
-            const [icon, name] = splitIcon(optLabel); const on = value === key;
-            return (
-              <button key={key} type="button" aria-pressed={on} onClick={() => onChange(key)}
-                className={`flex-1 min-w-0 flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-xs transition-all ${
-                  on ? "bg-white text-gray-900 font-semibold shadow-sm ring-1 ring-black/5" : "text-gray-500 hover:text-gray-800"}`}>
-                {icon && <span aria-hidden="true">{icon}</span>}
-                <span className="truncate">{name}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function AvatarOptions({ options, onChange, gender, isDressMode, hasJacket, hasPants, hasHat, lockBottom = false, locks = {}, fitChoices = {}, shoeChoices = [] }) {
   const isFemale = gender === "donna";
@@ -68,18 +24,7 @@ export default function AvatarOptions({ options, onChange, gender, isDressMode, 
     <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm space-y-4">
       <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Personalizza i capi</p>
 
-      {/* Tipo top — nascosto in dress mode */}
-      {!isDressMode && !locks.topType && (
-        <ToggleGroup
-          label="Tipo di top"
-          value={options.topType}
-          onChange={(v) => set("topType", v)}
-          options={[
-            { key: "shirt",  label: "👔 Camicia" },
-            { key: "tshirt", label: "👕 T-shirt" },
-          ]}
-        />
-      )}
+      {/* Il tipo di top si sceglie nella scheda della maglietta (stesso selettore), qui non si ripete */}
 
       {/* Maniche — nascosto in dress mode */}
       {!isDressMode && !locks.topSleeves && (

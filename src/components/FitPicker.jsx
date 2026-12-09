@@ -1,3 +1,4 @@
+import { TILE_ON, TILE_OFF } from "@/components/ChoiceGroup";
 // Scelta della vestibilità di un capo: le opzioni non coerenti restano visibili ma disattivate, con il motivo
 const LABELS = {
   default: { aderente: "Aderente", regolare: "Regolare", oversize: "Oversize" },
@@ -54,7 +55,7 @@ export default function FitPicker({ title = "Vestibilità", variant = "default",
               className={`flex-1 min-w-0 py-2 px-0.5 rounded-xl text-xs font-medium tracking-tight border transition-all ${
                 reason
                   ? "bg-gray-100 text-gray-300 border-dashed border-gray-200 line-through cursor-not-allowed"
-                  : on ? "bg-white text-gray-900 border-gray-900 ring-2 ring-gray-900" : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+                  : on ? TILE_ON : TILE_OFF
               }`}
             >
               <FitIcon kind={kind} fit={key} color={color} dim={!!reason} />

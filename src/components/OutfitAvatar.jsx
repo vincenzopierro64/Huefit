@@ -1,3 +1,4 @@
+import { Segmented } from "@/components/ChoiceGroup";
 import { lazy, Suspense, useMemo, useState } from "react";
 import OutfitAvatar2D from "./OutfitAvatar2D";
 
@@ -21,19 +22,8 @@ export default function OutfitAvatar({ aside = null, ...props }) {
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Avatar outfit</h4>
         {webgl && (
-          <div className="flex rounded-full bg-gray-100 p-1" role="group" aria-label="Tipo di avatar">
-            {[["3d", "3D"], ["2d", "2D"]].map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={mode === k}
-                onClick={() => setMode(k)}
-                className={`min-h-[32px] px-4 rounded-full text-xs font-bold transition-colors ${mode === k ? "bg-gray-900 text-white" : "text-gray-500"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Segmented className="w-28" label="Tipo di avatar" value={mode} onChange={setMode}
+            options={[{ key: "3d", label: "3D" }, { key: "2d", label: "2D" }]} />
         )}
       </div>
       {mode === "2d" && webgl ? (
