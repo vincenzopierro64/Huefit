@@ -21,7 +21,7 @@ export default function StepIndicator({ steps, currentStep, onJump }) {
     return () => clearTimeout(t);
   }, [anyDone]);
   return (
-    <nav aria-label="Avanzamento" className="relative w-full mb-8 px-1" onClick={() => hint && setHint(false)}>
+    <nav aria-label="Avanzamento" className={cn("relative w-full px-1 transition-[margin]", hint ? "mb-14" : "mb-8")} onClick={() => hint && setHint(false)}>
       <ol className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
         {steps.map((st, i) => {
           const here = i === currentStep;

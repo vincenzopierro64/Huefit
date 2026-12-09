@@ -72,7 +72,13 @@ function reducer(s, a) {
     case "time": return s.timeSlot === a.value ? s : { ...s, timeSlot: a.value, ...clearColors };
     case "occasion": return s.occasion === a.value ? s : { ...s, occasion: a.value, ...clearColors };
     case "outfitType": return s.outfitType === a.value ? s : { ...s, outfitType: a.value, start: [], ...clearColors };
-    case "start": return { ...s, start: a.value, ...clearColors };
+    case "start": {
+      // i capi appena scelti ripartono da vestibilità regolare
+      const FIT = { top: "topFit", bottom: "bottomFit", jacket: "jacketFit" };
+      const avatar = { ...(s.avatar || {}) };
+      for (const p of a.value) if (!s.start.includes(p) && FIT[p]) avatar[FIT[p]] = "regolare";
+      return { ...s, start: a.value, avatar, ...clearColors };
+    }
     case "colorType": {
       const keep = a.piece === s.start[0] ? {} : Object.fromEntries(Object.entries(s.outfit).filter(([p]) => p === s.start[0]));
       return { ...s, colorType: { ...s.colorType, [a.piece]: a.value }, outfit: { ...keep }, second: Object.fromEntries(Object.entries(s.second).filter(([p]) => keep[p])), saved: false };
@@ -245,8 +251,23 @@ export default function Home() {
     const field = FIT_OF[piece];
     if (!field || isDress) return null;
     const skirt = piece === "bottom" && bottomIsSkirt;
+    // per "Maglietta / Camicia" si sceglie subito il tipo, prima della vestibilità
+    const typePick = piece === "top" && !avLocks.topType && (
+      <div className={`space-y-1.5 mb-3 ${center ? "text-center" : ""}`}>
+        <p className="text-xs font-medium text-gray-600">Che capo è?</p>
+        <div className={`flex gap-2 ${center ? "justify-center" : ""}`} role="radiogroup" aria-label="Tipo di capo superiore">
+          {[["shirt", "👔 Camicia"], ["tshirt", "👕 T-shirt"]].map(([k, l]) => (
+            <button key={k} type="button" role="radio" aria-checked={avFull.topType === k}
+              onClick={() => dispatch({ type: "avatar", value: { ...s.avatar, topType: k } })}
+              className={`min-h-[40px] px-4 rounded-xl text-sm font-medium border transition-all ${avFull.topType === k ? "bg-white text-gray-900 border-gray-900 ring-2 ring-gray-900 font-semibold" : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"}`}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
     return (
-      <FitPicker
+      <>{typePick}<FitPicker
         center={center}
         title={`Vestibilità ${piece === "top" ? (avFull.topType === "tshirt" ? "maglietta" : "camicia") : piece === "jacket" ? "giacca" : skirt ? "gonna" : "pantalone"}`}
         variant={piece === "jacket" ? "jacket" : skirt ? "skirt" : "default"}
@@ -255,7 +276,7 @@ export default function Home() {
         value={avFull[field]}
         choices={FITS.map((v) => ({ key: v, reason: fitReason(field, v, avFull, s.occasion, s.gender, fitHas) }))}
         onChange={(v) => dispatch({ type: "avatar", value: { ...s.avatar, ...fixFits({ ...avFull, [field]: v }, s.occasion, s.gender, fitHas, field) } })}
-      />
+      /></>
     );
   };
 
@@ -591,12 +612,18 @@ export default function Home() {
 
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
                   <p className="font-semibold mb-1">💡 Il codice di stile di questo outfit</p>
-                  <p className="text-amber-700 mb-3 text-xs">{getFashionRule(s.gender, isDress, s.occasion)}</p>
-                  <ul className="space-y-2 mb-3">
+                  <p className="text-amber-700 mb-3 text-xs">{getFashionRule(s.gender, isDress, s.occasion)} Tocca una regola per leggerla.</p>
+                  <ul className="space-y-0.5 mb-3">
                     {[...appliedRules({ ...ctx }, outfit), ...(fitHas.top || fitHas.bottom ? [fitRule(avFull, s.occasion, fitHas)] : [])].map((r) => (
-                      <li key={r.id} className="flex gap-2">
-                        <span aria-hidden="true" className="text-amber-500">✓</span>
-                        <span><span className="font-semibold">{r.title}.</span> <span className="text-amber-700">{r.text}</span></span>
+                      <li key={r.id}>
+                        <details className="group">
+                          <summary className="flex gap-2 items-start cursor-pointer list-none min-h-[32px] py-1">
+                            <span aria-hidden="true" className="text-amber-500">✓</span>
+                            <span className="flex-1 font-semibold">{r.title}</span>
+                            <span aria-hidden="true" className="text-amber-500 transition-transform group-open:rotate-180">⌄</span>
+                          </summary>
+                          <p className="pl-6 pb-1 text-amber-700">{r.text}</p>
+                        </details>
                       </li>
                     ))}
                   </ul>

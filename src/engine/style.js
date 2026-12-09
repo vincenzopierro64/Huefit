@@ -271,7 +271,10 @@ export function appliedRules(ctx, outfit, opts = {}) {
   if (counted.some((c) => !isTailorNeutral(c))) ids.push("accenti");
   if (counted.some(isStatement)) ids.push("protagonista");
   ids.push("armonia");
-  return ids.map((id) => ({ id, ...RULES[id] }));
+  // con la T-shirt i testi parlano di maglietta, non di camicia
+  const tee = ctx.topType === "tshirt";
+  const name = (t) => (tee ? t.replace(/La camicia/g, "La maglietta").replace(/camicia/g, "maglietta") : t);
+  return ids.map((id) => ({ id, title: name(RULES[id].title), text: name(RULES[id].text) }));
 }
 
 // ─────────────────────────────────────────────────────────────

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ALL_COLORS } from "@/components/colorEngine";
 
 // ─────────────────────────────────────────────────────────────
@@ -172,13 +173,18 @@ function buildDressNarrative({ occasion, dressColor, acc }) {
 }
 
 function Card({ text }) {
+  const [open, setOpen] = useState(false);
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
       <div className="px-5 py-4 border-b border-gray-50">
         <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider">✨ Perché funziona questo outfit</h4>
       </div>
       <div className="px-5 py-5">
-        <p className="text-sm text-gray-700 leading-relaxed">{text}</p>
+        <p className={`text-sm text-gray-700 leading-relaxed ${open ? "" : "line-clamp-3"}`}>{text}</p>
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
+          className="mt-2 min-h-[36px] text-sm font-semibold text-gray-900 underline underline-offset-4">
+          {open ? "Mostra meno" : "Leggi tutto"}
+        </button>
       </div>
     </div>
   );
