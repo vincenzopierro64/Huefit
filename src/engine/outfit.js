@@ -26,7 +26,7 @@ import {
   colorsGoTogether,
   cleanGarmentColors,
 } from "@/components/colorEngine";
-import { pairOK, outfitOK, timeAllows, sortForTime, isTailorNeutral, shoeColorAllowed } from "@/engine/style";
+import { pairOK, outfitOK, timeAllows, sortForTime, sortColors, isTailorNeutral, shoeColorAllowed } from "@/engine/style";
 
 export const OCCASIONS = ["formale", "semiformale", "casual"];
 export const STARTING_PIECES = ["top", "bottom", "shoes", "jacket"];
@@ -109,12 +109,12 @@ export function candidates(piece, ctx) {
     case "bottom": list = getPantsColors(o); break;
     case "shoes": list = getColorsForGarment(o, "shoes"); break;
     case "jacket": list = getColorsForGarment(o, "jacket"); break;
-    case "dress": return getDressColors(o, ctx.timeSlot);
+    case "dress": return sortColors(getDressColors(o, ctx.timeSlot));
     case "socks": list = SOCKS[o]; break;
     case "belt": list = BELTS[o]; break;
     case "hat": list = cleanGarmentColors(getHatColors(o, "grigio", "grigio")); break;
     case "tie": list = cleanGarmentColors(getTieColors(o)); break;
-    case "collant": return getCollantColors(o);
+    case "collant": return sortColors(getCollantColors(o));
     case "bag": list = getBorsaColors(o); break;
     case "jewels": return getGioielliColors(o);
     default: return [];

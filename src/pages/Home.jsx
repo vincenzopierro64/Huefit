@@ -16,6 +16,7 @@ import ColorTypeSelector from "@/components/ColorTypeSelector";
 import OutfitExplanation from "@/components/OutfitExplanation";
 import { appliedRules, fixFits, fitRule, FITS, shoeTypes, shoeStyleOf, fitReason } from "@/engine/style";
 import FitPicker from "@/components/FitPicker";
+import { sortColors } from "@/engine/style";
 import GenderSelector from "@/components/GenderSelector";
 import TimeSlotSelector from "@/components/TimeSlotSelector";
 import WomanGarmentType from "@/components/WomanGarmentType";
@@ -403,7 +404,7 @@ export default function Home() {
         {opts.length === 0 ? (
           <p className="text-center text-sm text-gray-400 py-6">Nessun abbinamento disponibile: torna indietro e cambia il colore precedente.</p>
         ) : (
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
             {opts.map((c) => (
               <ColorSwatch key={c} colorKey={c} selected={primary === c} onClick={() => dispatch({ type: "primary", piece, value: c })} />
             ))}
@@ -412,8 +413,8 @@ export default function Home() {
         {type === "bicolor" && primary && (
           <div>
             <p className="text-sm text-gray-500 text-center mb-3">Secondo colore per <span className="font-semibold text-gray-700">{ALL_COLORS[primary]?.label}</span></p>
-            <div className="flex flex-wrap justify-center gap-4">
-              {getCompatibleSecondColors(primary)
+            <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
+              {sortColors(getCompatibleSecondColors(primary))
                 .filter((c) => !(isDress && s.occasion === "formale" && ["bianco", "avorio", "panna", "crema", "champagne", "perla"].includes(c)))
                 .map((c) => (
                   <ColorSwatch key={c} colorKey={c} size="sm" selected={s.second[piece] === c} onClick={() => dispatch({ type: "secondary", piece, value: c })} />
@@ -545,10 +546,10 @@ export default function Home() {
                             <div className={c2 ? "w-1/2 h-full" : "w-full h-full"} style={{ backgroundColor: c1?.hex }} />
                             {c2 && <div className="w-1/2 h-full" style={{ backgroundColor: c2.hex }} />}
                           </div>
-                          <div>
+                          <div className="flex-1 min-w-0">
                             <p className="text-[10px] text-gray-400 uppercase tracking-wider">{p === "dress" ? "Vestito" : pieceLabel(p, ctx)}</p>
                             <p className="font-bold text-gray-800">{c1?.label}{c2 && <span className="text-gray-500 font-normal"> + {c2.label}</span>}</p>
-                            {FIT_OF[p] && <div className="mt-2 -ml-12 sm:ml-0">{fitPicker(p)}</div>}
+                            {FIT_OF[p] && <div className="mt-2 -ml-12 w-[calc(100%+3rem)] sm:ml-0 sm:w-full">{fitPicker(p)}</div>}
                           </div>
                         </div>
                       );

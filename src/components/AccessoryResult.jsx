@@ -1,3 +1,4 @@
+import { sortColors } from "@/engine/style";
 import { useState } from "react";
 import { ALL_COLORS, getCompatibleSecondColors } from "./colorEngine";
 import ColorSwatch from "./ColorSwatch";
@@ -50,7 +51,7 @@ export default function AccessoryResult({
       {extra && <div className="mb-4">{extra}</div>}
 
       {/* Colore primario */}
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
         {optional && (
           <button
             type="button"
@@ -86,8 +87,8 @@ export default function AccessoryResult({
             Secondo colore da abbinare a{" "}
             <span className="font-semibold text-gray-700">{ALL_COLORS[selectedColor]?.label}</span>
           </p>
-          <div className="flex flex-wrap gap-3">
-            {getCompatibleSecondColors(selectedColor).map((colorKey) => (
+          <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
+            {sortColors(getCompatibleSecondColors(selectedColor)).map((colorKey) => (
               <ColorSwatch
                 key={colorKey}
                 colorKey={colorKey}

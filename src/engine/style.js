@@ -103,9 +103,14 @@ export function timeAllows(piece, k, ctx) {
   return true;
 }
 /** Di sera i colori più scuri vengono proposti per primi */
-export function sortForTime(list, piece, ctx) {
-  if (ctx.timeSlot !== "sera" || !["jacket", "bottom", "top", "dress", "shoes"].includes(piece)) return list;
-  return [...list].sort((a, b) => L(a) - L(b));
+// Ordine della palette: per famiglie, come le presenterebbe un sarto (prima i neutri,
+// poi blu, terra, verdi e infine i colori d'accento), ognuna dal più scuro al più chiaro.
+const FAMILY_ORDER = { grigi: 0, bianchi: 0, blu: 1, terra: 2, verdi: 3, rossi: 4, rosa: 5, viola: 6, caldi: 7, altro: 8 };
+export function sortColors(list) {
+  return [...list].sort((a, b) => (FAMILY_ORDER[group(a)] - FAMILY_ORDER[group(b)]) || (L(a) - L(b)));
+}
+export function sortForTime(list) {
+  return sortColors(list);
 }
 
 // ─────────────────────────────────────────────────────────────

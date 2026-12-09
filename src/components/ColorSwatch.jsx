@@ -24,7 +24,7 @@ export default function ColorSwatch({ colorKey, selected, onClick, size = "md", 
       aria-pressed={!!selected}
       aria-label={`Colore ${color.label}`}
       className={cn(
-        "flex flex-col items-center gap-1.5 group transition-all duration-200",
+        "w-full flex flex-col items-center gap-1.5 group transition-all duration-200",
         disabled && "opacity-35 cursor-not-allowed"
       )}
     >
@@ -53,7 +53,7 @@ export default function ColorSwatch({ colorKey, selected, onClick, size = "md", 
       <span
         className={cn(
           textSize,
-          "font-medium text-center leading-tight max-w-[70px]",
+          "w-full font-medium text-center leading-tight min-h-[2lh] line-clamp-2 break-words hyphens-auto",
           selected ? "text-gray-900" : "text-gray-500 group-hover:text-gray-700"
         )}
       >
