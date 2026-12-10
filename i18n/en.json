@@ -382,7 +382,6 @@
 "🍂 Mezza stagione": "🍂 Spring / Autumn",
 "Uso solo i capi che hai segnato per primavera e autunno. I colori tipici sono intermedi e terrosi.": "I only use the garments you marked for spring and autumn. Typical colors are mid-tones and earthy.",
 "🏖️ Estate": "🏖️ Summer",
-"Uso solo i capi che hai segnato per l'estate, con le maniche corte. I colori tipici sono chiari e freschi.": "I only use the garments you marked for summer. Typical colors are light and fresh.",
 "un top o un vestito": "a top or a dress",
 "un top": "a top",
 "un pantalone o una gonna": "trousers or a skirt",
@@ -603,5 +602,7 @@
 "Vestibilità pantalone": "Trousers fit",
 "Altro suggerimento": "Another suggestion",
 "Suggeriscimi": "Suggest",
-"Aggiungi capo": "Add garment"
+"Aggiungi capo": "Add garment",
+"Rendi disponibile": "Make available",
+"Uso solo i capi che hai segnato per l'estate. I colori tipici sono chiari e freschi.": "I only use the garments you marked for summer. Typical colors are light and fresh."
 }

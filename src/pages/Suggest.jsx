@@ -166,7 +166,7 @@ export default function Suggest() {
                     </div>
                     <button type="button" onClick={() => unavailable(p, it)}
                       className="shrink-0 min-h-[36px] px-2.5 rounded-lg border border-gray-200 bg-gray-50 text-[11px] font-semibold text-gray-600 hover:bg-gray-100 leading-tight">
-                      Non<br />disponibile
+                      Non disponibile
                     </button>
                   </li>
                 );

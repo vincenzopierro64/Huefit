@@ -31,7 +31,7 @@ export const TIMESLOTS = [
 export const SEASONS_SUGGEST = [
   { key: "inverno", label: "❄️ Inverno", text: "Uso solo i capi che nel guardaroba hai segnato per l'inverno. I colori tipici della stagione sono profondi e caldi.", exLabel: "Colori tipici", examples: ["blu_navy", "antracite", "grigio", "bordeaux", "borgogna", "prugna", "verde_bosco", "cioccolato", "marrone", "cammello"] },
   { key: "mezza", label: "🍂 Mezza stagione", text: "Uso solo i capi che hai segnato per primavera e autunno. I colori tipici sono intermedi e terrosi.", exLabel: "Colori tipici", examples: ["jeans", "blu", "tortora", "beige", "cammello", "verde_oliva", "verde_salvia", "senape", "ruggine", "rosa_antico"] },
-  { key: "estate", label: "🏖️ Estate", text: "Uso solo i capi che hai segnato per l'estate, con le maniche corte. I colori tipici sono chiari e freschi.", exLabel: "Colori tipici", examples: ["bianco", "panna", "sabbia", "celeste", "azzurro", "turchese", "verde_menta", "giallo_pastello", "rosa_pastello", "corallo"] },
+  { key: "estate", label: "🏖️ Estate", text: "Uso solo i capi che hai segnato per l'estate. I colori tipici sono chiari e freschi.", exLabel: "Colori tipici", examples: ["bianco", "panna", "sabbia", "celeste", "azzurro", "turchese", "verde_menta", "giallo_pastello", "rosa_pastello", "corallo"] },
 ];
 export const SEASON_OF_MONTH = (m) => (m === 11 || m <= 1 ? "inverno" : m >= 5 && m <= 7 ? "estate" : "mezza");
 

@@ -1,12 +1,20 @@
 // Lingue di HueFit. I testi nel codice sono in italiano: il plugin di build li avvolge in __t()/__tt()
 // e qui li traduco con il dizionario della lingua scelta (se una frase manca, resta in italiano).
 import en from "../i18n/en.json";
+import es from "../i18n/es.json";
+import fr from "../i18n/fr.json";
+import de from "../i18n/de.json";
+import pt from "../i18n/pt.json";
 
 export const LANGS = [
   { code: "it", name: "Italiano", flag: "🇮🇹" },
   { code: "en", name: "English", flag: "🇬🇧" },
+  { code: "es", name: "Español", flag: "🇪🇸" },
+  { code: "fr", name: "Français", flag: "🇫🇷" },
+  { code: "de", name: "Deutsch", flag: "🇩🇪" },
+  { code: "pt", name: "Português", flag: "🇵🇹" },
 ];
-const DICTS = { en };
+const DICTS = { en, es, fr, de, pt };
 const KEY = "huefit_lingua";
 
 function detect() {

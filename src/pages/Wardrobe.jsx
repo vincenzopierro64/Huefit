@@ -188,7 +188,7 @@ export default function Wardrobe() {
                     </button>
                     {it.unavailable && (
                       <button type="button" onClick={() => setAvailable(it.id, true)}
-                        className="shrink-0 min-h-[36px] px-2.5 rounded-lg bg-gray-900 text-white text-[11px] font-semibold leading-tight">Rendi<br />disponibile</button>
+                        className="shrink-0 min-h-[36px] px-2.5 rounded-lg bg-gray-900 text-white text-[11px] font-semibold leading-tight max-w-[92px]">Rendi disponibile</button>
                     )}
                   </li>
                 ))}
