@@ -15,7 +15,7 @@ import { ALL_COLORS, colorsGoTogether } from "@/components/colorEngine";
 
 // ── Attributi misurati del colore (CIE L*a*b*) ──
 const LAB = {};
-function lab(k) {
+export function lab(k) {
   if (LAB[k]) return LAB[k];
   const hex = ALL_COLORS[k]?.hex;
   if (!hex) return (LAB[k] = { L: 50, C: 0, h: 0 });

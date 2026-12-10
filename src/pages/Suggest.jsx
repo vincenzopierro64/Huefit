@@ -1,0 +1,138 @@
+import { useMemo, useState, useRef } from "react";
+import { Link } from "react-router-dom";
+import { Sparkles, RefreshCw, SlidersHorizontal } from "lucide-react";
+import { ALL_COLORS } from "@/components/colorEngine";
+import ChoiceGroup from "@/components/ChoiceGroup";
+import { MultiDot } from "@/components/AccessoryResult";
+import OutfitAvatar from "@/components/OutfitAvatar";
+import OutfitPreview from "@/components/OutfitPreview";
+import { appliedRules, shoeStyleOf } from "@/engine/style";
+import { suggest, PALETTES, TEMPS, SEASON_OF_MONTH } from "@/engine/suggest";
+import { useWardrobe } from "@/lib/wardrobe";
+import { itemName } from "@/pages/Wardrobe";
+
+const KEY = "huefit_suggerimento_v1";
+const loadPrefs = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
+const LABEL = { top: "Top", bottom: "Sotto", jacket: "Giacca", shoes: "Scarpe", dress: "Vestito", belt: "Cintura", socks: "Calzini", tie: "Cravatta", hat: "Cappello", bag: "Borsa" };
+const SHOW = ["jacket", "dress", "top", "tie", "belt", "bottom", "socks", "shoes", "bag", "hat"];
+
+function previewOf(items) {
+  const c = (p, i) => items[p]?.colors[i] || null;
+  const k = (name, p) => ({ [`${name}_color`]: c(p, 0), [`${name}_color2`]: c(p, 1), [`${name}_color3`]: c(p, 2) });
+  return { ...(items.dress ? k("top", "dress") : k("top", "top")), ...k("pants", "bottom"), ...k("shoes", "shoes"), ...k("socks", "socks"),
+    ...k("belt", "belt"), ...k("jacket", "jacket"), ...k("hat", "hat"), ...k("tie", "tie"), borsa_color: c("bag", 0) };
+}
+
+export default function Suggest() {
+  const w = useWardrobe();
+  const saved = loadPrefs();
+  const [cfg, setCfg] = useState({ occasion: "casual", timeSlot: "giorno", season: SEASON_OF_MONTH(new Date().getMonth()), palette: "any", temp: "any", ...saved });
+  const [res, setRes] = useState(null);
+  const [idx, setIdx] = useState(0);
+  const top = useRef(null);
+  const set = (patch) => { const n = { ...cfg, ...patch }; setCfg(n); setRes(null); try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* */ } };
+  const gender = w.gender;
+
+  const run = () => { setRes(suggest(w.items, { gender, ...cfg })); setIdx(0); setTimeout(() => top.current?.scrollIntoView({ behavior: "smooth" }), 50); };
+  const cur = res?.outfits[idx % Math.max(1, res.outfits.length)];
+  const avatarOpts = useMemo(() => {
+    if (!cur) return null;
+    const it = cur.items, shoeType = it.shoes?.sub || "sneakers";
+    return { topType: it.top?.sub || "shirt", topSleeves: cfg.season === "estate" && cfg.occasion === "casual" ? "short" : "long", jacketOpen: false,
+      hatStyle: "fedora", pantsLength: "long", shoeType, ...shoeStyleOf(shoeType), heelOpen: "closed", bottomType: it.bottom?.sub === "gonna" ? "gonna" : "pants",
+      topFit: it.top?.fit || "regolare", bottomFit: it.bottom?.fit || "regolare", jacketFit: it.jacket?.fit || "regolare" };
+  }, [cur, cfg.season, cfg.occasion]);
+
+  if (!gender || w.items.length < 3) return (
+    <div className="max-w-2xl mx-auto px-4 py-10 text-center space-y-3">
+      <p className="text-5xl">🧺</p>
+      <h1 className="text-xl font-bold text-gray-900">Prima riempi il guardaroba</h1>
+      <p className="text-sm text-gray-500">Per suggerirti un outfit servono i tuoi capi: almeno un top, un pantalone o una gonna e un paio di scarpe.</p>
+      <Link to="/Wardrobe" className="inline-flex min-h-[48px] items-center rounded-2xl bg-gray-900 px-6 font-semibold text-white">Vai al guardaroba</Link>
+    </div>
+  );
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
+      <div className="text-center">
+        <h1 className="text-xl font-bold text-gray-900">Suggeriscimi un outfit ✨</h1>
+        <p className="text-sm text-gray-500 mt-1">Scelgo tra i {w.items.length} capi del tuo guardaroba solo quelli che stanno bene insieme.</p>
+      </div>
+      <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-4">
+        <ChoiceGroup label="Occasione" value={cfg.occasion} onChange={(v) => set({ occasion: v })}
+          options={[{ key: "formale", label: "🎩 Formale" }, { key: "semiformale", label: "💼 Business" }, { key: "casual", label: "👟 Casual" }]} />
+        <ChoiceGroup label="Fascia oraria" value={cfg.timeSlot} onChange={(v) => set({ timeSlot: v })}
+          options={[{ key: "giorno", label: "☀️ Giorno" }, { key: "sera", label: "🌙 Sera" }, { key: "misto", label: "🌅 Versatile" }]} />
+        <ChoiceGroup label="Stagione" value={cfg.season} onChange={(v) => set({ season: v })} options={[{ key: "inverno", label: "Inverno" }, { key: "mezza", label: "Mezza stagione" }, { key: "estate", label: "Estate" }]} />
+        <div>
+          <ChoiceGroup label="Tipologia di colori" value={cfg.palette} onChange={(v) => set({ palette: v })} options={PALETTES} />
+          <p className="text-xs text-gray-500 mt-2">{PALETTES.find((p) => p.key === cfg.palette)?.text}</p>
+        </div>
+        <ChoiceGroup label="Temperatura dei colori" value={cfg.temp} onChange={(v) => set({ temp: v })} options={TEMPS} />
+        <button type="button" onClick={run} className="w-full min-h-[52px] rounded-2xl bg-gray-900 text-white font-semibold flex items-center justify-center gap-2 shadow-md">
+          <Sparkles className="w-5 h-5" /> Suggeriscimi un outfit
+        </button>
+      </div>
+
+      <div ref={top} className="scroll-mt-16" />
+      {res && !cur && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-800">
+          <p>{res.reason}</p>
+          <Link to="/Wardrobe" className="inline-block mt-2 font-semibold underline">Aggiungi capi al guardaroba</Link>
+        </div>
+      )}
+      {cur && (
+        <>
+          <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Il tuo outfit</h2>
+              <span className="text-xs text-gray-500">{(idx % res.outfits.length) + 1} di {res.outfits.length}</span>
+            </div>
+            <ul className="divide-y divide-gray-100">
+              {SHOW.filter((p) => cur.items[p]).map((p) => {
+                const it = cur.items[p];
+                return (
+                  <li key={p} className="flex items-center gap-3 py-2.5">
+                    <MultiDot colors={it.colors} className="w-8 h-8 shadow-sm" />
+                    <div className="min-w-0">
+                      <p className="text-[10px] text-gray-400 uppercase tracking-wider">{LABEL[p]}</p>
+                      <p className="font-semibold text-gray-800 leading-snug">{itemName(it)} · {it.colors.map((c) => ALL_COLORS[c]?.label).join(" + ")}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="flex gap-3 mt-4">
+              <button type="button" onClick={() => top.current?.parentElement?.scrollIntoView({ behavior: "smooth" })}
+                className="flex-1 min-h-[48px] rounded-2xl border border-gray-200 bg-white text-gray-700 font-semibold flex items-center justify-center gap-2">
+                <SlidersHorizontal className="w-4 h-4" /> Impostazioni
+              </button>
+              <button type="button" disabled={res.outfits.length < 2} onClick={() => setIdx((i) => i + 1)}
+                className="flex-[2] min-h-[48px] rounded-2xl bg-gray-900 text-white font-semibold flex items-center justify-center gap-2 disabled:bg-gray-300">
+                <RefreshCw className="w-4 h-4" /> Altro suggerimento
+              </button>
+            </div>
+          </div>
+
+          <OutfitAvatar key={idx} outfit={previewOf(cur.items)} options={avatarOpts} gender={gender} isDressMode={!!cur.items.dress}
+            aside={<OutfitPreview compact outfit={previewOf(cur.items)} isDressMode={!!cur.items.dress} isFemale={gender === "donna"}
+              bottomLabel={cur.items.bottom?.sub === "gonna" ? "Gonna" : "Pantalone"} topLabel={cur.items.top?.sub === "tshirt" ? "Maglietta" : "Camicia"} />} />
+
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
+            <p className="font-semibold mb-2">💡 Perché funziona</p>
+            <ul className="space-y-0.5">
+              {appliedRules(cur.ctx, cur.outfit).map((r) => (
+                <li key={r.id}>
+                  <details className="group">
+                    <summary className="cursor-pointer list-none py-1 font-medium">• {r.title}</summary>
+                    <p className="text-xs text-amber-700 pl-3 pb-1">{r.text}</p>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

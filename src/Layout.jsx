@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export default function Layout({ children, currentPageName }) {
     const navigate = useNavigate();
-  const showBack = currentPageName === "Favorites" || currentPageName === "Wardrobe" || !currentPageName;
+  const showBack = currentPageName === "Favorites" || currentPageName === "Wardrobe" || currentPageName === "Suggest" || !currentPageName;
   // Già in Home: il tocco su Home o sul logo chiede se ricominciare l'outfit in corso
   const homeTap = (e) => {
     if (currentPageName === "Home") { e.preventDefault(); window.dispatchEvent(new CustomEvent("outfit-reset")); }

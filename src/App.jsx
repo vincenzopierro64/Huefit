@@ -4,6 +4,7 @@ import Layout from "./Layout.jsx";
 import Home from "./pages/Home";
 import Favorites from "./pages/Favorites";
 import Wardrobe from "./pages/Wardrobe";
+import Suggest from "./pages/Suggest";
 
 function PageNotFound() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/Home" element={wrap("Home", <Home />)} />
         <Route path="/Favorites" element={wrap("Favorites", <Favorites />)} />
         <Route path="/Wardrobe" element={wrap("Wardrobe", <Wardrobe />)} />
+        <Route path="/Suggest" element={wrap("Suggest", <Suggest />)} />
         <Route path="*" element={wrap("", <PageNotFound />)} />
       </Routes>
       <Toaster position="top-center" richColors closeButton />

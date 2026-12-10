@@ -1,4 +1,5 @@
 import Logo from "@/components/Logo";
+import { Link } from "react-router-dom";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowLeft, RotateCcw, Heart, Sparkles } from "lucide-react";
@@ -39,6 +40,7 @@ const DEFAULT_AVATAR = {
 };
 
 const INITIAL = {
+  mode: null,       // null = schermata iniziale; "manual" = combinazione manuale
   step: "gender",
   gender: null,
   timeSlot: null,
@@ -69,6 +71,7 @@ function reducer(s, a) {
   switch (a.type) {
     case "hydrate": return { ...INITIAL, ...a.state, avatar: { ...DEFAULT_AVATAR, ...(a.state.avatar || {}) } };
     case "goto": return { ...s, step: a.step };
+    case "mode": return { ...s, mode: a.value };
     case "gender":
       if (s.gender === a.value) return s;
       return { ...s, gender: a.value, outfitType: a.value === "uomo" ? "two_piece" : null, start: [], ...clearColors, avatar: { ...s.avatar, bottomType: "pants" } };
@@ -215,7 +218,7 @@ export default function Home() {
   // Tocco su Home o sul logo mentre si è già in Home: se c'è un outfit in corso si chiede conferma
   const [askReset, setAskReset] = useState(false);
   useEffect(() => {
-    const h = () => { if (s.step !== "gender" || s.gender) setAskReset(true); };
+    const h = () => { if (s.step !== "gender" || s.gender) setAskReset(true); else if (s.mode) dispatch({ type: "reset" }); };
     window.addEventListener("outfit-reset", h);
     return () => window.removeEventListener("outfit-reset", h);
   });
@@ -237,8 +240,9 @@ export default function Home() {
     }
     try { window.scrollTo({ top: 0, behavior: "instant" }); } catch { /* ignore */ }
   }
-  function doReset() {
+  function doReset(keepMode = false) {
     dispatch({ type: "reset" });
+    if (keepMode === true) dispatch({ type: "mode", value: "manual" });
     try { sessionStorage.removeItem(STORAGE_KEY); window.history.replaceState({ ...(window.history.state || {}), sp: "gender", prev: null }, ""); } catch { /* ignore */ }
     try { window.scrollTo({ top: 0 }); } catch { /* ignore */ }
   }
@@ -474,6 +478,25 @@ export default function Home() {
         </div>
       </div>}
 
+      {!s.mode && s.step === "gender" ? (
+        <div className="max-w-2xl mx-auto px-4 py-8 pb-28 space-y-4">
+          <h2 className="text-xl font-bold text-gray-900 text-center">Come vuoi creare il tuo outfit?</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Link to="/Suggest" className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-900 bg-gray-900 text-white shadow-lg active:scale-[0.98] transition-transform">
+              <span className="text-4xl">✨</span>
+              <span className="text-lg font-bold">Suggeriscimi un outfit</span>
+              <span className="text-sm text-gray-300">Scelgo io tra i capi del tuo guardaroba, secondo occasione, stagione e tipologia di colori.</span>
+            </Link>
+            <button type="button" onClick={() => dispatch({ type: "mode", value: "manual" })}
+              className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 hover:border-gray-400 active:scale-[0.98] transition-all">
+              <span className="text-4xl">🎨</span>
+              <span className="text-lg font-bold">Combinazione manuale</span>
+              <span className="text-sm text-gray-500">Scegli tu capi e colori: l'app ti propone gli abbinamenti corretti per il resto.</span>
+            </button>
+          </div>
+          <Link to="/Wardrobe" className="block text-center text-sm font-semibold text-gray-600 underline min-h-[44px] pt-2">Gestisci il tuo guardaroba</Link>
+        </div>
+      ) : (<>
       {/* Barra di navigazione */}
       <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-sm border-t border-gray-100" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
@@ -672,7 +695,7 @@ export default function Home() {
                     className="flex-1 inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white rounded-full h-12 text-base font-semibold disabled:opacity-50">
                     <Heart className="w-4 h-4" /> {s.saved ? "Salvato" : "Salva nei Preferiti"}
                   </button>
-                  <button type="button" onClick={doReset}
+                  <button type="button" onClick={() => doReset(true)}
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-full h-12 text-base font-semibold border-2 border-gray-200 bg-white text-gray-900 hover:bg-gray-50">
                     <RotateCcw className="w-4 h-4" /> Nuova Configurazione
                   </button>
@@ -682,6 +705,7 @@ export default function Home() {
           </motion.div>
         </AnimatePresence>
       </div>
+      </>)}
     </div>
   );
 }

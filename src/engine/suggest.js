@@ -1,0 +1,151 @@
+// Suggerimento di outfit dal guardaroba: combina solo capi adatti e tiene gli outfit che rispettano tutto il codice di stile.
+import { applies, candidates, compatible, isRequired, ORDER } from "@/engine/outfit";
+import { violations, multiOK, shoeTypes, shoeStyleOf, fitOptions, isTailorNeutral, isStatement, lab, group } from "@/engine/style";
+
+export const PALETTES = [
+  { key: "any", label: "🎲 Qualsiasi", text: "Qualsiasi abbinamento corretto" },
+  { key: "classico", label: "🤍 Classico", text: "Solo neutri: blu navy, grigi, beige, bianco" },
+  { key: "tono", label: "🎚️ Tono su tono", text: "Un colore in più sfumature" },
+  { key: "armonioso", label: "🌈 Armonioso", text: "Colori vicini sulla ruota (blu e verde, beige e marrone)" },
+  { key: "contrasto", label: "☯️ A contrasto", text: "Colori complementari (navy e ruggine)" },
+  { key: "vivace", label: "🔥 Vivace", text: "Almeno un colore pieno e saturo" },
+  { key: "pastello", label: "🍬 Pastello", text: "Tinte chiare e morbide" },
+  { key: "terroso", label: "🍂 Terroso", text: "Marroni, cammello, oliva, ruggine" },
+];
+export const TEMPS = [
+  { key: "any", label: "Indifferente" }, { key: "caldo", label: "🔆 Caldo" }, { key: "freddo", label: "❄️ Freddo" },
+];
+export const SEASON_OF_MONTH = (m) => (m === 11 || m <= 1 ? "inverno" : m >= 5 && m <= 7 ? "estate" : "mezza");
+
+// ── Misure di colore ──
+const chroma = (k) => lab(k).C, hue = (k) => lab(k).h, light = (k) => lab(k).L;
+const chromatic = (k) => chroma(k) >= 14 && !["bianchi", "grigi"].includes(group(k));
+const hueDist = (a, b) => { const d = Math.abs(hue(a) - hue(b)) % 360; return d > 180 ? 360 - d : d; };
+const EARTH = new Set(["terra"]);
+const isEarth = (k) => EARTH.has(group(k)) || ["verde_oliva", "verde_militare", "ruggine", "terracotta", "senape", "ocra", "cannella", "mattone", "cammello", "cognac", "cuoio", "tabacco"].includes(k);
+const warm = (k) => { const h = hue(k); return h < 95 || h > 330; };
+
+/** La palette dell'outfit corrisponde alla tipologia scelta? */
+export function matchesPalette(colors, key) {
+  const ch = [...new Set(colors.filter(chromatic))];
+  switch (key) {
+    case "classico": return colors.every((c) => isTailorNeutral(c) || ["bianchi", "grigi"].includes(group(c))) && !colors.some(isStatement);
+    case "tono": {
+      const g = new Set(ch.map(group));
+      return ch.length >= 2 && g.size === 1;
+    }
+    case "armonioso": return ch.length >= 2 && new Set(ch.map(group)).size >= 2 && ch.every((a) => ch.every((b) => hueDist(a, b) <= 75));
+    case "contrasto": return ch.some((a) => ch.some((b) => hueDist(a, b) >= 130));
+    case "vivace": return colors.some(isStatement) || ch.filter((c) => chroma(c) >= 45).length >= 2;
+    case "pastello": return ch.some((c) => group(c) !== "terra" && light(c) >= 70 && chroma(c) <= 40) && ch.every((c) => chroma(c) <= 45);
+    case "terroso": return colors.filter(isEarth).length >= 2 && !ch.some((c) => !isEarth(c) && chroma(c) >= 30);
+    default: return true;
+  }
+}
+export function matchesTemp(colors, t) {
+  const ch = colors.filter(chromatic);
+  if (t === "caldo") return ch.length > 0 && ch.every(warm);
+  if (t === "freddo") return ch.length > 0 && ch.every((c) => !warm(c));
+  return true;
+}
+
+// ── Capi adatti all'occasione ──
+function itemCtx(base, it) {
+  const c = { ...base };
+  if (it.piece === "top") c.topType = it.sub || "shirt";
+  if (it.piece === "bottom") c.bottomType = it.sub === "gonna" ? "gonna" : "pants";
+  if (it.piece === "shoes") Object.assign(c, { shoeType: it.sub, ...shoeStyleOf(it.sub) });
+  return c;
+}
+function fitsOccasion(it, base) {
+  const ctx = itemCtx(base, it);
+  if (it.piece === "top" && it.sub === "tshirt" && base.occasion !== "casual") return false;
+  if (it.piece === "shoes" && !shoeTypes(base.gender, base.occasion).includes(it.sub)) return false;
+  if (["top", "bottom", "jacket"].includes(it.piece) && base.occasion !== "casual" && it.fit === "oversize") return false;
+  const pieceKey = it.piece;
+  return candidates(pieceKey, ctx).includes(it.colors[0]);
+}
+
+const FIT = { top: "topFit", bottom: "bottomFit", jacket: "jacketFit" };
+
+/**
+ * Restituisce { outfits, reason }. Ogni outfit: { items: {pezzo: capo}, ctx, outfit: {pezzo: colore}, colors }
+ * opts: { gender, occasion, timeSlot, season, palette, temp }
+ */
+export function suggest(wardrobe, opts) {
+  const { gender, occasion, timeSlot, season, palette = "any", temp = "any" } = opts;
+  const female = gender === "donna";
+  const inSeason = wardrobe.filter((it) => (it.seasons || []).includes(season) && it.colors?.length);
+  const base = { gender, occasion, timeSlot, pantsLength: "long", topSleeves: season === "estate" ? "short" : "long" };
+  const pool = (p) => inSeason.filter((it) => it.piece === p && fitsOccasion(it, { ...base, outfitType: p === "dress" ? "dress" : "two_piece" }));
+  const P = Object.fromEntries(["top", "bottom", "jacket", "shoes", "dress", "belt", "socks", "tie", "hat", "bag"].map((p) => [p, pool(p)]));
+
+  const shapes = [];
+  for (const sh of P.shoes) {
+    for (const t of P.top) for (const b of P.bottom) shapes.push({ top: t, bottom: b, shoes: sh });
+    if (female) for (const d of P.dress) shapes.push({ dress: d, shoes: sh });
+  }
+  if (!shapes.length) {
+    const miss = [];
+    if (!P.top.length && !(female && P.dress.length)) miss.push(female ? "un top o un vestito" : "un top");
+    if (!P.bottom.length && !(female && P.dress.length)) miss.push(female ? "un pantalone o una gonna" : "un pantalone");
+    if (!P.shoes.length) miss.push("un paio di scarpe");
+    return { outfits: [], reason: `Per questa occasione e stagione nel guardaroba manca ${miss.join(", ")} adatto.` };
+  }
+
+  const out = [];
+  const tryOutfit = (items) => {
+    const has = { top: !!items.top, bottom: !!items.bottom, jacket: !!items.jacket };
+    let ctx = { ...base, outfitType: items.dress ? "dress" : "two_piece" };
+    for (const it of Object.values(items)) ctx = itemCtx(ctx, it);
+    ctx.multi = Object.fromEntries(Object.entries(items).filter(([, it]) => it.colors.length > 1).map(([p, it]) => [p, it.colors.slice(1)]));
+    const outfit = Object.fromEntries(Object.entries(items).map(([p, it]) => [p, it.colors[0]]));
+    const ps = Object.keys(outfit);
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+      const a = ps[i], b = ps[j];
+      if (!compatible(ctx, a, outfit[a], b, outfit[b]) || !multiOK(ctx, a, outfit[a], b, outfit[b])) return null;
+    }
+    if (violations(ctx, outfit, ORDER, []).length) return null;
+    // vestibilità coerenti (proporzioni)
+    const fits = Object.fromEntries(Object.entries(FIT).filter(([p]) => items[p]).map(([p, f]) => [f, items[p].fit || "regolare"]));
+    for (const [p, f] of Object.entries(FIT)) if (items[p] && !fitOptions(f, fits, occasion, gender, has).includes(fits[f])) return null;
+    return { ctx, outfit };
+  };
+
+  for (const shape of shapes) {
+    const jackets = [...P.jacket, null];
+    for (const jk of jackets) {
+      const items = { ...shape, ...(jk ? { jacket: jk } : {}) };
+      let ctx0 = { ...base, outfitType: items.dress ? "dress" : "two_piece" };
+      for (const it of Object.values(items)) ctx0 = itemCtx(ctx0, it);
+      if (!jk && isRequired("jacket", ctx0)) continue;
+      let ok = tryOutfit(items);
+      if (!ok) continue;
+      // la tipologia di colori si misura sui capi principali (le scarpe e la cintura di pelle non la definiscono)
+      const main = ["top", "bottom", "jacket", "dress"].filter((p) => items[p]).flatMap((p) => items[p].colors);
+      if (!matchesPalette(main, palette) || !matchesTemp(main, temp)) continue;
+      // accessori: il primo capo del guardaroba che rispetta l'outfit e la tipologia scelta (facoltativi)
+      const accOK = (it) => (palette !== "classico" || it.colors.every((c) => isTailorNeutral(c) || ["bianchi", "grigi"].includes(group(c))))
+        && (temp === "any" || it.colors.filter(chromatic).every((c) => (temp === "caldo") === warm(c)));
+      for (const p of ["belt", "tie", "socks", "bag", "hat"]) {
+        if (!applies(p, ok.ctx)) continue;
+        for (const it of P[p]) { if (!accOK(it)) continue; const r = tryOutfit({ ...items, [p]: it }); if (r) { items[p] = it; ok = r; break; } }
+      }
+      const colors = Object.entries(items).filter(([p]) => p !== "socks").flatMap(([, it]) => it.colors);
+      out.push({ items, ...ok, colors });
+    }
+  }
+  if (!out.length) return { outfits: [], reason: palette !== "any" || temp !== "any"
+    ? "Con questi capi non c'è un outfit corretto in questa tipologia di colori: prova un'altra tipologia o aggiungi capi."
+    : "Con i capi di questa stagione non c'è un abbinamento che rispetti le regole per questa occasione: aggiungi qualche neutro (blu navy, grigio, bianco, beige)." };
+  // varietà: prima gli outfit che usano capi diversi
+  const score = (o) => -(o.colors.filter(isStatement).length) + (o.items.jacket ? 0.3 : 0) + Object.keys(o.items).length * 0.1;
+  out.sort((a, b) => score(b) - score(a));
+  // alterna i capi principali: due suggerimenti di fila non hanno lo stesso top (o vestito) e pantalone
+  const key = (o) => [o.items.top?.id || o.items.dress?.id, o.items.bottom?.id].join("|");
+  const buckets = new Map();
+  for (const o of out) { const k = key(o); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(o); }
+  const mixed = [];
+  while (mixed.length < out.length) for (const b of buckets.values()) if (b.length) mixed.push(b.shift());
+  return { outfits: mixed, reason: null };
+}
