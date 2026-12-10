@@ -10,6 +10,8 @@ import "@fontsource/nunito/latin-900.css";
 import App from "@/App.jsx";
 import "@/index.css";
 import { registerPWA } from "@/pwa";
+import { startCloud } from "@/lib/cloud";
 
 ReactDOM.createRoot(document.getElementById("root")).render(<App />);
 registerPWA();
+startCloud();

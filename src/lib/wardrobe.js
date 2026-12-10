@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 const KEY = "huefit_guardaroba_v1";
 const EVT = "huefit-wardrobe";
+export const WARDROBE_EVT = EVT;
 
 export const SEASONS = [
   { key: "inverno", label: "❄️ Inverno" },
@@ -57,6 +58,8 @@ export function setAllAvailable() {
   w.items = w.items.map(({ unavailable, ...i }) => i);
   return store(w);
 }
+/** Sostituisce tutto il guardaroba (dati scaricati dall'account) */
+export function replaceWardrobe(w) { return store({ ...empty(), ...w, items: Array.isArray(w?.items) ? w.items : [] }); }
 export function removeItem(id) { const w = loadWardrobe(); w.items = w.items.filter((i) => i.id !== id); return store(w); }
 export function setWardrobeGender(gender) { return store({ ...loadWardrobe(), gender }); }
 

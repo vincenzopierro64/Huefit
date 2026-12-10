@@ -3,13 +3,14 @@ import { Heart, Trash2, ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CenteredBlock from "@/components/CenteredBlock";
 import BottomBar from "@/components/BottomBar";
+import CloudBanner from "@/components/CloudBanner";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-const FAV_KEY = "outfitmatcher_favorites";
+import { loadFavorites as loadFavs, saveFavorites, FAV_EVT } from "@/lib/favorites";
 
 const OCCASION_LABELS = {
   formale: "Formale",
@@ -23,13 +24,7 @@ const OCCASION_ICONS = {
   casual: "👕",
 };
 
-function loadFavoritesFromStorage() {
-  try {
-    return JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
+const loadFavoritesFromStorage = loadFavs;
 
 function OutfitCard({ outfit, onDelete }) {
   const [deleting, setDeleting] = useState(false);
@@ -60,7 +55,7 @@ function OutfitCard({ outfit, onDelete }) {
     try {
       const existing = loadFavoritesFromStorage();
       const next = existing.filter((o) => o.id !== outfit.id);
-      localStorage.setItem(FAV_KEY, JSON.stringify(next));
+      saveFavorites(next);
       toast.success("Outfit rimosso dai preferiti");
       onDelete(outfit.id);
     } catch {
@@ -164,6 +159,9 @@ export default function Favorites() {
 
   useEffect(() => {
     loadFavorites();
+    const on = () => setOutfits(loadFavoritesFromStorage()); // aggiornati da un altro dispositivo
+    window.addEventListener(FAV_EVT, on);
+    return () => window.removeEventListener(FAV_EVT, on);
   }, [loadFavorites]);
 
   function handleDelete(id) {
@@ -215,6 +213,7 @@ export default function Favorites() {
 
       <div className="max-w-2xl mx-auto px-4 py-8 pb-40">
         <BottomBar />
+        {!loading && outfits.length > 0 && <div className="mb-4"><CloudBanner what="I tuoi outfit preferiti" /></div>}
         {loading ? (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (

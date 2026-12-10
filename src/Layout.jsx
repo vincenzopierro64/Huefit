@@ -4,6 +4,7 @@ import { createPageUrl } from "@/utils";
 import { Home, Heart } from "lucide-react";
 import WardrobeIcon from "@/components/WardrobeIcon";
 import UpdateBanner from "@/components/UpdateBanner";
+import AccountButton from "@/components/AccountButton";
 import Onboarding from "@/components/Onboarding";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +64,7 @@ export default function Layout({ children, currentPageName }) {
         <Link to={createPageUrl("Home")} onClick={homeTap} aria-label="HueFit, home" className="flex-1 flex justify-center">
           <Logo size={21} />
         </Link>
-        <div className="w-20" />
+        <AccountButton />
       </header>
 
       {/* Desktop spacer */}

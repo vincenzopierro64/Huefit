@@ -35,7 +35,7 @@ import {
 // Stato del percorso: un unico reducer, passi identificati per nome.
 // ─────────────────────────────────────────────────────────────
 const STORAGE_KEY = "stileperfetto_wizard_v2";
-const FAV_KEY = "outfitmatcher_favorites";
+import { loadFavorites, saveFavorites } from "@/lib/favorites";
 
 const DEFAULT_AVATAR = {
   topType: "shirt", topSleeves: "long", jacketOpen: false, hatStyle: "fedora",
@@ -393,9 +393,7 @@ export default function Home() {
         jacket_color: outfit.jacket ? label(outfit.jacket) : "Nessuna", hat_color: label(outfit.hat), tie_color: label(outfit.tie),
         borsa_color: label(outfit.bag), gioielli_color: label(outfit.jewels),
       };
-      const list = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
-      list.unshift(fav);
-      localStorage.setItem(FAV_KEY, JSON.stringify(list));
+      saveFavorites([fav, ...loadFavorites()]);
       dispatch({ type: "saved" });
       toast.success("Outfit salvato nei Preferiti");
     } catch {

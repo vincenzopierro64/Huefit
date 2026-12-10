@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Plus, Trash2, Pencil, Check } from "lucide-react";
 import BottomBar from "@/components/BottomBar";
 import WardrobeIcon from "@/components/WardrobeIcon";
+import CloudBanner from "@/components/CloudBanner";
 import { toast } from "sonner";
 import { ALL_COLORS, cleanGarmentColors } from "@/components/colorEngine";
 import ColorSwatch from "@/components/ColorSwatch";
@@ -119,6 +120,7 @@ export default function Wardrobe() {
             <h1 className="text-xl font-bold text-gray-900">Il tuo guardaroba</h1>
             <p className="text-sm text-gray-500 mt-1">Aggiungi i capi che hai: HueFit li userà per suggerirti outfit abbinati secondo le regole dello stile.</p>
           </div>
+          {w.items.length > 0 && <CloudBanner />}
           <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
             <ChoiceGroup label="Il guardaroba è da" value={gender} onChange={(g) => setWardrobeGender(g)}
               options={[{ key: "uomo", label: "👔 Uomo" }, { key: "donna", label: "👗 Donna" }]} />
