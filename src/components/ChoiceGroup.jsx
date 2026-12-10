@@ -1,15 +1,19 @@
 // Selettore unico per tutta l'app (stesso aspetto ovunque):
-// fino a 3 opzioni → selettore segmentato a tutta larghezza; oltre → griglia di riquadri uguali, 3 per riga.
+// opzioni con icona → riquadri uguali (icona grande sopra, testo sotto), 3 per riga;
+// fino a 3 opzioni senza icona → selettore segmentato a tutta larghezza.
 // options: [{ key, label, icon? }]  (label può iniziare con un'emoji: "👔 Camicia")
 
 export const TILE_ON = "bg-white text-gray-900 border-gray-900 ring-2 ring-gray-900 font-medium";
 export const TILE_OFF = "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100";
-export const TILE_BASE = "min-w-0 flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl text-xs border transition-all active:scale-95";
+export const TILE_BASE = "min-w-0 min-h-[64px] flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-xs border transition-all active:scale-95";
+export const TILE_ICON = "text-2xl leading-none";
 
 export function splitIcon(text) {
   const m = /^(\S+)\s+(.+)$/.exec(text);
   return m && !/\p{L}/u.test(m[1]) ? [m[1], m[2]] : [null, text];
 }
+// nei riquadri un nome come "Maglia/Camicia" può andare a capo dopo la barra
+const wrapName = (name) => name.replace(/\//g, "/\u200b");
 
 export function Segmented({ options, value, onChange, label, className = "" }) {
   return (
@@ -42,8 +46,8 @@ export default function ChoiceGroup({ label, options, value, onChange, columns =
             const [icon, name] = splitIcon(optLabel); const on = value.includes(key);
             return (
               <button key={key} type="button" aria-pressed={on} onClick={() => toggle(key)} className={`${TILE_BASE} ${on ? TILE_ON : TILE_OFF}`}>
-                {icon && <span className="text-lg leading-none" aria-hidden="true">{icon}</span>}
-                <span className="w-full text-center leading-tight">{name}</span>
+                {icon && <span className={TILE_ICON} aria-hidden="true">{icon}</span>}
+                <span className="w-full text-center leading-tight">{wrapName(name)}</span>
               </button>
             );
           })}
@@ -51,7 +55,7 @@ export default function ChoiceGroup({ label, options, value, onChange, columns =
       </div>
     );
   }
-  const tiles = options.length > 3;
+  const tiles = options.length > 3 || options.some((o) => splitIcon(o.label)[0]);
   return (
     <div className="flex flex-col gap-1.5 min-w-0">
       {label && <p className="text-xs font-medium text-gray-600">{label}</p>}
@@ -61,8 +65,8 @@ export default function ChoiceGroup({ label, options, value, onChange, columns =
             const [icon, name] = splitIcon(optLabel); const on = value === key;
             return (
               <button key={key} type="button" aria-pressed={on} onClick={() => onChange(key)} className={`${TILE_BASE} ${on ? TILE_ON : TILE_OFF}`}>
-                {icon && <span className="text-lg leading-none" aria-hidden="true">{icon}</span>}
-                <span className="w-full truncate text-center">{name}</span>
+                {icon && <span className={TILE_ICON} aria-hidden="true">{icon}</span>}
+                <span className="w-full text-center leading-tight">{wrapName(name)}</span>
               </button>
             );
           })}

@@ -8,7 +8,7 @@ export const WARDROBE_EVT = EVT;
 export const SEASONS = [
   { key: "inverno", label: "❄️ Inverno" },
   { key: "mezza", label: "🍂 Primavera Autunno" },
-  { key: "estate", label: "☀️ Estate" },
+  { key: "estate", label: "🏖️ Estate" },
 ];
 
 // Tipi di capo del guardaroba (per genere)

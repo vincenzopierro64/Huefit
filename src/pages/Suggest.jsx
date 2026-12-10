@@ -27,6 +27,29 @@ function previewOf(items) {
     ...k("belt", "belt"), ...k("jacket", "jacket"), ...k("hat", "hat"), ...k("tie", "tie"), borsa_color: c("bag", 0) };
 }
 
+/** Descrizione della tipologia di colori, con esempi (pallino + nome) */
+function PaletteInfo({ p }) {
+  if (!p) return null;
+  return (
+    <div className="mt-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+      <p className="text-sm text-gray-700 leading-snug">{p.text}</p>
+      {p.examples?.length > 0 && (
+        <>
+          <p className="text-[11px] font-medium text-gray-500 mt-2.5 mb-1.5">{p.exLabel || "Esempi di colori"}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {p.examples.map((c) => (
+              <span key={c} className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white border border-gray-200 text-xs text-gray-700">
+                <span className="w-4 h-4 rounded-full border border-black/10 shrink-0" style={{ background: ALL_COLORS[c]?.hex }} aria-hidden="true" />
+                {ALL_COLORS[c]?.label}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Suggest() {
   const w = useWardrobe();
   const saved = loadPrefs();
@@ -86,10 +109,10 @@ export default function Suggest() {
           options={[{ key: "formale", label: "🎩 Formale" }, { key: "semiformale", label: "💼 Business" }, { key: "casual", label: "👟 Casual" }]} />
         <ChoiceGroup label="Fascia oraria" value={cfg.timeSlot} onChange={(v) => set({ timeSlot: v })}
           options={[{ key: "giorno", label: "☀️ Giorno" }, { key: "sera", label: "🌙 Sera" }, { key: "misto", label: "🌅 Versatile" }]} />
-        <ChoiceGroup label="Stagione" value={cfg.season} onChange={(v) => set({ season: v })} options={[{ key: "inverno", label: "Inverno" }, { key: "mezza", label: "Mezza stagione" }, { key: "estate", label: "Estate" }]} />
+        <ChoiceGroup label="Stagione" value={cfg.season} onChange={(v) => set({ season: v })} options={[{ key: "inverno", label: "❄️ Inverno" }, { key: "mezza", label: "🍂 Mezza stagione" }, { key: "estate", label: "🏖️ Estate" }]} />
         <div>
           <ChoiceGroup label="Tipologia di colori" value={cfg.palette} onChange={(v) => set({ palette: v })} options={PALETTES} />
-          <p className="text-xs text-gray-500 mt-2">{PALETTES.find((p) => p.key === cfg.palette)?.text}</p>
+          <PaletteInfo p={PALETTES.find((p) => p.key === cfg.palette)} />
         </div>
         <ChoiceGroup label="Temperatura dei colori" value={cfg.temp} onChange={(v) => set({ temp: v })} options={TEMPS} />
       </div>

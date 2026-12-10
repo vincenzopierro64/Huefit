@@ -3,17 +3,17 @@ import { applies, candidates, compatible, isRequired, ORDER } from "@/engine/out
 import { violations, multiOK, shoeTypes, shoeStyleOf, fitOptions, isTailorNeutral, isStatement, lab, group } from "@/engine/style";
 
 export const PALETTES = [
-  { key: "any", label: "🎲 Qualsiasi", text: "Qualsiasi abbinamento corretto" },
-  { key: "classico", label: "🤍 Classico", text: "Solo neutri: blu navy, grigi, beige, bianco" },
-  { key: "tono", label: "🎚️ Tono su tono", text: "Un colore in più sfumature" },
-  { key: "armonioso", label: "🌈 Armonioso", text: "Colori vicini sulla ruota (blu e verde, beige e marrone)" },
-  { key: "contrasto", label: "☯️ A contrasto", text: "Colori complementari (navy e ruggine)" },
-  { key: "vivace", label: "🔥 Vivace", text: "Almeno un colore pieno e saturo" },
-  { key: "pastello", label: "🍬 Pastello", text: "Tinte chiare e morbide" },
-  { key: "terroso", label: "🍂 Terroso", text: "Marroni, cammello, oliva, ruggine" },
+  { key: "any", label: "🎲 Qualsiasi", text: "Nessun vincolo di stile: ti propongo qualsiasi abbinamento che rispetta le regole dei colori.", exLabel: "Per esempio", examples: ["blu_navy", "bianco", "cammello", "verde_oliva", "bordeaux"] },
+  { key: "classico", label: "🤍 Classico", text: "Solo colori neutri e sobri, sempre eleganti e facili da abbinare. Niente colori accesi.", examples: ["blu_navy", "grigio", "beige", "bianco", "nero"] },
+  { key: "tono", label: "🎚️ Tono su tono", text: "Un solo colore in più sfumature, dal chiaro allo scuro. Per esempio tutto sui blu.", examples: ["celeste", "azzurro", "blu", "blu_navy"] },
+  { key: "armonioso", label: "🌈 Armonioso", text: "Colori vicini tra loro sulla ruota dei colori, che sfumano l'uno nell'altro senza stacchi forti.", examples: ["blu", "turchese", "verde_salvia", "verde_bosco"] },
+  { key: "contrasto", label: "☯️ A contrasto", text: "Colori opposti sulla ruota dei colori, che si fanno risaltare a vicenda. Per esempio blu con ruggine o arancione.", examples: ["blu_navy", "ruggine", "cobalto", "arancione"] },
+  { key: "vivace", label: "🔥 Vivace", text: "Almeno un colore pieno e acceso che fa da protagonista, bilanciato dagli altri capi.", examples: ["rosso", "cobalto", "verde_smeraldo", "giallo_oro"] },
+  { key: "pastello", label: "🍬 Pastello", text: "Tinte chiare, delicate e morbide, adatte soprattutto al giorno e alla bella stagione.", examples: ["rosa_pastello", "celeste", "lavanda", "verde_menta", "giallo_pastello"] },
+  { key: "terroso", label: "🍂 Terroso", text: "I toni caldi della natura: marroni, cammello, verdi oliva e ruggine.", examples: ["marrone", "cammello", "verde_oliva", "ruggine", "senape"] },
 ];
 export const TEMPS = [
-  { key: "any", label: "Indifferente" }, { key: "caldo", label: "🔆 Caldo" }, { key: "freddo", label: "❄️ Freddo" },
+  { key: "any", label: "🎨 Indifferente" }, { key: "caldo", label: "🔆 Caldo" }, { key: "freddo", label: "❄️ Freddo" },
 ];
 export const SEASON_OF_MONTH = (m) => (m === 11 || m <= 1 ? "inverno" : m >= 5 && m <= 7 ? "estate" : "mezza");
 
