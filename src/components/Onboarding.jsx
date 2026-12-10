@@ -9,7 +9,8 @@ import OutfitAvatar3D, { hasWebGL } from "./OutfitAvatar3D";
 export const GUIDE_KEY = "huefit_guida_vista_v1";
 export const guideSeen = () => { try { return localStorage.getItem(GUIDE_KEY) === "1"; } catch { return true; } };
 export const openGuide = () => window.dispatchEvent(new CustomEvent("huefit-guide"));
-const AUTO_MS = 7000;
+const AUTO_MS = 9000;      // scheda normale
+const FLOW_MS = 11000;     // schede con il flusso animato
 
 const hex = (k) => ALL_COLORS[k]?.hex || "#ccc";
 
@@ -25,31 +26,105 @@ function SceneWelcome() {
   );
 }
 
-function SceneManual() {
-  const all = ["bianco", "azzurro", "blu_navy", "grigio", "beige", "rosso", "verde_lime", "arancione", "ciclamino", "nero"];
-  const ok = new Set(["blu_navy", "grigio", "beige", "nero"]);
-  const [phase, setPhase] = useState(0);
-  useEffect(() => { const t = [setTimeout(() => setPhase(1), 900), setTimeout(() => setPhase(2), 2000), setTimeout(() => setPhase(3), 3200)]; return () => t.forEach(clearTimeout); }, []);
+// ── Flusso reale della combinazione manuale, in un piccolo telefono ──
+const useSteps = (times) => {
+  const [n, setN] = useState(0);
+  useEffect(() => { const t = times.map((ms, k) => setTimeout(() => setN(k + 1), ms)); return () => t.forEach(clearTimeout); }, []);
+  return n;
+};
+const SEGS = [["Uomo", "#3b82f6"], ["Diurno", "#f59e0b"], ["Casual", "#14b8a6"], ["Capi", "#6b7280"], ["Bianco", "#e5e7eb"], ["Navy", "#1f2a44"]];
+function Phone({ done, current, children }) {
   return (
-    <div className="w-full max-w-xs space-y-4">
-      <div className="flex items-center gap-3 bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
-        <motion.span className="w-10 h-10 rounded-full border border-gray-200" animate={{ scale: phase >= 1 ? [1, 1.25, 1] : 1 }} style={{ background: hex("bianco") }} />
-        <div className="text-left"><p className="text-[10px] uppercase tracking-wider text-gray-400">Camicia</p><p className="font-semibold text-gray-800">{phase >= 1 ? "Bianco" : "Scegli il colore"}</p></div>
+    <div className="w-[248px] rounded-[30px] border-[5px] border-gray-900 bg-[#FAFAF9] shadow-xl overflow-hidden text-left">
+      <div className="h-5 flex justify-center items-center"><span className="w-14 h-1.5 rounded-full bg-gray-900" /></div>
+      <div className="px-3 pb-1 flex gap-1">
+        {SEGS.map(([, c], k) => (
+          <motion.span key={k} className="h-1.5 flex-1 rounded-full" animate={{ backgroundColor: k < done ? c : "#e5e7eb", outlineColor: "#111827" }}
+            style={{ outline: k === current ? "1.5px solid #111827" : "none", outlineOffset: 1 }} />
+        ))}
       </div>
-      <div className="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
-        <p className="text-[10px] uppercase tracking-wider text-gray-400 text-left mb-2">Pantalone · colori abbinabili</p>
-        <div className="grid grid-cols-5 gap-2 justify-items-center">
-          {all.map((c) => {
-            const gone = phase >= 2 && !ok.has(c);
-            const pick = phase >= 3 && c === "blu_navy";
-            return (
-              <motion.span key={c} className="w-9 h-9 rounded-full border border-gray-200" style={{ background: hex(c) }}
-                animate={{ opacity: gone ? 0.12 : 1, scale: pick ? 1.15 : gone ? 0.8 : 1, boxShadow: pick ? "0 0 0 3px #fff, 0 0 0 5px #111827" : "0 0 0 0 #0000" }} transition={{ duration: 0.4 }} />
-            );
-          })}
-        </div>
-      </div>
+      <div className="px-3 pt-2 pb-4 min-h-[250px]">{children}</div>
     </div>
+  );
+}
+function Tap({ show }) {
+  return <AnimatePresence>{show && <motion.span initial={{ scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }}
+    className="absolute -right-1 -bottom-2 text-xl pointer-events-none drop-shadow" aria-hidden="true">👆</motion.span>}</AnimatePresence>;
+}
+function Opt({ label, on, tap, small }) {
+  return (
+    <div className={`relative rounded-xl border-2 ${small ? "py-1.5 px-2 text-[11px]" : "py-2 px-3 text-xs"} font-semibold transition-colors ${on ? "border-gray-900 bg-gray-900 text-white" : "border-gray-200 bg-white text-gray-700"}`}>
+      {label}<Tap show={tap} />
+    </div>
+  );
+}
+function SceneFlow1() {
+  // 0 genere · 1 tap uomo · 2 fascia · 3 tap · 4 occasione · 5 tap · 6 capi · 7 tap camicia · 8 tap pantalone · 9 avanti
+  const n = useSteps([900, 1700, 2600, 3400, 4300, 5100, 6000, 6900, 7800]);
+  const screen = n < 2 ? 0 : n < 4 ? 1 : n < 6 ? 2 : 3;
+  const S = [
+    { t: "Sei uomo o donna?", o: ["👔 Uomo", "👗 Donna"], pick: [0] },
+    { t: "Quando indosserai l'outfit?", o: ["☀️ Diurno", "🌙 Serale", "🌅 Versatile"], pick: [0] },
+    { t: "Per quale occasione?", o: ["🎩 Formale", "👔 Semiformale", "👕 Casual"], pick: [2] },
+    { t: "Scegli 2 capi da cui partire", o: ["👔 Maglia/Camicia", "👖 Pantalone", "👞 Scarpe", "🧥 Giacca"], pick: [0, 1] },
+  ][screen];
+  const tapped = (k) => screen < 3 ? n === screen * 2 + 1 && k === S.pick[0] : (n === 7 && k === 0) || (n === 8 && k === 1);
+  const sel = (k) => screen < 3 ? n >= screen * 2 + 1 && S.pick.includes(k) : (n >= 7 && k === 0) || (n >= 8 && k === 1);
+  return (
+    <Phone done={Math.min(screen + (n % 2 && screen < 3 ? 1 : 0), 4)} current={screen}>
+      <AnimatePresence mode="wait">
+        <motion.div key={screen} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={{ duration: 0.25 }} className="space-y-2">
+          <p className="text-sm font-bold text-gray-900 text-center mb-3">{S.t}</p>
+          <div className={screen === 3 ? "grid grid-cols-2 gap-2" : "space-y-2"}>
+            {S.o.map((o, k) => <Opt key={o} label={o} on={sel(k)} tap={tapped(k)} />)}
+          </div>
+          {screen === 3 && n >= 9 && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-[11px] text-center text-gray-500 pt-2">Avanti → ora i colori</motion.p>}
+        </motion.div>
+      </AnimatePresence>
+    </Phone>
+  );
+}
+function SceneFlow2() {
+  // 0 colore camicia · 1 tap bianco · 2 colore pantalone (filtrato) · 3 tap navy · 4 risultato · 5.. capi aggiunti dall'app
+  const n = useSteps([1000, 2000, 3300, 4300, 5200, 5900, 6600, 7300]);
+  const shirt = ["bianco", "azzurro", "rosa_pastello", "grigio", "nero", "rosso", "giallo_pastello", "verde_salvia"];
+  const pants = ["blu_navy", "grigio_scuro", "beige", "jeans", "nero", "rosso", "verde_lime", "arancione"];
+  const okP = new Set(["blu_navy", "grigio_scuro", "beige", "jeans", "nero"]);
+  const screen = n < 2 ? 0 : n < 4 ? 1 : 2;
+  const grid = (list, target, faded, picked, tap) => (
+    <div className="grid grid-cols-4 gap-2 justify-items-center">
+      {list.map((c) => (
+        <span key={c} className="relative">
+          <motion.span className="block w-9 h-9 rounded-full border border-gray-200" style={{ background: hex(c) }}
+            animate={{ opacity: faded && !faded.has(c) ? 0.12 : 1, boxShadow: picked && c === target ? "0 0 0 2px #fff, 0 0 0 4px #111827" : "0 0 0 0 #0000" }} />
+          <Tap show={tap && c === target} />
+        </span>
+      ))}
+    </div>
+  );
+  const result = [["👔 Maglia/Camicia", "bianco", "tua"], ["👖 Pantalone", "blu_navy", "tua"], ["🪢 Cintura", "marrone", "app"], ["🧦 Calzini", "blu_navy", "app"], ["👞 Scarpe", "marrone", "app"]];
+  return (
+    <Phone done={screen === 0 ? (n >= 1 ? 5 : 4) : screen === 1 ? (n >= 3 ? 6 : 5) : 6} current={screen === 2 ? -1 : 4 + screen}>
+      <AnimatePresence mode="wait">
+        <motion.div key={screen} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={{ duration: 0.25 }}>
+          {screen === 0 && <><p className="text-sm font-bold text-gray-900 text-center mb-3">Maglia/Camicia: che colore?</p>{grid(shirt, "bianco", null, n >= 1, n === 1)}</>}
+          {screen === 1 && <><p className="text-sm font-bold text-gray-900 text-center">Pantalone</p><p className="text-[11px] text-gray-500 text-center mb-3">solo i colori abbinabili a <b>Bianco</b></p>{grid(pants, "blu_navy", okP, n >= 3, n === 3)}</>}
+          {screen === 2 && (
+            <div>
+              <p className="text-sm font-bold text-gray-900 text-center mb-2">Ecco il tuo outfit! 🎨</p>
+              {result.map(([name, c, who], k) => (
+                <motion.div key={name} initial={{ opacity: 0, x: 20 }} animate={{ opacity: n >= 4 + Math.max(0, k - 1) ? 1 : 0, x: n >= 4 + Math.max(0, k - 1) ? 0 : 20 }}
+                  className="flex items-center gap-2 py-1">
+                  <span className="w-6 h-6 rounded-full border border-gray-200" style={{ background: hex(c) }} />
+                  <span className="flex-1 text-[11px] font-semibold text-gray-800">{name} · {ALL_COLORS[c]?.label}</span>
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded ${who === "tua" ? "bg-gray-900 text-white" : "bg-emerald-50 text-emerald-700"}`}>{who === "tua" ? "scelto da te" : "proposto"}</span>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </Phone>
   );
 }
 
@@ -147,7 +222,8 @@ function SceneStart() {
 
 const SLIDES = [
   { scene: SceneWelcome, title: "Benvenuto in HueFit", text: "Abbina i colori dei tuoi vestiti come farebbe un sarto, seguendo le regole classiche dello stile italiano e inglese." },
-  { scene: SceneManual, title: "Combinazione manuale", text: "Scegli un capo e il suo colore: per gli altri capi ti propongo solo i colori che ci stanno bene. Poi vedi tutto sull'avatar." },
+  { scene: SceneFlow1, ms: FLOW_MS, title: "Combinazione manuale · 1/2", text: "Rispondi a poche domande: uomo o donna, quando e per quale occasione indosserai l'outfit, e i 2 capi da cui vuoi partire." },
+  { scene: SceneFlow2, ms: FLOW_MS, title: "Combinazione manuale · 2/2", text: "Scegli il colore del primo capo: per il secondo ti mostro solo i colori che ci stanno bene. Gli altri capi (cintura, calzini, scarpe…) li propongo io, secondo le regole." },
   { scene: SceneRefine, title: "Rifinisci il tuo outfit", text: "Nel risultato scegli la vestibilità di ogni capo (le opzioni incoerenti si bloccano e ti dico perché), rendi un capo bicolore o tricolore, leggi perché l'abbinamento funziona e salvalo nei Preferiti." },
   { scene: SceneWardrobe, title: "Il tuo guardaroba", text: "Aggiungi i capi che hai davvero: tipo, colori (anche bicolore e tricolore), vestibilità e stagioni." },
   { scene: SceneSuggest, title: "Suggeriscimi un outfit", text: "Scelgo io dal tuo guardaroba secondo occasione, stagione e tipologia di colori. Un capo è da lavare? Tocca «Non disponibile» e lo sostituisco." },
@@ -169,7 +245,7 @@ export default function Onboarding() {
   const go = (n, user = true) => { if (user) setAuto(false); if (n >= SLIDES.length) return close(); if (n < 0) return; setDir(n > i ? 1 : -1); setI(n); };
   useEffect(() => {
     if (!open || !auto || i >= SLIDES.length - 1) return;
-    timer.current = setTimeout(() => go(i + 1, false), AUTO_MS);
+    timer.current = setTimeout(() => go(i + 1, false), SLIDES[i].ms || AUTO_MS);
     return () => clearTimeout(timer.current);
   }, [i, open, auto]);
   if (!open) return null;
@@ -209,7 +285,7 @@ export default function Onboarding() {
           </button>
         </div>
         {auto && !last && (
-          <div className="h-1 bg-gray-100"><motion.div key={i} className="h-full bg-gray-900" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: AUTO_MS / 1000, ease: "linear" }} /></div>
+          <div className="h-1 bg-gray-100"><motion.div key={i} className="h-full bg-gray-900" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: (SLIDES[i].ms || AUTO_MS) / 1000, ease: "linear" }} /></div>
         )}
       </div>
     </div>
