@@ -1,3 +1,4 @@
+import LanguagePicker from "@/components/LanguagePicker";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Cloud, CloudOff, Mail, LogOut, Trash2, Check, ShieldCheck } from "lucide-react";
@@ -38,6 +39,7 @@ export default function Account() {
       <CloudOff className="w-12 h-12 mx-auto text-gray-300" />
       <h1 className="text-xl font-bold text-gray-900">Account in arrivo</h1>
       <p className="text-sm text-gray-500">Presto potrai salvare guardaroba e preferiti online.</p>
+      <LanguagePicker />
       <BottomBar />
     </CenteredBlock>
   );
@@ -84,6 +86,7 @@ export default function Account() {
           </div>
         )}
         {error && <p className="text-sm text-red-600 text-center">{error}</p>}
+        <LanguagePicker />
         <BottomBar />
       </div>
     );
@@ -131,6 +134,7 @@ export default function Account() {
       </div>
       <p className="text-xs text-gray-500 text-center">I capi che hai già inserito su questo telefono verranno aggiunti al tuo account: non perdi nulla.</p>
       <Privacy />
+      <LanguagePicker />
       <BottomBar action={!sent
         ? { label: busy ? "Invio…" : "Invia codice", icon: Mail, iconLeft: true, onClick: onSend, disabled: busy || !validEmail }
         : { label: busy ? "Verifico…" : "Accedi", icon: Check, iconLeft: true, onClick: onVerify, disabled: busy || code.length < 6 }} />

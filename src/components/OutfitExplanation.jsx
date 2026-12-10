@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ALL_COLORS } from "@/components/colorEngine";
+import { LANG } from "@/i18n";
 
 // ─────────────────────────────────────────────────────────────
 // "Perché funziona questo outfit": testo generato con concordanza
@@ -86,6 +87,16 @@ function buildNarrative({ occasion, g1, g2, c1, c2, keys, acc, opts }) {
     semiformale: "In un'occasione semiformale la palette deve essere curata, ma può concedersi qualche accento.",
     casual: "In un look casual la palette può essere più espressiva e libera.",
   }[occasion] + ` Questo outfit è ${describeBalance(keys)}.`);
+  // Le frasi che seguono sono costruite con la grammatica italiana (articoli, concordanze):
+  // nelle altre lingue tengo solo l'introduzione e la conclusione, che si traducono intere.
+  if (LANG !== "it") {
+    parts.push({
+      formale: "Il risultato è un outfit formale pulito, dove ogni colore è al servizio dell'eleganza.",
+      semiformale: "Il risultato è un outfit semiformale equilibrato, curato nei dettagli.",
+      casual: "Il risultato è un look casual armonioso, libero ma non casuale.",
+    }[occasion]);
+    return parts.join(" ");
+  }
 
   let why;
   if (isNeutral(p1) && isNeutral(p2)) {
@@ -154,6 +165,14 @@ function buildDressNarrative({ occasion, dressColor, acc }) {
     semiformale: "In un'occasione semiformale il vestito può concedersi colori più morbidi, restando curato.",
     casual: "In un look casual il vestito può essere più espressivo e libero nel colore.",
   }[occasion]);
+  if (LANG !== "it") {
+    parts.push({
+      formale: "Il risultato è un outfit formale pulito, con il vestito protagonista.",
+      semiformale: "Il risultato è un outfit semiformale equilibrato tra vestito e accessori.",
+      casual: "Il risultato è un look casual armonioso e personale.",
+    }[occasion]);
+    return parts.join(" ");
+  }
   parts.push(`L'outfit ruota intorno al vestito ${colorPair(dressColor, "m")}${dressColor.third ? " (tricolore)" : dressColor.secondary ? " (bicolore)" : ""}, ${isNeutral(dressColor.primary) ? "una base neutra ed essenziale" : "un colore protagonista ben definito"}.`);
   const accParts = [];
   if (acc.shoes) accParts.push(isNeutral(acc.shoes)

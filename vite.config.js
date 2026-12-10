@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import viteI18n from "./i18n/vite-i18n.mjs";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import path from "node:path";
 import fs from "node:fs";
@@ -19,7 +20,7 @@ const swVersion = () => ({
 
 export default defineConfig({
   base: "./",
-  plugins: [react(), swVersion(), ...(single ? [viteSingleFile()] : [])],
+  plugins: [viteI18n(), react(), swVersion(), ...(single ? [viteSingleFile()] : [])],
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   build: {
     outDir: single ? "dist-single" : "dist",

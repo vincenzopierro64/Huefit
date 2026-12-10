@@ -289,7 +289,7 @@ export default function Home() {
     return (
       <>{typePick}<FitPicker
         center={center}
-        title={`Vestibilità ${piece === "top" ? (avFull.topType === "tshirt" ? "maglietta" : "camicia") : piece === "jacket" ? "giacca" : skirt ? "gonna" : "pantalone"}`}
+        title={piece === "top" ? (avFull.topType === "tshirt" ? "Vestibilità maglietta" : "Vestibilità camicia") : piece === "jacket" ? "Vestibilità giacca" : skirt ? "Vestibilità gonna" : "Vestibilità pantalone"}
         variant={piece === "jacket" ? "jacket" : skirt ? "skirt" : "default"}
         kind={piece === "bottom" ? (skirt ? "skirt" : "bottom") : piece}
         color={ALL_COLORS[s.outfit[piece] || outfit[piece]]?.hex}
