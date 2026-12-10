@@ -9,6 +9,7 @@ import StepIndicator from "@/components/StepIndicator";
 import OccasionCard from "@/components/OccasionCard";
 import GarmentChoice from "@/components/GarmentChoice";
 import ColorSwatch from "@/components/ColorSwatch";
+import ColorSequence from "@/components/ColorSequence";
 import AccessoryResult, { MultiDot } from "@/components/AccessoryResult";
 import OutfitPreview from "@/components/OutfitPreview";
 import OutfitAvatar from "@/components/OutfitAvatar";
@@ -409,20 +410,7 @@ export default function Home() {
     const label = step === "dress" ? "Vestito" : pieceLabel(piece, ctx);
     const before = step === "color2" ? [g1] : [];
     const noWhite = (c) => !(isDress && s.occasion === "formale" && ["bianco", "avorio", "panna", "crema", "champagne", "perla"].includes(c));
-    const accentGrid = (idx, title) => {
-      const list = accentOptions(piece, idx, ctx, s.outfit, before).filter(noWhite);
-      const cur = idx === 0 ? s.second[piece] : (s.third || {})[piece];
-      return (
-        <div>
-          <p className="text-sm text-gray-500 text-center mb-3">{title}</p>
-          {list.length === 0 ? <p className="text-center text-sm text-gray-400 py-3">Nessun colore possibile con le scelte precedenti.</p> : (
-            <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
-              {list.map((c) => <ColorSwatch key={c} colorKey={c} size="sm" selected={cur === c} onClick={() => dispatch({ type: idx === 0 ? "secondary" : "tertiary", piece, value: c })} />)}
-            </div>
-          )}
-        </div>
-      );
-    };
+    const accents = (idx) => accentOptions(piece, idx, ctx, s.outfit, before).filter(noWhite);
     const prevColors = step === "color2" && g1 && s.outfit[g1] ? [s.outfit[g1], s.second[g1], (s.third || {})[g1]].filter(Boolean).map((c) => ALL_COLORS[c]?.label).join(" + ") : null;
     return (
       <div className="space-y-5">
@@ -438,6 +426,12 @@ export default function Home() {
         </div>
         {opts.length === 0 ? (
           <p className="text-center text-sm text-gray-400 py-6">Nessun abbinamento disponibile: torna indietro e cambia il colore precedente.</p>
+        ) : n > 0 ? (
+          <ColorSequence key={`${piece}-${type}`} size="md" steps={[
+            { title: "Colore dominante", options: opts, value: primary, onPick: (c) => dispatch({ type: "primary", piece, value: c }) },
+            { title: "Secondo colore", options: primary ? accents(0) : [], value: s.second[piece], onPick: (c) => dispatch({ type: "secondary", piece, value: c }) },
+            ...(n >= 2 ? [{ title: "Terzo colore", options: primary && s.second[piece] ? accents(1) : [], value: (s.third || {})[piece], onPick: (c) => dispatch({ type: "tertiary", piece, value: c }) }] : []),
+          ]} />
         ) : (
           <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
             {opts.map((c) => (
@@ -445,8 +439,6 @@ export default function Home() {
             ))}
           </div>
         )}
-        {n >= 1 && primary && accentGrid(0, "Secondo colore")}
-        {n >= 2 && primary && s.second[piece] && accentGrid(1, "Terzo colore")}
       </div>
     );
   }

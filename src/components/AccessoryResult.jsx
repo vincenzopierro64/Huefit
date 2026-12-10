@@ -1,5 +1,6 @@
 import { ALL_COLORS } from "./colorEngine";
 import ColorSwatch from "./ColorSwatch";
+import ColorSequence from "./ColorSequence";
 import { Segmented } from "./ChoiceGroup";
 import { extraColors } from "./ColorTypeSelector";
 
@@ -37,7 +38,13 @@ export default function AccessoryResult({
       )}
       {extra && <div className="mb-4">{extra}</div>}
 
-      {n > 0 && <p className="text-xs text-gray-500 mb-3">Colore dominante</p>}
+      {n > 0 ? (
+        <ColorSequence key={colorMode} steps={[
+          { title: "Colore dominante", options: colors, value: selectedColor, onPick: onSelect },
+          { title: "Secondo colore", options: secondOptions, value: selectedSecondary, onPick: (c) => onSelectSecondary?.(c) },
+          ...(n >= 2 ? [{ title: "Terzo colore", options: thirdOptions, value: selectedThird, onPick: (c) => onSelectThird?.(c) }] : []),
+        ]} empty="Nessun colore possibile con il resto dell'outfit." />
+      ) : (
       <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
         {optional && (
           <button
@@ -60,28 +67,8 @@ export default function AccessoryResult({
           <ColorSwatch key={colorKey} colorKey={colorKey} selected={selectedColor === colorKey} onClick={() => onSelect(colorKey)} size="sm" />
         ))}
       </div>
-
-      {n >= 1 && selectedColor && (
-        <AccentGrid title="Secondo colore" options={secondOptions} value={selectedSecondary} onChange={onSelectSecondary} />
-      )}
-      {n >= 2 && selectedColor && selectedSecondary && (
-        <AccentGrid title="Terzo colore" options={thirdOptions} value={selectedThird} onChange={onSelectThird} />
       )}
     </div>
   );
 }
 
-function AccentGrid({ title, options, value, onChange }) {
-  return (
-    <div className="mt-4 pt-4 border-t border-gray-100">
-      <p className="text-xs text-gray-500 mb-3">{title}</p>
-      {options.length === 0 ? (
-        <p className="text-xs text-gray-400">Nessun colore possibile con il resto dell'outfit.</p>
-      ) : (
-        <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
-          {options.map((c) => <ColorSwatch key={c} colorKey={c} selected={value === c} onClick={() => onChange?.(c)} size="sm" />)}
-        </div>
-      )}
-    </div>
-  );
-}

@@ -3,6 +3,7 @@ import { Plus, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { ALL_COLORS, cleanGarmentColors } from "@/components/colorEngine";
 import ColorSwatch from "@/components/ColorSwatch";
+import ColorSequence from "@/components/ColorSequence";
 import ChoiceGroup, { Segmented } from "@/components/ChoiceGroup";
 import FitPicker from "@/components/FitPicker";
 import { MultiDot } from "@/components/AccessoryResult";
@@ -35,7 +36,6 @@ function colorsFor(piece, gender, sub) {
 
 function Editor({ gender, initial, onClose }) {
   const [it, setIt] = useState(initial);
-  const [openIdx, setOpenIdx] = useState(null);
   const set = (patch) => setIt((x) => ({ ...x, ...patch }));
   const n = it.mode === "tricolor" ? 3 : it.mode === "bicolor" ? 2 : 1;
   const colors = it.colors || [];
@@ -74,28 +74,18 @@ function Editor({ gender, initial, onClose }) {
           <>
             <ChoiceGroup label="Quanti colori ha?" value={it.mode || "solid"} onChange={(k) => set({ mode: k, colors: colors.slice(0, k === "tricolor" ? 3 : k === "bicolor" ? 2 : 1) })}
               options={[{ key: "solid", label: "Tinta unita" }, { key: "bicolor", label: "Bicolore" }, { key: "tricolor", label: "Tricolore" }]} />
-            {[0, 1, 2].slice(0, n).map((i) => {
-              if (i > 0 && !colors[i - 1]) return null;
-              const title = n === 1 ? "Colore" : i === 0 ? "Colore dominante" : i === 1 ? "Secondo colore" : "Terzo colore";
-              // un colore già scelto si richiude in una riga: la griglia resta aperta solo per quello da scegliere
-              if (colors[i] && openIdx !== i) return (
-                <button key={i} type="button" onClick={() => setOpenIdx(i)} className="w-full flex items-center gap-3 p-2 -mx-2 rounded-xl hover:bg-gray-50 text-left">
-                  <MultiDot colors={[colors[i]]} className="w-8 h-8" />
-                  <span className="flex-1 min-w-0"><span className="block text-xs text-gray-500">{title}</span><span className="font-semibold text-gray-800">{ALL_COLORS[colors[i]]?.label}</span></span>
-                  <span className="text-xs font-semibold text-gray-500 underline">Cambia</span>
-                </button>
-              );
-              return (
-                <div key={i}>
-                  <p className="text-xs font-medium text-gray-600 mb-2">{title}</p>
-                  <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
-                    {list.filter((c) => !colors.slice(0, i).includes(c)).map((c) => (
-                      <ColorSwatch key={c} colorKey={c} size="sm" selected={colors[i] === c} onClick={() => { setColor(i, c); setOpenIdx(null); }} />
-                    ))}
-                  </div>
+            {n === 1 ? (
+              <div>
+                <p className="text-xs font-medium text-gray-600 mb-2">Colore</p>
+                <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
+                  {list.map((c) => <ColorSwatch key={c} colorKey={c} size="sm" selected={colors[0] === c} onClick={() => setColor(0, c)} />)}
                 </div>
-              );
-            })}
+              </div>
+            ) : (
+              <ColorSequence key={it.mode} steps={["Colore dominante", "Secondo colore", "Terzo colore"].slice(0, n).map((title, i) => ({
+                title, value: colors[i], onPick: (c) => setColor(i, c), options: list.filter((c) => !colors.slice(0, i).includes(c)),
+              }))} />
+            )}
             <ChoiceGroup label="Stagioni in cui lo indossi" value={it.seasons || []} onChange={(v) => set({ seasons: v })} options={SEASONS} />
           </>
         )}
