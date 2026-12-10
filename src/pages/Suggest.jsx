@@ -27,7 +27,7 @@ function previewOf(items) {
     ...k("belt", "belt"), ...k("jacket", "jacket"), ...k("hat", "hat"), ...k("tie", "tie"), borsa_color: c("bag", 0) };
 }
 
-/** Descrizione della tipologia di colori, con esempi (pallino + nome) */
+/** Descrizione di un'opzione di colore (tipologia o temperatura), con esempi: pallino + nome */
 function PaletteInfo({ p }) {
   if (!p) return null;
   return (
@@ -114,7 +114,10 @@ export default function Suggest() {
           <ChoiceGroup label="Tipologia di colori" value={cfg.palette} onChange={(v) => set({ palette: v })} options={PALETTES} />
           <PaletteInfo p={PALETTES.find((p) => p.key === cfg.palette)} />
         </div>
-        <ChoiceGroup label="Temperatura dei colori" value={cfg.temp} onChange={(v) => set({ temp: v })} options={TEMPS} />
+        <div>
+          <ChoiceGroup label="Temperatura dei colori" value={cfg.temp} onChange={(v) => set({ temp: v })} options={TEMPS} />
+          <PaletteInfo p={TEMPS.find((t) => t.key === cfg.temp)} />
+        </div>
       </div>
 
       {off.length > 0 && (

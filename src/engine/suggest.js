@@ -13,7 +13,9 @@ export const PALETTES = [
   { key: "terroso", label: "🍂 Terroso", text: "I toni caldi della natura: marroni, cammello, verdi oliva e ruggine.", examples: ["marrone", "cammello", "verde_oliva", "ruggine", "senape"] },
 ];
 export const TEMPS = [
-  { key: "any", label: "🎨 Indifferente" }, { key: "caldo", label: "🔆 Caldo" }, { key: "freddo", label: "❄️ Freddo" },
+  { key: "any", label: "🎨 Indifferente", text: "Va bene qualsiasi colore: posso mettere insieme colori caldi e freddi nello stesso outfit.", exLabel: "Per esempio", examples: ["blu_navy", "cammello", "bordeaux", "azzurro"] },
+  { key: "caldo", label: "🔆 Caldo", text: "Solo colori caldi, che tendono al rosso, all'arancione e al giallo: danno un'idea accogliente e luminosa. Bianco, grigio e nero vanno bene lo stesso.", examples: ["rosso", "arancione", "ruggine", "senape", "cammello", "bordeaux"] },
+  { key: "freddo", label: "❄️ Freddo", text: "Solo colori freddi, che tendono al blu, al verde e al viola: danno un'idea fresca e pulita. Bianco, grigio e nero vanno bene lo stesso.", examples: ["blu_navy", "cobalto", "azzurro", "turchese", "verde_smeraldo", "lavanda"] },
 ];
 export const SEASON_OF_MONTH = (m) => (m === 11 || m <= 1 ? "inverno" : m >= 5 && m <= 7 ? "estate" : "mezza");
 
