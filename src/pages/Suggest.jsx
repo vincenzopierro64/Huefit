@@ -10,7 +10,7 @@ import { MultiDot } from "@/components/AccessoryResult";
 import OutfitAvatar from "@/components/OutfitAvatar";
 import OutfitPreview from "@/components/OutfitPreview";
 import { appliedRules, shoeStyleOf } from "@/engine/style";
-import { suggest, closest, PALETTES, TEMPS, SEASON_OF_MONTH } from "@/engine/suggest";
+import { suggest, closest, PALETTES, TEMPS, OCCASIONS, TIMESLOTS, SEASONS_SUGGEST, SEASON_OF_MONTH } from "@/engine/suggest";
 import { useWardrobe, setAvailable, setAllAvailable, loadWardrobe } from "@/lib/wardrobe";
 import { toast } from "sonner";
 import { itemName } from "@/pages/Wardrobe";
@@ -105,11 +105,18 @@ export default function Suggest() {
         <p className="text-sm text-gray-500 mt-1">Scelgo tra i {w.items.length} capi del tuo guardaroba solo quelli che stanno bene insieme.</p>
       </div>
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-4">
-        <ChoiceGroup label="Occasione" value={cfg.occasion} onChange={(v) => set({ occasion: v })}
-          options={[{ key: "formale", label: "🎩 Formale" }, { key: "semiformale", label: "💼 Business" }, { key: "casual", label: "👟 Casual" }]} />
-        <ChoiceGroup label="Fascia oraria" value={cfg.timeSlot} onChange={(v) => set({ timeSlot: v })}
-          options={[{ key: "giorno", label: "☀️ Giorno" }, { key: "sera", label: "🌙 Sera" }, { key: "misto", label: "🌅 Versatile" }]} />
-        <ChoiceGroup label="Stagione" value={cfg.season} onChange={(v) => set({ season: v })} options={[{ key: "inverno", label: "❄️ Inverno" }, { key: "mezza", label: "🍂 Mezza stagione" }, { key: "estate", label: "🏖️ Estate" }]} />
+        <div>
+          <ChoiceGroup label="Occasione" value={cfg.occasion} onChange={(v) => set({ occasion: v })} options={OCCASIONS} />
+          <PaletteInfo p={OCCASIONS.find((o) => o.key === cfg.occasion)} />
+        </div>
+        <div>
+          <ChoiceGroup label="Fascia oraria" value={cfg.timeSlot} onChange={(v) => set({ timeSlot: v })} options={TIMESLOTS} />
+          <PaletteInfo p={TIMESLOTS.find((o) => o.key === cfg.timeSlot)} />
+        </div>
+        <div>
+          <ChoiceGroup label="Stagione" value={cfg.season} onChange={(v) => set({ season: v })} options={SEASONS_SUGGEST} />
+          <PaletteInfo p={SEASONS_SUGGEST.find((o) => o.key === cfg.season)} />
+        </div>
         <div>
           <ChoiceGroup label="Tipologia di colori" value={cfg.palette} onChange={(v) => set({ palette: v })} options={PALETTES} />
           <PaletteInfo p={PALETTES.find((p) => p.key === cfg.palette)} />

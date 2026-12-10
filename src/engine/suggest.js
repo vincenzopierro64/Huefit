@@ -3,19 +3,35 @@ import { applies, candidates, compatible, isRequired, ORDER } from "@/engine/out
 import { violations, multiOK, shoeTypes, shoeStyleOf, fitOptions, isTailorNeutral, isStatement, lab, group } from "@/engine/style";
 
 export const PALETTES = [
-  { key: "any", label: "🎲 Qualsiasi", text: "Nessun vincolo di stile: ti propongo qualsiasi abbinamento che rispetta le regole dei colori.", exLabel: "Per esempio", examples: ["blu_navy", "bianco", "cammello", "verde_oliva", "bordeaux"] },
-  { key: "classico", label: "🤍 Classico", text: "Solo colori neutri e sobri, sempre eleganti e facili da abbinare. Niente colori accesi.", examples: ["blu_navy", "grigio", "beige", "bianco", "nero"] },
-  { key: "tono", label: "🎚️ Tono su tono", text: "Un solo colore in più sfumature, dal chiaro allo scuro. Per esempio tutto sui blu.", examples: ["celeste", "azzurro", "blu", "blu_navy"] },
-  { key: "armonioso", label: "🌈 Armonioso", text: "Colori vicini tra loro sulla ruota dei colori, che sfumano l'uno nell'altro senza stacchi forti.", examples: ["blu", "turchese", "verde_salvia", "verde_bosco"] },
-  { key: "contrasto", label: "☯️ A contrasto", text: "Colori opposti sulla ruota dei colori, che si fanno risaltare a vicenda. Per esempio blu con ruggine o arancione.", examples: ["blu_navy", "ruggine", "cobalto", "arancione"] },
-  { key: "vivace", label: "🔥 Vivace", text: "Almeno un colore pieno e acceso che fa da protagonista, bilanciato dagli altri capi.", examples: ["rosso", "cobalto", "verde_smeraldo", "giallo_oro"] },
-  { key: "pastello", label: "🍬 Pastello", text: "Tinte chiare, delicate e morbide, adatte soprattutto al giorno e alla bella stagione.", examples: ["rosa_pastello", "celeste", "lavanda", "verde_menta", "giallo_pastello"] },
-  { key: "terroso", label: "🍂 Terroso", text: "I toni caldi della natura: marroni, cammello, verdi oliva e ruggine.", examples: ["marrone", "cammello", "verde_oliva", "ruggine", "senape"] },
+  { key: "any", label: "🎲 Qualsiasi", text: "Nessun vincolo di stile: ti propongo qualsiasi abbinamento che rispetta le regole dei colori.", exLabel: "Per esempio", examples: ["blu_navy", "bianco", "grigio", "cammello", "verde_oliva", "bordeaux", "azzurro", "senape", "rosa_antico", "ruggine"] },
+  { key: "classico", label: "🤍 Classico", text: "Solo colori neutri e sobri, sempre eleganti e facili da abbinare. Niente colori accesi.", examples: ["blu_notte", "blu_navy", "nero", "antracite", "grigio", "grigio_chiaro", "bianco", "panna", "beige", "cammello"] },
+  { key: "tono", label: "🎚️ Tono su tono", text: "Un solo colore in più sfumature, dal chiaro allo scuro. Qui sotto l'esempio con la famiglia dei blu; vale lo stesso per verdi, marroni, rossi e così via.", exLabel: "Esempio: la famiglia dei blu", examples: ["celeste", "blu_chiaro", "azzurro_polvere", "azzurro", "jeans", "blu", "cobalto", "indaco", "blu_navy", "blu_notte"] },
+  { key: "armonioso", label: "🌈 Armonioso", text: "Colori vicini tra loro sulla ruota dei colori, che sfumano l'uno nell'altro senza stacchi forti: per esempio blu con turchese e verde, oppure beige con cammello e marrone.", examples: ["blu", "turchese", "verde_petrolio", "verde_smeraldo", "verde_salvia", "verde_bosco", "beige", "cammello", "tabacco", "marrone"] },
+  { key: "contrasto", label: "☯️ A contrasto", text: "Colori opposti sulla ruota dei colori, che si fanno risaltare a vicenda: per esempio blu con ruggine o arancione, viola con giallo, verde con bordeaux.", examples: ["blu_navy", "ruggine", "cobalto", "arancione", "blu", "senape", "viola", "giallo_oro", "verde_bosco", "bordeaux"] },
+  { key: "vivace", label: "🔥 Vivace", text: "Almeno un colore pieno e acceso che fa da protagonista, bilanciato dagli altri capi.", examples: ["rosso", "corallo", "arancione", "giallo_oro", "verde_lime", "cobalto", "indaco", "ametista", "rosa", "ciclamino"] },
+  { key: "pastello", label: "🍬 Pastello", text: "Tinte chiare, delicate e morbide, adatte soprattutto al giorno e alla bella stagione.", examples: ["rosa_pastello", "rosa_cipria", "pesca", "giallo_pastello", "verde_menta", "celeste", "blu_chiaro", "azzurro_polvere", "lilla", "lavanda"] },
+  { key: "terroso", label: "🍂 Terroso", text: "I toni caldi della natura: marroni, cammello, verdi oliva e militare, ruggine e senape.", examples: ["cioccolato", "marrone", "tabacco", "cognac", "cammello", "verde_militare", "verde_oliva", "ruggine", "terracotta", "senape"] },
 ];
 export const TEMPS = [
-  { key: "any", label: "🎨 Indifferente", text: "Va bene qualsiasi colore: posso mettere insieme colori caldi e freddi nello stesso outfit.", exLabel: "Per esempio", examples: ["blu_navy", "cammello", "bordeaux", "azzurro"] },
-  { key: "caldo", label: "🔆 Caldo", text: "Solo colori caldi, che tendono al rosso, all'arancione e al giallo: danno un'idea accogliente e luminosa. Bianco, grigio e nero vanno bene lo stesso.", examples: ["rosso", "arancione", "ruggine", "senape", "cammello", "bordeaux"] },
-  { key: "freddo", label: "❄️ Freddo", text: "Solo colori freddi, che tendono al blu, al verde e al viola: danno un'idea fresca e pulita. Bianco, grigio e nero vanno bene lo stesso.", examples: ["blu_navy", "cobalto", "azzurro", "turchese", "verde_smeraldo", "lavanda"] },
+  { key: "any", label: "🎨 Indifferente", text: "Va bene qualsiasi colore: posso mettere insieme colori caldi e freddi nello stesso outfit.", exLabel: "Per esempio", examples: ["blu_navy", "cammello", "bordeaux", "azzurro", "verde_oliva", "senape", "lavanda", "rosso", "grigio", "bianco"] },
+  { key: "caldo", label: "🔆 Caldo", text: "Solo colori caldi, che tendono al rosso, all'arancione e al giallo: danno un'idea accogliente e luminosa. Bianco, grigio e nero vanno bene lo stesso.", examples: ["rosso", "bordeaux", "corallo", "terracotta", "arancione", "ruggine", "cognac", "cammello", "senape", "giallo_oro"] },
+  { key: "freddo", label: "❄️ Freddo", text: "Solo colori freddi, che tendono al blu, al verde e al viola: danno un'idea fresca e pulita. Bianco, grigio e nero vanno bene lo stesso.", examples: ["blu_navy", "cobalto", "azzurro", "celeste", "turchese", "verde_smeraldo", "verde_bosco", "verde_salvia", "lavanda", "viola"] },
+];
+// Occasione, fascia oraria e stagione: spiegazione e colori (stesso riquadro delle tipologie)
+export const OCCASIONS = [
+  { key: "formale", label: "🎩 Formale", text: "Colori sobri ed eleganti: abito scuro (blu, grigio o nero) e camicia chiara. Niente colori accesi.", exLabel: "Colori adatti", examples: ["blu_notte", "blu_navy", "antracite", "grigio", "nero", "bianco", "celeste", "azzurro", "rosa_cipria", "lavanda"] },
+  { key: "semiformale", label: "💼 Business", text: "Più libertà del formale: neutri, toni terra e qualche colore profondo, sempre senza eccessi.", exLabel: "Colori adatti", examples: ["blu_navy", "grigio", "beige", "cammello", "marrone", "verde_oliva", "bordeaux", "verde_petrolio", "celeste", "verde_salvia"] },
+  { key: "casual", label: "👕 Casual", text: "Massima libertà: vanno bene anche il denim e i colori accesi, sempre abbinati con le regole giuste.", exLabel: "Colori adatti", examples: ["jeans", "bianco", "verde_militare", "senape", "terracotta", "rosso", "arancione", "cobalto", "rosa", "verde_lime"] },
+];
+export const TIMESLOTS = [
+  { key: "giorno", label: "☀️ Giorno", text: "Di giorno stanno bene anche i colori chiari e luminosi. Nel formale l'abito non è nero: meglio blu o grigio.", exLabel: "Colori adatti", examples: ["bianco", "sabbia", "beige", "grigio_chiaro", "celeste", "azzurro", "blu", "verde_salvia", "rosa_cipria", "cammello"] },
+  { key: "sera", label: "🌙 Sera", text: "Di sera si preferiscono colori scuri e profondi. Nel formale l'abito è scuro e scarpe e cintura sono nere.", exLabel: "Colori adatti", examples: ["nero", "blu_notte", "blu_navy", "carbone", "antracite", "grigio_scuro", "bordeaux", "melanzana", "verde_scuro", "cioccolato"] },
+  { key: "misto", label: "🌅 Versatile", text: "Per un outfit che va bene dal giorno alla sera: i colori di media intensità sono i più sicuri.", exLabel: "Colori consigliati", examples: ["blu_navy", "blu", "grigio", "grigio_scuro", "tortora", "talpa", "cammello", "marrone", "bordeaux", "verde_petrolio"] },
+];
+export const SEASONS_SUGGEST = [
+  { key: "inverno", label: "❄️ Inverno", text: "Uso solo i capi che nel guardaroba hai segnato per l'inverno. I colori tipici della stagione sono profondi e caldi.", exLabel: "Colori tipici", examples: ["blu_navy", "antracite", "grigio", "bordeaux", "borgogna", "prugna", "verde_bosco", "cioccolato", "marrone", "cammello"] },
+  { key: "mezza", label: "🍂 Mezza stagione", text: "Uso solo i capi che hai segnato per primavera e autunno. I colori tipici sono intermedi e terrosi.", exLabel: "Colori tipici", examples: ["jeans", "blu", "tortora", "beige", "cammello", "verde_oliva", "verde_salvia", "senape", "ruggine", "rosa_antico"] },
+  { key: "estate", label: "🏖️ Estate", text: "Uso solo i capi che hai segnato per l'estate, con le maniche corte. I colori tipici sono chiari e freschi.", exLabel: "Colori tipici", examples: ["bianco", "panna", "sabbia", "celeste", "azzurro", "turchese", "verde_menta", "giallo_pastello", "rosa_pastello", "corallo"] },
 ];
 export const SEASON_OF_MONTH = (m) => (m === 11 || m <= 1 ? "inverno" : m >= 5 && m <= 7 ? "estate" : "mezza");
 
