@@ -9,7 +9,7 @@ import OutfitAvatar3D, { hasWebGL } from "./OutfitAvatar3D";
 export const GUIDE_KEY = "huefit_guida_vista_v1";
 export const guideSeen = () => { try { return localStorage.getItem(GUIDE_KEY) === "1"; } catch { return true; } };
 export const openGuide = () => window.dispatchEvent(new CustomEvent("huefit-guide"));
-const AUTO_MS = 5500;
+const AUTO_MS = 7000;
 
 const hex = (k) => ALL_COLORS[k]?.hex || "#ccc";
 
@@ -48,6 +48,47 @@ function SceneManual() {
             );
           })}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function SceneRefine() {
+  const [phase, setPhase] = useState(0);
+  useEffect(() => { const t = [700, 1700, 2700, 3500, 4300, 5200].map((ms, k) => setTimeout(() => setPhase(k + 1), ms)); return () => t.forEach(clearTimeout); }, []);
+  const fits = ["Slim", "Regolare", "Oversize"];
+  const rules = ["Dall'interno verso l'esterno, dal chiaro allo scuro", "Cintura e scarpe dalla stessa pelle", "Pochi colori d'accento"];
+  return (
+    <div className="w-full max-w-xs space-y-3 text-left">
+      <div className="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
+        <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-2">Vestibilità giacca</p>
+        <div className="grid grid-cols-3 gap-2">
+          {fits.map((f, k) => {
+            const on = phase >= 1 && k === 2, locked = phase >= 2 && k < 2;
+            return (
+              <motion.div key={f} animate={{ opacity: locked ? 0.45 : 1 }} className={`rounded-xl border py-2 text-center text-xs ${on ? "border-gray-900 ring-2 ring-gray-900 font-semibold text-gray-900 bg-white" : "border-gray-200 bg-gray-50 text-gray-600"}`}>
+                <span className={locked ? "line-through" : ""}>{locked ? "🔒 " : ""}{f}</span>
+              </motion.div>
+            );
+          })}
+        </div>
+        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: phase >= 2 ? 1 : 0, height: phase >= 2 ? "auto" : 0 }} className="text-[11px] text-amber-700 mt-2">🔒 Regolare: Sopra una maglia oversize serve una giacca oversize</motion.p>
+      </div>
+      <div className="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 flex items-center gap-3">
+        <MultiDot colors={phase >= 3 ? ["blu_navy", "bianco"] : ["blu_navy"]} className="w-9 h-9" />
+        <span className="flex-1 text-sm font-semibold text-gray-800">Cravatta · {phase >= 3 ? "Blu Navy + Bianco" : "Blu Navy"}</span>
+        <span className="text-[10px] px-2 py-1 rounded-lg bg-gray-100 text-gray-600 font-semibold">{phase >= 3 ? "Bicolore" : "Tinta unita"}</span>
+      </div>
+      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+        <p className="text-xs font-semibold text-amber-800 mb-1">💡 Perché funziona</p>
+        {rules.map((r, k) => (
+          <motion.p key={r} initial={{ opacity: 0, x: 20 }} animate={{ opacity: phase >= 4 + Math.min(k, 1) ? 1 : 0, x: phase >= 4 + Math.min(k, 1) ? 0 : 20 }} transition={{ delay: k * 0.25 }} className="text-[11px] text-amber-800">• {r}</motion.p>
+        ))}
+      </div>
+      <div className="flex justify-center">
+        <motion.span animate={{ scale: phase >= 6 ? [1, 1.3, 1] : 1 }} className={`px-4 py-2 rounded-full text-sm font-semibold border ${phase >= 6 ? "bg-rose-50 border-rose-200 text-rose-600" : "bg-white border-gray-200 text-gray-600"}`}>
+          {phase >= 6 ? "❤️ Salvato" : "🤍 Salva nei Preferiti"}
+        </motion.span>
       </div>
     </div>
   );
@@ -107,6 +148,7 @@ function SceneStart() {
 const SLIDES = [
   { scene: SceneWelcome, title: "Benvenuto in HueFit", text: "Abbina i colori dei tuoi vestiti come farebbe un sarto, seguendo le regole classiche dello stile italiano e inglese." },
   { scene: SceneManual, title: "Combinazione manuale", text: "Scegli un capo e il suo colore: per gli altri capi ti propongo solo i colori che ci stanno bene. Poi vedi tutto sull'avatar." },
+  { scene: SceneRefine, title: "Rifinisci il tuo outfit", text: "Nel risultato scegli la vestibilità di ogni capo (le opzioni incoerenti si bloccano e ti dico perché), rendi un capo bicolore o tricolore, leggi perché l'abbinamento funziona e salvalo nei Preferiti." },
   { scene: SceneWardrobe, title: "Il tuo guardaroba", text: "Aggiungi i capi che hai davvero: tipo, colori (anche bicolore e tricolore), vestibilità e stagioni." },
   { scene: SceneSuggest, title: "Suggeriscimi un outfit", text: "Scelgo io dal tuo guardaroba secondo occasione, stagione e tipologia di colori. Un capo è da lavare? Tocca «Non disponibile» e lo sostituisco." },
   { scene: SceneStart, title: "Si parte!", text: "Dalla schermata iniziale scegli il percorso. Questa guida la ritrovi sempre in «Come funziona»." },
@@ -140,7 +182,7 @@ export default function Onboarding() {
         {!last && <button type="button" onClick={close} className="min-h-[44px] px-3 rounded-full text-sm font-semibold text-gray-500 hover:bg-gray-100">Salta</button>}
       </div>
       <AnimatePresence mode="wait" custom={dir}>
-        <motion.div key={i} className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-6 select-none"
+        <motion.div key={i} className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center px-6 py-2 text-center gap-6 select-none"
           custom={dir} initial={{ x: dir * 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -dir * 80, opacity: 0 }} transition={{ duration: 0.25 }}
           drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.3}
           onDragEnd={(_, info) => { if (info.offset.x < -60) go(i + 1); else if (info.offset.x > 60) go(i - 1); }}>
