@@ -209,7 +209,8 @@ export default function Home() {
   useEffect(() => {
     const onPop = (e) => {
       const st = e.state?.sp;
-      if (st && STEP_LABELS[st]) dispatch({ type: "goto", step: st });
+      if (st === "chooser") dispatch({ type: "mode", value: null });
+      else if (st && STEP_LABELS[st]) dispatch({ type: "goto", step: st });
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -487,7 +488,13 @@ export default function Home() {
               <span className="text-lg font-bold">Suggeriscimi un outfit</span>
               <span className="text-sm text-gray-300">Scelgo io tra i capi del tuo guardaroba, secondo occasione, stagione e tipologia di colori.</span>
             </Link>
-            <button type="button" onClick={() => dispatch({ type: "mode", value: "manual" })}
+            <button type="button" onClick={() => {
+                try {
+                  window.history.replaceState({ ...(window.history.state || {}), sp: "chooser" }, "");
+                  window.history.pushState({ ...(window.history.state || {}), sp: "gender", prev: "chooser" }, "");
+                } catch { /* ignore */ }
+                dispatch({ type: "mode", value: "manual" });
+              }}
               className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 hover:border-gray-400 active:scale-[0.98] transition-all">
               <span className="text-4xl">🎨</span>
               <span className="text-lg font-bold">Combinazione manuale</span>
@@ -500,7 +507,15 @@ export default function Home() {
       {/* Barra di navigazione */}
       <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-sm border-t border-gray-100" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          {prevStep ? (
+          {s.step === "gender" && s.mode ? (
+            <button type="button" onClick={() => {
+                if (window.history.state?.prev === "chooser") window.history.back();
+                else dispatch({ type: "mode", value: null });
+              }}
+              className="flex items-center gap-1.5 min-h-[44px] px-3 -ml-3 rounded-full text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors">
+              <ArrowLeft className="w-4 h-4" /> Indietro
+            </button>
+          ) : prevStep ? (
             <button type="button" onClick={() => {
                 const h = window.history.state;
                 if (h?.sp === s.step && h?.prev === prevStep) window.history.back();
