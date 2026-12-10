@@ -129,12 +129,12 @@ function SceneFlow2() {
 }
 
 function SceneRefine() {
-  // 1 maglia oversize · 2 si bloccano Slim/Regolare della giacca · 3 giacca oversize (l'avatar si allarga) · 4 perché funziona · 5 salvato
-  const n = useSteps([900, 1900, 3000, 4600, 6200]);
+  // 1 la maglia diventa oversize: come nell'app, la giacca passa subito a oversize e Slim/Regolare si bloccano · 2 perché funziona · 3 salvato
+  const n = useSteps([1500, 4500, 6500]);
   const gl = useMemo(() => hasWebGL(), []);
   const fits = ["Slim", "Regolare", "Oversize"];
   const opts = { topType: "tshirt", topSleeves: "short", jacketOpen: true, pantsLength: "long", shoeType: "sneakers", shoesStyle: "closed", heelType: "flat", hatStyle: "fedora",
-    topFit: n >= 1 ? "oversize" : "regolare", bottomFit: "regolare", jacketFit: n >= 3 ? "oversize" : "regolare" };
+    topFit: n >= 1 ? "oversize" : "regolare", bottomFit: "regolare", jacketFit: n >= 1 ? "oversize" : "regolare" };
   const look = { top_color: "bianco", pants_color: "grigio_scuro", jacket_color: "cammello", shoes_color: "bianco" };
   return (
     <div className="w-full max-w-xs space-y-2 text-left">
@@ -142,22 +142,22 @@ function SceneRefine() {
         {gl ? <OutfitAvatar3D view="front" height={190} outfit={look} gender="uomo" options={opts} /> : <div className="h-6" />}
       </div>
       <div className="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
-        <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-2">Vestibilità giacca {n >= 1 && <span className="normal-case tracking-normal text-gray-500">· maglia oversize</span>}</p>
+        <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-2">Vestibilità giacca <span className="normal-case tracking-normal text-gray-500">· maglia {n >= 1 ? <b className="text-gray-800">oversize</b> : "regolare"}</span></p>
         <div className="grid grid-cols-3 gap-2">
           {fits.map((f, k) => {
-            const on = n >= 3 ? k === 2 : k === 1, locked = n >= 2 && k < 2;
+            const on = n >= 1 ? k === 2 : k === 1, locked = n >= 1 && k < 2;
             return (
               <div key={f} className={`relative rounded-xl border py-2 text-center text-xs ${on ? "border-gray-900 ring-2 ring-gray-900 font-semibold text-gray-900 bg-white" : "border-gray-200 bg-gray-50 text-gray-600"} ${locked ? "opacity-50" : ""}`}>
-                <span className={locked ? "line-through" : ""}>{locked ? "🔒 " : ""}{f}</span>{k === 2 && <Tap show={n === 3} />}
+                <span className={locked ? "line-through" : ""}>{locked ? "🔒 " : ""}{f}</span>
               </div>
             );
           })}
         </div>
-        {n >= 2 && <p className="text-[11px] text-amber-700 mt-2">🔒 Sopra una maglia oversize serve una giacca oversize</p>}
+        <motion.p animate={{ opacity: n >= 1 ? 1 : 0 }} className="text-[11px] text-amber-700 mt-2">🔒 Sopra una maglia oversize serve una giacca oversize</motion.p>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <motion.span animate={{ opacity: n >= 4 ? 1 : 0 }} className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">💡 Perché funziona: 3 regole</motion.span>
-        <motion.span animate={{ scale: n >= 5 ? [1, 1.25, 1] : 1 }} className={`text-[11px] font-semibold rounded-xl px-2.5 py-1.5 border ${n >= 5 ? "bg-rose-50 border-rose-200 text-rose-600" : "bg-white border-gray-200 text-gray-600"}`}>{n >= 5 ? "❤️ Salvato" : "🤍 Salva"}</motion.span>
+        <motion.span animate={{ opacity: n >= 2 ? 1 : 0 }} className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">💡 Perché funziona: 3 regole</motion.span>
+        <motion.span animate={{ scale: n >= 3 ? [1, 1.25, 1] : 1 }} className={`text-[11px] font-semibold rounded-xl px-2.5 py-1.5 border ${n >= 3 ? "bg-rose-50 border-rose-200 text-rose-600" : "bg-white border-gray-200 text-gray-600"}`}>{n >= 3 ? "❤️ Salvato" : "🤍 Salva"}</motion.span>
       </div>
     </div>
   );

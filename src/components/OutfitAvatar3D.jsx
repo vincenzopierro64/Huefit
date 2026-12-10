@@ -132,8 +132,9 @@ function buildFigure(outfit, options, gender, isDressMode) {
   // Vestibilità: di quanto si allarga ogni capo rispetto alla misura regolare
   const TOP_D = { aderente: -0.008, regolare: 0, oversize: 0.06 }[topFit] ?? 0;
   const SLV_R = { aderente: 0.113, regolare: 0.122, oversize: 0.15 }[topFit] ?? 0.122;
-  const JK = { aderente: 0.975, regolare: 1, oversize: 1.13 }[jacketFit] ?? 1;
-  const JSLV_R = { aderente: 0.134, regolare: 0.142, oversize: 0.172 }[jacketFit] ?? 0.142;
+  // la giacca contiene sempre la maglia: sopra una maglia oversize si allarga quanto basta per coprirla
+  const JK = Math.max({ aderente: 0.975, regolare: 1, oversize: 1.13 }[jacketFit] ?? 1, topFit === "oversize" ? 1.1 : 0);
+  const JSLV_R = Math.max({ aderente: 0.134, regolare: 0.142, oversize: 0.172 }[jacketFit] ?? 0.142, SLV_R + 0.016);
   const skirt = female && !isDressMode && bottomType === "gonna";
   const shortPants = !skirt && pantsLength === "short";
   const heels = female && heelType === "heels" && shoesStyle !== "open";
