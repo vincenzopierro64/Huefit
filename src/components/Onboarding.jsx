@@ -129,41 +129,35 @@ function SceneFlow2() {
 }
 
 function SceneRefine() {
-  const [phase, setPhase] = useState(0);
-  useEffect(() => { const t = [700, 1700, 2700, 3500, 4300, 5200].map((ms, k) => setTimeout(() => setPhase(k + 1), ms)); return () => t.forEach(clearTimeout); }, []);
+  // 1 maglia oversize · 2 si bloccano Slim/Regolare della giacca · 3 giacca oversize (l'avatar si allarga) · 4 perché funziona · 5 salvato
+  const n = useSteps([900, 1900, 3000, 4600, 6200]);
+  const gl = useMemo(() => hasWebGL(), []);
   const fits = ["Slim", "Regolare", "Oversize"];
-  const rules = ["Dall'interno verso l'esterno, dal chiaro allo scuro", "Cintura e scarpe dalla stessa pelle", "Pochi colori d'accento"];
+  const opts = { topType: "tshirt", topSleeves: "short", jacketOpen: true, pantsLength: "long", shoeType: "sneakers", shoesStyle: "closed", heelType: "flat", hatStyle: "fedora",
+    topFit: n >= 1 ? "oversize" : "regolare", bottomFit: "regolare", jacketFit: n >= 3 ? "oversize" : "regolare" };
+  const look = { top_color: "bianco", pants_color: "grigio_scuro", jacket_color: "cammello", shoes_color: "bianco" };
   return (
-    <div className="w-full max-w-xs space-y-3 text-left">
+    <div className="w-full max-w-xs space-y-2 text-left">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        {gl ? <OutfitAvatar3D view="front" height={190} outfit={look} gender="uomo" options={opts} /> : <div className="h-6" />}
+      </div>
       <div className="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
-        <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-2">Vestibilità giacca</p>
+        <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-2">Vestibilità giacca {n >= 1 && <span className="normal-case tracking-normal text-gray-500">· maglia oversize</span>}</p>
         <div className="grid grid-cols-3 gap-2">
           {fits.map((f, k) => {
-            const on = phase >= 1 && k === 2, locked = phase >= 2 && k < 2;
+            const on = n >= 3 ? k === 2 : k === 1, locked = n >= 2 && k < 2;
             return (
-              <motion.div key={f} animate={{ opacity: locked ? 0.45 : 1 }} className={`rounded-xl border py-2 text-center text-xs ${on ? "border-gray-900 ring-2 ring-gray-900 font-semibold text-gray-900 bg-white" : "border-gray-200 bg-gray-50 text-gray-600"}`}>
-                <span className={locked ? "line-through" : ""}>{locked ? "🔒 " : ""}{f}</span>
-              </motion.div>
+              <div key={f} className={`relative rounded-xl border py-2 text-center text-xs ${on ? "border-gray-900 ring-2 ring-gray-900 font-semibold text-gray-900 bg-white" : "border-gray-200 bg-gray-50 text-gray-600"} ${locked ? "opacity-50" : ""}`}>
+                <span className={locked ? "line-through" : ""}>{locked ? "🔒 " : ""}{f}</span>{k === 2 && <Tap show={n === 3} />}
+              </div>
             );
           })}
         </div>
-        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: phase >= 2 ? 1 : 0, height: phase >= 2 ? "auto" : 0 }} className="text-[11px] text-amber-700 mt-2">🔒 Regolare: Sopra una maglia oversize serve una giacca oversize</motion.p>
+        {n >= 2 && <p className="text-[11px] text-amber-700 mt-2">🔒 Sopra una maglia oversize serve una giacca oversize</p>}
       </div>
-      <div className="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 flex items-center gap-3">
-        <MultiDot colors={phase >= 3 ? ["blu_navy", "bianco"] : ["blu_navy"]} className="w-9 h-9" />
-        <span className="flex-1 text-sm font-semibold text-gray-800">Cravatta · {phase >= 3 ? "Blu Navy + Bianco" : "Blu Navy"}</span>
-        <span className="text-[10px] px-2 py-1 rounded-lg bg-gray-100 text-gray-600 font-semibold">{phase >= 3 ? "Bicolore" : "Tinta unita"}</span>
-      </div>
-      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3">
-        <p className="text-xs font-semibold text-amber-800 mb-1">💡 Perché funziona</p>
-        {rules.map((r, k) => (
-          <motion.p key={r} initial={{ opacity: 0, x: 20 }} animate={{ opacity: phase >= 4 + Math.min(k, 1) ? 1 : 0, x: phase >= 4 + Math.min(k, 1) ? 0 : 20 }} transition={{ delay: k * 0.25 }} className="text-[11px] text-amber-800">• {r}</motion.p>
-        ))}
-      </div>
-      <div className="flex justify-center">
-        <motion.span animate={{ scale: phase >= 6 ? [1, 1.3, 1] : 1 }} className={`px-4 py-2 rounded-full text-sm font-semibold border ${phase >= 6 ? "bg-rose-50 border-rose-200 text-rose-600" : "bg-white border-gray-200 text-gray-600"}`}>
-          {phase >= 6 ? "❤️ Salvato" : "🤍 Salva nei Preferiti"}
-        </motion.span>
+      <div className="flex items-center justify-between gap-2">
+        <motion.span animate={{ opacity: n >= 4 ? 1 : 0 }} className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">💡 Perché funziona: 3 regole</motion.span>
+        <motion.span animate={{ scale: n >= 5 ? [1, 1.25, 1] : 1 }} className={`text-[11px] font-semibold rounded-xl px-2.5 py-1.5 border ${n >= 5 ? "bg-rose-50 border-rose-200 text-rose-600" : "bg-white border-gray-200 text-gray-600"}`}>{n >= 5 ? "❤️ Salvato" : "🤍 Salva"}</motion.span>
       </div>
     </div>
   );
@@ -214,20 +208,22 @@ function SceneSuggest() {
 function SceneStart() {
   return (
     <div className="grid grid-cols-2 gap-3 w-full max-w-xs">
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="rounded-2xl bg-gray-900 text-white p-4 flex flex-col items-center gap-1"><span className="text-3xl">✨</span><span className="text-sm font-bold">Suggeriscimi</span></motion.div>
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="rounded-2xl bg-white border-2 border-gray-200 p-4 flex flex-col items-center gap-1"><span className="text-3xl">🎨</span><span className="text-sm font-bold text-gray-800">Manuale</span></motion.div>
+      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="rounded-2xl bg-gray-900 text-white p-4 flex flex-col items-center gap-1"><span className="text-3xl">✨</span><span className="text-sm font-bold">Suggeriscimi</span><span className="text-[10px] text-white/60">Modo 2</span></motion.div>
+      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="rounded-2xl bg-white border-2 border-gray-200 p-4 flex flex-col items-center gap-1"><span className="text-3xl">🎨</span><span className="text-sm font-bold text-gray-800">Manuale</span><span className="text-[10px] text-gray-400">Modo 1</span></motion.div>
     </div>
   );
 }
 
+const MODE1 = { label: "Modo 1 · Combinazione manuale", cls: "bg-white text-gray-800 border-2 border-gray-200" };
+const MODE2 = { label: "Modo 2 · Te lo suggerisco io", cls: "bg-gray-900 text-white border-2 border-gray-900" };
 const SLIDES = [
-  { scene: SceneWelcome, title: "Benvenuto in HueFit", text: "Abbina i colori dei tuoi vestiti come farebbe un sarto, seguendo le regole classiche dello stile italiano e inglese." },
-  { scene: SceneFlow1, ms: FLOW_MS, title: "Combinazione manuale · 1/2", text: "Rispondi a poche domande: uomo o donna, quando e per quale occasione indosserai l'outfit, e i 2 capi da cui vuoi partire." },
-  { scene: SceneFlow2, ms: FLOW_MS, title: "Combinazione manuale · 2/2", text: "Scegli il colore del primo capo: per il secondo ti mostro solo i colori che ci stanno bene. Gli altri capi (cintura, calzini, scarpe…) li propongo io, secondo le regole." },
-  { scene: SceneRefine, title: "Rifinisci il tuo outfit", text: "Nel risultato scegli la vestibilità di ogni capo (le opzioni incoerenti si bloccano e ti dico perché), rendi un capo bicolore o tricolore, leggi perché l'abbinamento funziona e salvalo nei Preferiti." },
-  { scene: SceneWardrobe, title: "Il tuo guardaroba", text: "Aggiungi i capi che hai davvero: tipo, colori (anche bicolore e tricolore), vestibilità e stagioni." },
-  { scene: SceneSuggest, title: "Suggeriscimi un outfit", text: "Scelgo io dal tuo guardaroba secondo occasione, stagione e tipologia di colori. Un capo è da lavare? Tocca «Non disponibile» e lo sostituisco." },
-  { scene: SceneStart, title: "Si parte!", text: "Dalla schermata iniziale scegli il percorso. Questa guida la ritrovi sempre in «Come funziona»." },
+  { scene: SceneWelcome, title: "Benvenuto in HueFit", text: "Abbina i colori come un sarto, in due modi: scegli tu, oppure scelgo io dal tuo guardaroba." },
+  { scene: SceneFlow1, ms: FLOW_MS, mode: MODE1, title: "Rispondi a 4 domande", text: "Uomo o donna, quando, per quale occasione e da quali 2 capi parti." },
+  { scene: SceneFlow2, ms: FLOW_MS, mode: MODE1, title: "Scegli i colori, il resto lo propongo io", text: "Per il secondo capo vedi solo i colori giusti. Cintura, calzini e scarpe li aggiungo io." },
+  { scene: SceneRefine, ms: FLOW_MS, mode: MODE1, title: "Rifinisci e guardalo sull'avatar", text: "Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano." },
+  { scene: SceneWardrobe, mode: MODE2, title: "Oppure: ti suggerisco io l'outfit", text: "Inserisci una volta i capi che hai: tipo, colori e stagioni." },
+  { scene: SceneSuggest, mode: MODE2, title: "Scegli l'occasione, al resto penso io", text: "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio." },
+  { scene: SceneStart, title: "Si parte!", text: "Scegli il modo che preferisci. La guida è sempre in «Come funziona»." },
 ];
 
 export default function Onboarding() {
@@ -262,10 +258,11 @@ export default function Onboarding() {
           custom={dir} initial={{ x: dir * 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -dir * 80, opacity: 0 }} transition={{ duration: 0.25 }}
           drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.3}
           onDragEnd={(_, info) => { if (info.offset.x < -60) go(i + 1); else if (info.offset.x > 60) go(i - 1); }}>
-          <div className="min-h-[280px] w-full flex items-center justify-center"><Scene /></div>
+          <div className="min-h-[260px] w-full flex items-center justify-center"><Scene /></div>
           <div className="max-w-sm space-y-2">
-            <h2 className="text-2xl font-bold text-gray-900">{S.title}</h2>
-            <p className="text-sm text-gray-500 leading-relaxed">{S.text}</p>
+            {S.mode && <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${S.mode.cls}`}>{S.mode.label}</span>}
+            <h2 className="text-2xl font-bold text-gray-900 leading-tight">{S.title}</h2>
+            <p className="text-base font-medium text-gray-700 leading-snug">{S.text}</p>
           </div>
         </motion.div>
       </AnimatePresence>
