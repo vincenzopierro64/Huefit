@@ -11,8 +11,7 @@ import GarmentChoice from "@/components/GarmentChoice";
 import ColorSwatch from "@/components/ColorSwatch";
 import ColorSequence from "@/components/ColorSequence";
 import BottomBar from "@/components/BottomBar";
-import WardrobeIcon from "@/components/WardrobeIcon";
-import { HelpCircle } from "lucide-react";
+import WardrobeColorIcon from "@/components/WardrobeColorIcon";
 import { openGuide } from "@/components/Onboarding";
 import AccessoryResult, { MultiDot } from "@/components/AccessoryResult";
 import OutfitPreview from "@/components/OutfitPreview";
@@ -499,12 +498,12 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-2 gap-3 pt-1">
             <Link to="/Wardrobe" className="flex flex-col items-center text-center gap-1 px-2 py-4 rounded-2xl border border-gray-200 bg-white hover:border-gray-400 active:scale-[0.98] transition-all">
-              <WardrobeIcon className="w-7 h-7 text-gray-800" />
+              <WardrobeColorIcon className="w-10 h-10" />
               <span><span className="block text-sm font-bold text-gray-800 leading-tight">Il tuo guardaroba</span><span className="block text-xs text-gray-500">Aggiungi i tuoi capi</span></span>
             </Link>
             <button type="button" onClick={openGuide} className="flex flex-col items-center text-center gap-1 px-2 py-4 rounded-2xl border border-gray-200 bg-white hover:border-gray-400 active:scale-[0.98] transition-all">
-              <HelpCircle className="w-7 h-7 text-gray-800" aria-hidden="true" />
-              <span><span className="block text-sm font-bold text-gray-800 leading-tight">Come funziona HueFit</span><span className="block text-xs text-gray-500">Guida in 1 minuto</span></span>
+              <span className="text-[34px] leading-10" aria-hidden="true">▶️</span>
+              <span><span className="block text-sm font-bold text-gray-800 leading-tight">Come funziona HueFit?</span><span className="block text-xs text-gray-500">Guida in 1 minuto</span></span>
             </button>
           </div>
         </div>

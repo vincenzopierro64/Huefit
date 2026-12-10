@@ -15,8 +15,8 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const navItems = [
-    { name: "Home", label: "Home", icon: Home },
     { name: "Wardrobe", label: "Guardaroba", icon: WardrobeIcon },
+    { name: "Home", label: "Home", icon: Home },
     { name: "Favorites", label: "Preferiti", icon: Heart },
   ];
 

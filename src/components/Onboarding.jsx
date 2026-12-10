@@ -207,9 +207,10 @@ function SceneSuggest() {
 
 function SceneStart() {
   return (
-    <div className="grid grid-cols-2 gap-3 w-full max-w-xs">
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="rounded-2xl bg-gray-900 text-white p-4 flex flex-col items-center gap-1"><span className="text-3xl">✨</span><span className="text-sm font-bold">Suggeriscimi</span><span className="text-[10px] text-white/60">Modo 2</span></motion.div>
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="rounded-2xl bg-white border-2 border-gray-200 p-4 flex flex-col items-center gap-1"><span className="text-3xl">🎨</span><span className="text-sm font-bold text-gray-800">Manuale</span><span className="text-[10px] text-gray-400">Modo 1</span></motion.div>
+    <div className="w-full max-w-xs space-y-3">
+      <p className="text-sm font-bold text-gray-900">Come vuoi creare il tuo outfit?</p>
+      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="rounded-2xl bg-gray-900 text-white p-4 flex flex-col items-center gap-0.5 shadow-lg"><span className="text-3xl">✨</span><span className="text-sm font-bold">Suggeriscimi un outfit</span><span className="text-[10px] text-white/60">Modo 2</span></motion.div>
+      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="rounded-2xl bg-white border-2 border-gray-200 p-4 flex flex-col items-center gap-0.5"><span className="text-3xl">🎨</span><span className="text-sm font-bold text-gray-800">Combinazione manuale</span><span className="text-[10px] text-gray-400">Modo 1</span></motion.div>
     </div>
   );
 }
@@ -223,7 +224,7 @@ const SLIDES = [
   { scene: SceneRefine, ms: FLOW_MS, mode: MODE1, title: "Rifinisci e guardalo sull'avatar", text: "Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano." },
   { scene: SceneWardrobe, mode: MODE2, title: "Oppure: ti suggerisco io l'outfit", text: "Inserisci una volta i capi che hai: tipo, colori e stagioni." },
   { scene: SceneSuggest, mode: MODE2, title: "Scegli l'occasione, al resto penso io", text: "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio." },
-  { scene: SceneStart, title: "Si parte!", text: "Scegli il modo che preferisci. La guida è sempre in «Come funziona HueFit»." },
+  { scene: SceneStart, title: "Si parte!", text: "Scegli il modo che preferisci. La guida è sempre in «Come funziona HueFit?»." },
 ];
 
 export default function Onboarding() {
