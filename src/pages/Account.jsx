@@ -60,7 +60,7 @@ export default function Account() {
             {saved ? <Check className="w-4 h-4 text-emerald-600" /> : <Cloud className="w-4 h-4 text-gray-400 animate-pulse" />}
             {status.state === "error" ? status.error : status.state === "saving" || status.state === "syncing" ? "Sincronizzazione in corso…" : "Tutto salvato online"}
           </p>
-          <p className="text-gray-500">{w.items.length} capi nel guardaroba · {loadFavorites().length} outfit preferiti. Li ritrovi su qualsiasi telefono o computer accedendo con questa email.</p>
+          <p className="text-gray-500">{w.items.length === 1 ? "1 capo" : `${w.items.length} capi`} nel guardaroba · {loadFavorites().length === 1 ? "1 outfit preferito" : `${loadFavorites().length} outfit preferiti`}. Li ritrovi su qualsiasi telefono o computer accedendo con questa email.</p>
         </div>
         <Privacy />
         <button type="button" onClick={() => run(async () => { await signOut(); toast("Sei uscito dall'account"); })}

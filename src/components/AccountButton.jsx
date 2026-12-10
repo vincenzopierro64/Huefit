@@ -3,11 +3,11 @@ import { CircleUserRound } from "lucide-react";
 import { useCloud } from "@/lib/cloud";
 
 // In alto a destra: stato dell'account (punto verde = dati salvati online)
-export default function AccountButton() {
+export default function AccountButton({ wrapper = "w-20 flex justify-end" }) {
   const { enabled, user } = useCloud();
-  if (!enabled) return <div className="w-20" />;
+  if (!enabled) return <div className={wrapper} />;
   return (
-    <div className="w-20 flex justify-end">
+    <div className={wrapper}>
       <Link to="/Account" aria-label={user ? "Il tuo account" : "Accedi o crea un account"}
         className="relative flex items-center justify-center w-11 h-11 rounded-full text-gray-600 hover:bg-gray-100">
         <CircleUserRound className="w-6 h-6" />

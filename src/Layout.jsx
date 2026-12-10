@@ -54,6 +54,7 @@ export default function Layout({ children, currentPageName }) {
                 </Link>
               );
             })}
+            <AccountButton wrapper="ml-2 flex" />
           </div>
         </div>
       </nav>
