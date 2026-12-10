@@ -3,6 +3,7 @@ import { Toaster } from "sonner";
 import Layout from "./Layout.jsx";
 import Home from "./pages/Home";
 import Favorites from "./pages/Favorites";
+import Wardrobe from "./pages/Wardrobe";
 
 function PageNotFound() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/" element={<Navigate to="/Home" replace />} />
         <Route path="/Home" element={wrap("Home", <Home />)} />
         <Route path="/Favorites" element={wrap("Favorites", <Favorites />)} />
+        <Route path="/Wardrobe" element={wrap("Wardrobe", <Wardrobe />)} />
         <Route path="*" element={wrap("", <PageNotFound />)} />
       </Routes>
       <Toaster position="top-center" richColors closeButton />

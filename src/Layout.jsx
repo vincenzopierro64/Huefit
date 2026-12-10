@@ -1,12 +1,12 @@
 import Logo from "@/components/Logo";
 import { Link, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Home, Heart, ChevronLeft } from "lucide-react";
+import { Home, Heart, ChevronLeft, Shirt } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Layout({ children, currentPageName }) {
     const navigate = useNavigate();
-  const showBack = currentPageName === "Favorites" || !currentPageName;
+  const showBack = currentPageName === "Favorites" || currentPageName === "Wardrobe" || !currentPageName;
   // Già in Home: il tocco su Home o sul logo chiede se ricominciare l'outfit in corso
   const homeTap = (e) => {
     if (currentPageName === "Home") { e.preventDefault(); window.dispatchEvent(new CustomEvent("outfit-reset")); }
@@ -14,6 +14,7 @@ export default function Layout({ children, currentPageName }) {
 
   const navItems = [
     { name: "Home", label: "Home", icon: Home },
+    { name: "Wardrobe", label: "Guardaroba", icon: Shirt },
     { name: "Favorites", label: "Preferiti", icon: Heart },
   ];
 

@@ -30,7 +30,27 @@ export function Segmented({ options, value, onChange, label, className = "" }) {
   );
 }
 
-export default function ChoiceGroup({ label, options, value, onChange }) {
+// value può essere un array: in quel caso si possono scegliere più opzioni (stesso aspetto)
+export default function ChoiceGroup({ label, options, value, onChange, columns = 3 }) {
+  if (Array.isArray(value)) {
+    const toggle = (k) => onChange(value.includes(k) ? value.filter((x) => x !== k) : [...value, k]);
+    return (
+      <div className="flex flex-col gap-1.5 min-w-0">
+        {label && <p className="text-xs font-medium text-gray-600">{label}</p>}
+        <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(columns, options.length)}, minmax(0, 1fr))` }} role="group" aria-label={label}>
+          {options.map(({ key, label: optLabel }) => {
+            const [icon, name] = splitIcon(optLabel); const on = value.includes(key);
+            return (
+              <button key={key} type="button" aria-pressed={on} onClick={() => toggle(key)} className={`${TILE_BASE} ${on ? TILE_ON : TILE_OFF}`}>
+                {icon && <span className="text-lg leading-none" aria-hidden="true">{icon}</span>}
+                <span className="w-full text-center leading-tight">{name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
   const tiles = options.length > 3;
   return (
     <div className="flex flex-col gap-1.5 min-w-0">
