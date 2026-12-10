@@ -223,7 +223,7 @@ const SLIDES = [
   { scene: SceneRefine, ms: FLOW_MS, mode: MODE1, title: "Rifinisci e guardalo sull'avatar", text: "Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano." },
   { scene: SceneWardrobe, mode: MODE2, title: "Oppure: ti suggerisco io l'outfit", text: "Inserisci una volta i capi che hai: tipo, colori e stagioni." },
   { scene: SceneSuggest, mode: MODE2, title: "Scegli l'occasione, al resto penso io", text: "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio." },
-  { scene: SceneStart, title: "Si parte!", text: "Scegli il modo che preferisci. La guida è sempre in «Come funziona»." },
+  { scene: SceneStart, title: "Si parte!", text: "Scegli il modo che preferisci. La guida è sempre in «Come funziona HueFit»." },
 ];
 
 export default function Onboarding() {

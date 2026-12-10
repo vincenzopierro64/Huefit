@@ -495,9 +495,15 @@ export default function Home() {
               <span className="text-sm text-gray-500">Scegli tu capi e colori: l'app ti propone gli abbinamenti corretti per il resto.</span>
             </button>
           </div>
-          <div className="flex justify-center gap-6 pt-2">
-            <Link to="/Wardrobe" className="text-sm font-semibold text-gray-600 underline min-h-[44px] flex items-center">Gestisci il guardaroba</Link>
-            <button type="button" onClick={openGuide} className="text-sm font-semibold text-gray-600 underline min-h-[44px]">Come funziona</button>
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <Link to="/Wardrobe" className="flex flex-col items-center text-center gap-1 px-2 py-4 rounded-2xl border border-gray-200 bg-white hover:border-gray-400 active:scale-[0.98] transition-all">
+              <span className="text-2xl" aria-hidden="true">🧺</span>
+              <span><span className="block text-sm font-bold text-gray-800 leading-tight">Il tuo guardaroba</span><span className="block text-xs text-gray-500">Aggiungi i tuoi capi</span></span>
+            </Link>
+            <button type="button" onClick={openGuide} className="flex flex-col items-center text-center gap-1 px-2 py-4 rounded-2xl border border-gray-200 bg-white hover:border-gray-400 active:scale-[0.98] transition-all">
+              <span className="text-2xl" aria-hidden="true">▶️</span>
+              <span><span className="block text-sm font-bold text-gray-800 leading-tight">Come funziona HueFit</span><span className="block text-xs text-gray-500">Guida in 1 minuto</span></span>
+            </button>
           </div>
         </div>
       ) : (<>
