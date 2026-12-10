@@ -3,12 +3,16 @@
 // - poi: ogni modifica viene inviata; all'apertura (e al ritorno nell'app) si scaricano le modifiche fatte altrove
 import { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/config";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, GOOGLE_LOGIN } from "@/config";
+import { toast } from "sonner";
 import { loadWardrobe, replaceWardrobe, WARDROBE_EVT } from "@/lib/wardrobe";
 import { loadFavorites, saveFavorites, FAV_EVT } from "@/lib/favorites";
 
 export const cloudEnabled = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
-export const supabase = cloudEnabled ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }) : null;
+export const supabase = cloudEnabled ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } }) : null;
+export const googleEnabled = cloudEnabled && GOOGLE_LOGIN;
+// Nell'APK l'app gira da questo indirizzo interno: l'accesso Google si apre nel browser del telefono e torna con com.stileperfetto.app://login
+export const inApk = typeof location !== "undefined" && location.host === "appassets.androidplatform.net";
 
 const LINK_KEY = "huefit_cloud_utente";      // account a cui è collegato questo dispositivo
 const DIRTY_KEY = "huefit_cloud_da_inviare";  // modifiche non ancora inviate (es. offline)
@@ -66,6 +70,17 @@ const schedule = () => { if (applying) return; ls.set(DIRTY_KEY, "1"); clearTime
 
 export function startCloud() {
   if (!supabase) return;
+  // Ritorno dall'accesso con Google: ?code=… (o ?error=…) nell'indirizzo
+  const q = new URLSearchParams(location.search);
+  if (q.has("code") || q.has("error")) {
+    const err = q.get("error_description");
+    supabase.auth.getSession().then(({ data }) => {
+      history.replaceState(null, "", location.pathname + "#/Account");
+      window.dispatchEvent(new PopStateEvent("popstate")); window.dispatchEvent(new HashChangeEvent("hashchange"));
+      if (data.session) toast.success("Accesso con Google effettuato: guardaroba e preferiti ora sono salvati online");
+      else toast.error(err ? "Accesso con Google non riuscito: " + err : "Accesso con Google non riuscito: riprova.");
+    });
+  }
   window.addEventListener(WARDROBE_EVT, schedule);
   window.addEventListener(FAV_EVT, (e) => { if (!e.detail?.silent) schedule(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(); });
@@ -85,6 +100,12 @@ export async function sendCode(email) {
 export async function verifyCode(email, token) {
   const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
   if (error) throw new Error(error.status === 429 ? "Troppi tentativi: aspetta un minuto e riprova." : "Codice non valido o scaduto: controlla di aver scritto tutte le cifre, oppure fatti mandare un nuovo codice.");
+}
+export async function signInWithGoogle() {
+  const redirectTo = inApk ? "com.stileperfetto.app://login" : location.origin + location.pathname;
+  const { data, error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo, skipBrowserRedirect: true, queryParams: { prompt: "select_account" } } });
+  if (error || !data?.url) throw new Error("Non riesco ad aprire l'accesso con Google. Riprova.");
+  location.href = data.url; // nell'APK si apre nel browser del telefono (Google non permette l'accesso dentro le app)
 }
 export async function signOut() {
   await supabase.auth.signOut();
@@ -108,5 +129,5 @@ export function useCloud() {
     window.addEventListener(STATUS_EVT, on);
     return () => { sub.subscription.unsubscribe(); window.removeEventListener(STATUS_EVT, on); };
   }, []);
-  return { enabled: cloudEnabled, user, status: st };
+  return { enabled: cloudEnabled, google: googleEnabled, user, status: st };
 }
