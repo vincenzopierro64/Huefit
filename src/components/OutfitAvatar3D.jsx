@@ -34,11 +34,13 @@ function makeMaterial(c1, c2, opts = {}) {
   if (kind === "leather") Object.assign(base, { clearcoat: 0.3, clearcoatRoughness: 0.45 });
   if (opts.opacity != null) Object.assign(base, { transparent: true, opacity: opts.opacity });
   if (c2) {
+    // regola 60-30-10: il dominante copre più superficie (bicolore 65/35, tricolore 60/30/10)
+    const parts = opts.c3 ? [[c1, 6], [c2, 3], [opts.c3, 1]] : [[c1, 13], [c2, 7]];
     const cv = document.createElement("canvas");
-    cv.width = 2; cv.height = 1;
+    cv.width = parts.reduce((t, [, w]) => t + w, 0); cv.height = 1;
     const g = cv.getContext("2d");
-    g.fillStyle = c1; g.fillRect(0, 0, 1, 1);
-    g.fillStyle = c2; g.fillRect(1, 0, 1, 1);
+    let x = 0;
+    for (const [c, w] of parts) { g.fillStyle = c; g.fillRect(x, 0, w, 1); x += w; }
     const tex = new THREE.CanvasTexture(cv);
     tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -137,15 +139,15 @@ function buildFigure(outfit, options, gender, isDressMode) {
   const heels = female && heelType === "heels" && shoesStyle !== "open";
 
   const body = makeMaterial(BODY, null, { kind: "plastic", roughness: 0.5 });
-  const mat = (k1, k2, o) => { const c1 = hexOf(k1); return c1 ? makeMaterial(c1, hexOf(k2), o) : null; };
-  const top = mat(outfit.top_color, outfit.top_color2) || makeMaterial("#ECECEA");
-  const pants = mat(outfit.pants_color, outfit.pants_color2);
-  const shoes = mat(outfit.shoes_color, outfit.shoes_color2, { kind: "leather" });
-  const socks = !female ? mat(outfit.socks_color, outfit.socks_color2) : null;
-  const belt = mat(outfit.belt_color, outfit.belt_color2, { kind: "leather" });
-  const jacket = mat(outfit.jacket_color, outfit.jacket_color2, { side: THREE.DoubleSide });
-  const hat = mat(outfit.hat_color, outfit.hat_color2);
-  const tie = !female ? mat(outfit.tie_color, outfit.tie_color2, { kind: "silk", roughness: 0.4 }) : null;
+  const mat = (k1, k2, o = {}, k3) => { const c1 = hexOf(k1); return c1 ? makeMaterial(c1, hexOf(k2), { ...o, c3: k2 ? hexOf(k3) : null }) : null; };
+  const top = mat(outfit.top_color, outfit.top_color2, {}, outfit.top_color3) || makeMaterial("#ECECEA");
+  const pants = mat(outfit.pants_color, outfit.pants_color2, {}, outfit.pants_color3);
+  const shoes = mat(outfit.shoes_color, outfit.shoes_color2, { kind: "leather" }, outfit.shoes_color3);
+  const socks = !female ? mat(outfit.socks_color, outfit.socks_color2, {}, outfit.socks_color3) : null;
+  const belt = mat(outfit.belt_color, outfit.belt_color2, { kind: "leather" }, outfit.belt_color3);
+  const jacket = mat(outfit.jacket_color, outfit.jacket_color2, { side: THREE.DoubleSide }, outfit.jacket_color3);
+  const hat = mat(outfit.hat_color, outfit.hat_color2, {}, outfit.hat_color3);
+  const tie = !female ? mat(outfit.tie_color, outfit.tie_color2, { kind: "silk", roughness: 0.4 }, outfit.tie_color3) : null;
   const bag = female ? mat(outfit.borsa_color, outfit.borsa_color2, { kind: "leather" }) : null;
   const jewel = female ? mat(outfit.gioielli_color, null, { kind: "metal", roughness: 0.2, metalness: 0.9 }) : null;
   const collantHex = female ? hexOf(outfit.collant_color) : null;

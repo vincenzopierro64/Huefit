@@ -26,7 +26,7 @@ import {
   colorsGoTogether,
   cleanGarmentColors,
 } from "@/components/colorEngine";
-import { pairOK, outfitOK, timeAllows, sortForTime, sortColors, isTailorNeutral, shoeColorAllowed } from "@/engine/style";
+import { pairOK, outfitOK, timeAllows, sortForTime, sortColors, isTailorNeutral, shoeColorAllowed, multiOK, accentsOf } from "@/engine/style";
 
 export const OCCASIONS = ["formale", "semiformale", "casual"];
 export const STARTING_PIECES = ["top", "bottom", "shoes", "jacket"];
@@ -223,7 +223,7 @@ export function options(piece, ctx, outfit, locked = []) {
   if (!applies(piece, ctx)) return [];
   const base = candidates(piece, ctx);
   const others = Object.entries(outfit).filter(([p, c]) => p !== piece && c && applies(p, ctx));
-  const fits = (c, list) => list.every(([p, oc]) => compatible(ctx, piece, c, p, oc));
+  const fits = (c, list) => list.every(([p, oc]) => compatible(ctx, piece, c, p, oc) && multiOK(ctx, piece, c, p, oc));
   // Regole sull'insieme: valgono rispetto ai capi più importanti (e a quelli di partenza)
   const rank = ORDER.indexOf(piece);
   const above = (lockedOnly) => Object.fromEntries(others.filter(([p]) => locked.includes(p) || (!lockedOnly && ORDER.indexOf(p) < rank)));
@@ -275,4 +275,23 @@ export function secondStartOptions(ctx, g1, c1, g2) {
 export function pieceLabel(piece, ctx) {
   if (piece === "bottom" && ctx.bottomType === "gonna") return "Gonna";
   return PIECE_LABELS[piece] || piece;
+}
+
+/**
+ * Secondo (idx 0) o terzo (idx 1) colore di un capo multicolore. I colori dentro il capo sono liberi
+ * (descrivono un capo reale), ma devono lasciare l'outfit coerente con i capi già fissati.
+ */
+const ANY_GARMENT = () => cleanGarmentColors(Object.keys(ALL_COLORS));
+export function accentOptions(piece, idx, ctx, outfit, locked = []) {
+  const dom = outfit[piece];
+  if (!dom) return [];
+  const prev = accentsOf(ctx, piece).slice(0, idx);
+  const fixed = Object.entries(outfit).filter(([p, c]) => c && p !== piece && locked.includes(p) && applies(p, ctx));
+  const list = ANY_GARMENT().filter((c) => c !== dom && !prev.includes(c) && !["oro", "argento", "oro_rosa", "perle", "nudo", "nero_velato", "fumo"].includes(c));
+  const ok = list.filter((c) => {
+    const ctx2 = { ...ctx, multi: { ...(ctx.multi || {}), [piece]: [...prev, c] } };
+    if (!fixed.every(([p, oc]) => multiOK(ctx2, piece, dom, p, oc))) return false;
+    return outfitOK(ctx2, piece, { ...Object.fromEntries(fixed), [piece]: dom });
+  });
+  return sortColors(ok);
 }

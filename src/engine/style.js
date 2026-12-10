@@ -11,7 +11,7 @@
 //    Vengono valutate "per priorità": un capo deve rispettarle rispetto ai
 //    capi più importanti già decisi; quelli meno importanti si adeguano.
 // ─────────────────────────────────────────────────────────────
-import { ALL_COLORS } from "@/components/colorEngine";
+import { ALL_COLORS, colorsGoTogether } from "@/components/colorEngine";
 
 // ── Attributi misurati del colore (CIE L*a*b*) ──
 const LAB = {};
@@ -226,13 +226,40 @@ export function outfitOK(ctx, piece, view) {
     if (o === "casual" && LIGHT_SOCKS.includes(s) && sh && L(sh) >= 70) return true; // sneaker chiare
     return false;
   }
-  // Colori d'accento
-  const counted = Object.entries(view).filter(([p, c]) => c && !["jewels", "collant"].includes(p)).map(([, c]) => c);
+  // Colori d'accento (contano anche il secondo e il terzo colore dei capi multicolore)
+  const items = Object.entries(view).filter(([p, c]) => c && !["jewels", "collant"].includes(p));
+  const counted = items.flatMap(([p, c]) => [c, ...accentsOf(ctx, p)]);
   const accents = new Set(counted.filter((c) => !isTailorNeutral(c) && ALL_COLORS[c]?.category !== "metal").map(group));
   if (accents.size > (o === "casual" ? 3 : 2)) return false;
-  // Un solo colore protagonista
-  const stars = new Set(counted.filter(isStatement));
-  if (stars.size > 1) return false;
+  // Un solo protagonista: un colore acceso, oppure un capo multicolore (gli altri capi possono solo riprenderne un colore)
+  const multiStars = items.filter(([p]) => accentsOf(ctx, p).length).map(([p, c]) => [c, ...accentsOf(ctx, p)].filter(isStatement)).filter((l) => l.length);
+  const singleStars = new Set(items.filter(([p]) => !accentsOf(ctx, p).length).map(([, c]) => c).filter(isStatement));
+  if (multiStars.length > 1) return false;
+  if (multiStars.length === 1) return [...singleStars].every((c) => multiStars[0].includes(c));
+  return singleStars.size <= 1;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Capi multicolore (bicolore / tricolore). ctx.multi = { pezzo: [secondo, terzo] };
+// il colore del pezzo nell'outfit è il dominante (regola 60-30-10).
+// ─────────────────────────────────────────────────────────────
+export const accentsOf = (ctx, p) => (ctx?.multi?.[p] || []).filter(Boolean);
+const EXEMPT = new Set(["jewels", "collant"]);
+const isMetal = (k) => ALL_COLORS[k]?.category === "metal";
+/** Un colore secondario di un capo sta bene con un colore di un altro capo? */
+export function accentPairOK(a, b) {
+  return !a || !b || a === b || isTailorNeutral(a) || isTailorNeutral(b) || isMetal(a) || isMetal(b) || colorsGoTogether(a, b);
+}
+/** Il colore c del pezzo `piece` rispetta i capi multicolore dell'altro pezzo (e viceversa)? */
+export function multiOK(ctx, piece, c, other, oc) {
+  if (!c || !oc || piece === other || EXEMPT.has(piece) || EXEMPT.has(other)) return true;
+  const mine = accentsOf(ctx, piece), theirs = accentsOf(ctx, other);
+  if (!mine.length && !theirs.length) return true;
+  const A = [c, ...mine], B = [oc, ...theirs];
+  for (const x of A) for (const y of B) if ((x !== c || y !== oc) && !accentPairOK(x, y)) return false;
+  // Capo tricolore = protagonista: gli altri capi restano neutri o ne riprendono un colore
+  if (theirs.length >= 2 && !isTailorNeutral(c) && !isMetal(c) && !B.includes(c)) return false;
+  if (mine.length >= 2 && !isTailorNeutral(oc) && !isMetal(oc) && !A.includes(oc)) return false;
   return true;
 }
 
@@ -243,6 +270,7 @@ export function violations(ctx, outfit, priorityOrder, locked = []) {
   for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j++) {
     const [a, ca] = pieces[i], [b, cb] = pieces[j];
     if (!pairOK(ctx, a, ca, b, cb)) out.push(`${a}=${ca} ↔ ${b}=${cb}`);
+    if (!multiOK(ctx, a, ca, b, cb)) out.push(`multicolore ${a}=${ca} ↔ ${b}=${cb}`);
   }
   for (const [p] of pieces) {
     const idx = priorityOrder.indexOf(p);

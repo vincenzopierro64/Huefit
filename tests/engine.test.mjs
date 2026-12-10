@@ -1,6 +1,6 @@
 // Test di proprietà del motore: tutte le combinazioni di contesto e capi di partenza.
 import { ALL_COLORS } from "../src/components/colorEngine.jsx";
-import { applies, candidates, options, normalize, compatible, STARTING_PIECES, isRequired, ORDER } from "../src/engine/outfit.js";
+import { applies, candidates, options, normalize, compatible, STARTING_PIECES, isRequired, ORDER, accentOptions } from "../src/engine/outfit.js";
 import { violations, shoeTypes, shoeStyleOf, shoeColorAllowed } from "../src/engine/style.js";
 // tipi di scarpe rappresentativi per occasione (pelle, sneakers, sandali)
 const TYPES = (g, o) => shoeTypes(g, o).filter((t) => ["stringate", "decollete", "sneakers", "mocassini", "sandali"].includes(t)).slice(0, 3);
@@ -70,6 +70,31 @@ for (const ctx of ctxs) {
     }
   }
 }
+// Capi multicolore: il primo capo di partenza bicolore o tricolore, il resto dell'outfit deve rispettarne tutti i colori
+const pick = (l, n) => l.length <= n ? l : Array.from({ length: n }, (_, i) => l[Math.floor(i * (l.length - 1) / (n - 1))]);
+let multiChecks = 0;
+for (const base of ctxs) {
+  if (base.outfitType === "dress") continue;
+  for (const g1 of STARTING_PIECES) for (const c1 of pick(candidates(g1, base), 4)) {
+    for (const a2 of pick(accentOptions(g1, 0, base, { [g1]: c1 }, []), 3)) {
+      const thirds = [null, ...pick(accentOptions(g1, 1, { ...base, multi: { [g1]: [a2] } }, { [g1]: c1 }, []), 2)];
+      for (const a3 of thirds) {
+        const ctx = { ...base, multi: { [g1]: [a2, a3].filter(Boolean) } };
+        for (const g2 of STARTING_PIECES) {
+          if (g2 === g1) continue;
+          const c2s = options(g2, ctx, { [g1]: c1 }, [g1]);
+          if (!c2s.length) { bad(`multicolore: nessun ${g2}`, `${JSON.stringify(ctx)} ${g1}=${c1}`); continue; }
+          for (const c2 of pick(c2s, 2)) {
+            const start = [g1, g2];
+            multiChecks++;
+            check(ctx, start, normalize(ctx, { [g1]: c1, [g2]: c2 }, start), `multi ${JSON.stringify(ctx)} ${g1}=${c1} ${g2}=${c2}`);
+          }
+        }
+      }
+    }
+  }
+}
+console.log(`di cui con capi multicolore: ${multiChecks}`);
 console.log(`controlli: ${checks} in ${((Date.now()-t0)/1000).toFixed(1)}s, tipi di problema: ${issues.size}`);
 for (const [k, ex] of issues) console.log(" -", k, "\n     es:", ex.slice(0, 260));
 console.log(`outfit con violazioni del codice di stile: ${canonBad}/${checks}`);

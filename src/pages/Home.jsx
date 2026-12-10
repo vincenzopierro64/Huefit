@@ -8,11 +8,11 @@ import StepIndicator from "@/components/StepIndicator";
 import OccasionCard from "@/components/OccasionCard";
 import GarmentChoice from "@/components/GarmentChoice";
 import ColorSwatch from "@/components/ColorSwatch";
-import AccessoryResult from "@/components/AccessoryResult";
+import AccessoryResult, { MultiDot } from "@/components/AccessoryResult";
 import OutfitPreview from "@/components/OutfitPreview";
 import OutfitAvatar from "@/components/OutfitAvatar";
 import AvatarOptions from "@/components/AvatarOptions";
-import ColorTypeSelector from "@/components/ColorTypeSelector";
+import ColorTypeSelector, { extraColors } from "@/components/ColorTypeSelector";
 import OutfitExplanation from "@/components/OutfitExplanation";
 import { appliedRules, fixFits, fitRule, FITS, shoeTypes, shoeStyleOf, fitReason } from "@/engine/style";
 import FitPicker from "@/components/FitPicker";
@@ -23,7 +23,7 @@ import TimeSlotSelector from "@/components/TimeSlotSelector";
 import WomanGarmentType from "@/components/WomanGarmentType";
 import { ALL_COLORS, getCompatibleSecondColors } from "@/components/colorEngine";
 import {
-  applies, candidates, options, normalize, isRequired, secondStartOptions, pieceLabel,
+  applies, candidates, options, normalize, isRequired, secondStartOptions, pieceLabel, accentOptions,
 } from "@/engine/outfit";
 
 // ─────────────────────────────────────────────────────────────
@@ -45,9 +45,10 @@ const INITIAL = {
   occasion: null,
   outfitType: null, // "two_piece" | "dress"
   start: [],        // pezzi di partenza, in ordine di scelta
-  colorType: {},    // pezzo -> "solid" | "bicolor"
+  colorType: {},    // pezzo -> "solid" | "bicolor" | "tricolor"
   outfit: {},       // pezzo -> colore principale
-  second: {},       // pezzo -> secondo colore (bicolore)
+  second: {},       // pezzo -> secondo colore (bicolore/tricolore)
+  third: {},        // pezzo -> terzo colore (tricolore)
   avatar: DEFAULT_AVATAR,
   saved: false,
 };
@@ -64,7 +65,7 @@ function stepsFor(s) {
 }
 
 function reducer(s, a) {
-  const clearColors = { outfit: {}, second: {}, colorType: {}, userSet: {}, saved: false };
+  const clearColors = { outfit: {}, second: {}, third: {}, colorType: {}, userSet: {}, saved: false };
   switch (a.type) {
     case "hydrate": return { ...INITIAL, ...a.state, avatar: { ...DEFAULT_AVATAR, ...(a.state.avatar || {}) } };
     case "goto": return { ...s, step: a.step };
@@ -83,16 +84,29 @@ function reducer(s, a) {
     }
     case "colorType": {
       const keep = a.piece === s.start[0] ? {} : Object.fromEntries(Object.entries(s.outfit).filter(([p]) => p === s.start[0]));
-      return { ...s, colorType: { ...s.colorType, [a.piece]: a.value }, outfit: { ...keep }, second: Object.fromEntries(Object.entries(s.second).filter(([p]) => keep[p])), saved: false };
+      const only = (m) => Object.fromEntries(Object.entries(m || {}).filter(([p]) => keep[p]));
+      return { ...s, colorType: { ...s.colorType, [a.piece]: a.value }, outfit: { ...keep }, second: only(s.second), third: only(s.third), saved: false };
     }
     case "primary": {
       let outfit = { ...s.outfit, [a.piece]: a.value };
-      let second = { ...s.second, [a.piece]: null };
+      let second = { ...s.second, [a.piece]: null }, third = { ...(s.third || {}), [a.piece]: null };
       // cambiare il primo capo azzera il secondo e il resto dell'outfit
-      if (a.piece === s.start[0] || a.piece === "dress") { outfit = { [a.piece]: a.value }; second = {}; }
-      return { ...s, outfit, second, userSet: { ...(s.userSet || {}), [a.piece]: true }, saved: false };
+      if (a.piece === s.start[0] || a.piece === "dress") { outfit = { [a.piece]: a.value }; second = {}; third = {}; }
+      return { ...s, outfit, second, third, userSet: { ...(s.userSet || {}), [a.piece]: true }, saved: false };
     }
-    case "secondary": return { ...s, second: { ...s.second, [a.piece]: a.value }, saved: false };
+    case "secondary": case "tertiary": {
+      const second = a.type === "secondary" ? { ...s.second, [a.piece]: a.value } : s.second;
+      const third = { ...(s.third || {}), [a.piece]: a.type === "tertiary" ? a.value : null };
+      // i colori del primo capo condizionano il secondo: se cambiano, il secondo capo si risceglie
+      const outfit = a.piece === s.start[0] ? { [a.piece]: s.outfit[a.piece] } : s.outfit;
+      return { ...s, second, third, outfit, saved: false };
+    }
+    case "multiMode": {   // pagina del risultato: tinta unita / bicolore / tricolore senza toccare il resto
+      const second = { ...s.second }, third = { ...(s.third || {}) };
+      if (a.value === "solid") { second[a.piece] = null; third[a.piece] = null; }
+      if (a.value === "bicolor") third[a.piece] = null;
+      return { ...s, colorType: { ...s.colorType, [a.piece]: a.value }, second, third, saved: false };
+    }
     case "outfit": return { ...s, outfit: a.value };
     case "avatar": return { ...s, avatar: a.value, saved: false };
     case "saved": return { ...s, saved: true };
@@ -158,7 +172,8 @@ export default function Home() {
   const ctx = useMemo(() => ({
     gender: s.gender, timeSlot: s.timeSlot, occasion: s.occasion, outfitType: s.outfitType,
     shoesStyle: av.shoesStyle, shoeType: av.shoeType, topType: av.topType, bottomType: female ? av.bottomType : "pants", pantsLength: av.pantsLength,
-  }), [s.gender, s.timeSlot, s.occasion, s.outfitType, av.shoesStyle, av.shoeType, av.topType, av.bottomType, av.pantsLength, female]);
+    multi: Object.fromEntries(Object.entries(s.second || {}).filter(([, c]) => c).map(([p, c]) => [p, [c, (s.third || {})[p]].filter(Boolean)])),
+  }), [s.gender, s.timeSlot, s.occasion, s.outfitType, av.shoesStyle, av.shoeType, av.topType, av.bottomType, av.pantsLength, female, s.second, s.third]);
   const locked = isDress ? ["dress"] : s.start;
 
   // ── Ripristino dopo ricarica / ritorno dai Preferiti ──
@@ -285,9 +300,9 @@ export default function Home() {
   const pieceFor = { color1: g1, color2: g2, dress: "dress" };
   // Riepilogo delle scelte per la barra di avanzamento
   const colorSummary = (p) => {
-    const a = ALL_COLORS[s.outfit[p]], b = ALL_COLORS[s.second[p]];
-    return a ? { summary: a.label + (b ? ` + ${b.label}` : ""), dots: [a.hex, ...(b ? [b.hex] : [])],
-      color: b ? `linear-gradient(90deg, ${a.hex} 0 50%, ${b.hex} 50% 100%)` : a.hex } : {};
+    const a = ALL_COLORS[s.outfit[p]], b = ALL_COLORS[s.second[p]], c = b && ALL_COLORS[(s.third || {})[p]];
+    return a ? { summary: a.label + (c ? " +2" : b ? " +1" : ""), dots: [a.hex, ...(b ? [b.hex] : []), ...(c ? [c.hex] : [])],
+      color: c ? `linear-gradient(90deg, ${a.hex} 0 60%, ${b.hex} 60% 90%, ${c.hex} 90% 100%)` : b ? `linear-gradient(90deg, ${a.hex} 0 65%, ${b.hex} 65% 100%)` : a.hex } : {};
   };
   // Colore e icona di ogni scelta, mostrati sul segmento della barra di avanzamento
   const CHOICE = {
@@ -320,7 +335,8 @@ export default function Home() {
       case "color1": case "color2": case "dress": {
         const p = pieceFor[step];
         if (!p || !s.outfit[p]) return false;
-        return (s.colorType[p] || "solid") !== "bicolor" || !!s.second[p];
+        const n = extraColors(s.colorType[p] || "solid");
+        return (n < 1 || !!s.second[p]) && (n < 2 || !!(s.third || {})[p]);
       }
       default: return false;
     }
@@ -332,15 +348,16 @@ export default function Home() {
 
   // ── Dati per anteprima, avatar e spiegazione ──
   const sec = (p) => s.second[p] || null;
+  const ter = (p) => (s.second[p] && (s.third || {})[p]) || null;
   const preview = {
-    top_color: isDress ? outfit.dress : outfit.top, top_color2: isDress ? sec("dress") : sec("top"),
-    pants_color: isDress ? null : outfit.bottom, pants_color2: sec("bottom"),
-    shoes_color: outfit.shoes, shoes_color2: sec("shoes"),
-    socks_color: outfit.socks, socks_color2: sec("socks"),
-    belt_color: outfit.belt, belt_color2: sec("belt"),
-    jacket_color: outfit.jacket, jacket_color2: sec("jacket"),
-    hat_color: outfit.hat, hat_color2: sec("hat"),
-    tie_color: outfit.tie, tie_color2: sec("tie"),
+    top_color: isDress ? outfit.dress : outfit.top, top_color2: isDress ? sec("dress") : sec("top"), top_color3: isDress ? ter("dress") : ter("top"),
+    pants_color: isDress ? null : outfit.bottom, pants_color2: sec("bottom"), pants_color3: ter("bottom"),
+    shoes_color: outfit.shoes, shoes_color2: sec("shoes"), shoes_color3: ter("shoes"),
+    socks_color: outfit.socks, socks_color2: sec("socks"), socks_color3: ter("socks"),
+    belt_color: outfit.belt, belt_color2: sec("belt"), belt_color3: ter("belt"),
+    jacket_color: outfit.jacket, jacket_color2: sec("jacket"), jacket_color3: ter("jacket"),
+    hat_color: outfit.hat, hat_color2: sec("hat"), hat_color3: ter("hat"),
+    tie_color: outfit.tie, tie_color2: sec("tie"), tie_color3: ter("tie"),
     collant_color: outfit.collant, borsa_color: outfit.bag, gioielli_color: outfit.jewels,
   };
   const bottomIsSkirt = female && !isDress && av.bottomType === "gonna";
@@ -381,20 +398,39 @@ export default function Home() {
   function renderColorStep(step) {
     const piece = pieceFor[step];
     const type = s.colorType[piece] || "solid";
+    const n = extraColors(type);
     const opts = colorStepOptions(step);
     const primary = s.outfit[piece];
     const label = step === "dress" ? "Vestito" : pieceLabel(piece, ctx);
+    const before = step === "color2" ? [g1] : [];
+    const noWhite = (c) => !(isDress && s.occasion === "formale" && ["bianco", "avorio", "panna", "crema", "champagne", "perla"].includes(c));
+    const accentGrid = (idx, title) => {
+      const list = accentOptions(piece, idx, ctx, s.outfit, before).filter(noWhite);
+      const cur = idx === 0 ? s.second[piece] : (s.third || {})[piece];
+      return (
+        <div>
+          <p className="text-sm text-gray-500 text-center mb-3">{title}</p>
+          {list.length === 0 ? <p className="text-center text-sm text-gray-400 py-3">Nessun colore possibile con le scelte precedenti.</p> : (
+            <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
+              {list.map((c) => <ColorSwatch key={c} colorKey={c} size="sm" selected={cur === c} onClick={() => dispatch({ type: idx === 0 ? "secondary" : "tertiary", piece, value: c })} />)}
+            </div>
+          )}
+        </div>
+      );
+    };
+    const prevColors = step === "color2" && g1 && s.outfit[g1] ? [s.outfit[g1], s.second[g1], (s.third || {})[g1]].filter(Boolean).map((c) => ALL_COLORS[c]?.label).join(" + ") : null;
     return (
       <div className="space-y-5">
-        <h2 className="text-xl font-bold text-gray-900 text-center">{label}: tinta unita o bicolore?</h2>
+        <h2 className="text-xl font-bold text-gray-900 text-center">{label}: quanti colori ha?</h2>
         <ColorTypeSelector value={type} onChange={(t) => dispatch({ type: "colorType", piece, value: t })} />
         {fitPicker(piece, true)}
-        <p className="text-sm text-gray-500 text-center">
-          {type === "bicolor" ? "Scegli il colore principale" : "Scegli il colore"}
-          {step === "color2" && g1 && s.outfit[g1] && (
-            <> abbinabile a <span className="font-semibold text-gray-700">{ALL_COLORS[s.outfit[g1]]?.label}{s.second[g1] ? ` + ${ALL_COLORS[s.second[g1]]?.label}` : ""}</span></>
-          )}
-        </p>
+        <div className="text-center">
+          <p className="text-sm text-gray-500">
+            {n ? "Scegli il colore dominante" : "Scegli il colore"}
+            {prevColors && <> abbinabile a <span className="font-semibold text-gray-700">{prevColors}</span></>}
+          </p>
+          {n > 0 && <p className="text-xs text-gray-400 mt-1">È il colore che copre la parte più grande del capo (circa il {n === 2 ? "60" : "65"}%).</p>}
+        </div>
         {opts.length === 0 ? (
           <p className="text-center text-sm text-gray-400 py-6">Nessun abbinamento disponibile: torna indietro e cambia il colore precedente.</p>
         ) : (
@@ -404,18 +440,8 @@ export default function Home() {
             ))}
           </div>
         )}
-        {type === "bicolor" && primary && (
-          <div>
-            <p className="text-sm text-gray-500 text-center mb-3">Secondo colore per <span className="font-semibold text-gray-700">{ALL_COLORS[primary]?.label}</span></p>
-            <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
-              {sortColors(getCompatibleSecondColors(primary))
-                .filter((c) => !(isDress && s.occasion === "formale" && ["bianco", "avorio", "panna", "crema", "champagne", "perla"].includes(c)))
-                .map((c) => (
-                  <ColorSwatch key={c} colorKey={c} size="sm" selected={s.second[piece] === c} onClick={() => dispatch({ type: "secondary", piece, value: c })} />
-                ))}
-            </div>
-          </div>
-        )}
+        {n >= 1 && primary && accentGrid(0, "Secondo colore")}
+        {n >= 2 && primary && s.second[piece] && accentGrid(1, "Terzo colore")}
       </div>
     );
   }
@@ -533,16 +559,13 @@ export default function Home() {
                   <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">I tuoi capi di partenza</h4>
                   <div className="flex flex-wrap gap-x-6 gap-y-5">
                     {locked.map((p) => {
-                      const c1 = ALL_COLORS[outfit[p]]; const c2 = ALL_COLORS[s.second[p]];
+                      const c1 = ALL_COLORS[outfit[p]]; const c2 = ALL_COLORS[s.second[p]]; const c3 = c2 && ALL_COLORS[(s.third || {})[p]];
                       return (
                         <div key={p} className={`flex gap-2.5 ${FIT_OF[p] && !isDress ? "items-start w-full" : "items-center"}`}>
-                          <div className="w-10 h-10 rounded-full shadow-sm border border-gray-200 overflow-hidden flex">
-                            <div className={c2 ? "w-1/2 h-full" : "w-full h-full"} style={{ backgroundColor: c1?.hex }} />
-                            {c2 && <div className="w-1/2 h-full" style={{ backgroundColor: c2.hex }} />}
-                          </div>
+                          <MultiDot colors={[outfit[p], s.second[p], (s.third || {})[p]]} className="w-10 h-10 shadow-sm" />
                           <div className="flex-1 min-w-0">
                             <p className="text-[10px] text-gray-400 uppercase tracking-wider">{p === "dress" ? "Vestito" : pieceLabel(p, ctx)}</p>
-                            <p className="font-bold text-gray-800">{c1?.label}{c2 && <span className="text-gray-500 font-normal"> + {c2.label}</span>}</p>
+                            <p className="font-bold text-gray-800">{c1?.label}{c2 && <span className="text-gray-500 font-normal"> + {c2.label}{c3 ? ` + ${c3.label}` : ""}</span>}</p>
                             {FIT_OF[p] && <div className="mt-2 -ml-12 w-[calc(100%+3rem)] sm:ml-0 sm:w-full">{fitPicker(p)}</div>}
                           </div>
                         </div>
@@ -557,6 +580,7 @@ export default function Home() {
                     const opts = options(p, ctx, rest, locked);
                     if (!opts.length && !isRequired(p, ctx)) return null;
                     const bicolor = !NO_BICOLOR.has(p);
+                    const others = Object.keys(outfit).filter((k) => k !== p && outfit[k]);
                     return (
                       <AccessoryResult
                         key={p + (outfit[p] || "")}
@@ -569,8 +593,14 @@ export default function Home() {
                         noneLabel={NONE_LABELS[p]}
                         allowBicolor={bicolor}
                         extra={fitPicker(p)}
+                        colorMode={s.colorType[p] || (s.second[p] ? ((s.third || {})[p] ? "tricolor" : "bicolor") : "solid")}
+                        onColorMode={(m) => dispatch({ type: "multiMode", piece: p, value: m })}
                         selectedSecondary={bicolor ? s.second[p] || null : null}
-                        onSelectSecondary={bicolor ? (c) => dispatch({ type: "secondary", piece: p, value: c }) : undefined}
+                        onSelectSecondary={(c) => dispatch({ type: "secondary", piece: p, value: c })}
+                        secondOptions={bicolor && outfit[p] ? accentOptions(p, 0, ctx, outfit, others) : []}
+                        selectedThird={bicolor ? (s.third || {})[p] || null : null}
+                        onSelectThird={(c) => dispatch({ type: "tertiary", piece: p, value: c })}
+                        thirdOptions={bicolor && outfit[p] && s.second[p] ? accentOptions(p, 1, ctx, outfit, others) : []}
                       />
                     );
                   })}
@@ -596,12 +626,12 @@ export default function Home() {
                 <OutfitExplanation
                   occasion={s.occasion}
                   garment1={toOld(g1)} garment2={toOld(g2)}
-                  firstColor={{ primary: outfit[g1], secondary: s.second[g1] || null }}
-                  secondColor={{ primary: outfit[g2], secondary: s.second[g2] || null }}
+                  firstColor={{ primary: outfit[g1], secondary: s.second[g1] || null, third: ter(g1) }}
+                  secondColor={{ primary: outfit[g2], secondary: s.second[g2] || null, third: ter(g2) }}
                   topColor={outfit.top} pantsColor={outfit.bottom} jacketColor={outfit.jacket} shoesColor={outfit.shoes}
                   selectedAccessories={{ shoes: outfit.shoes, belt: outfit.belt, socks: outfit.socks, jacket: outfit.jacket, tie: outfit.tie, collant: outfit.collant, borsa: outfit.bag, gioielli: outfit.jewels }}
                   isDressMode={isDress}
-                  dressColor={{ primary: outfit.dress, secondary: s.second.dress || null }}
+                  dressColor={{ primary: outfit.dress, secondary: s.second.dress || null, third: ter("dress") }}
                   gender={s.gender} topType={av.topType} bottomIsSkirt={bottomIsSkirt}
                 />
 

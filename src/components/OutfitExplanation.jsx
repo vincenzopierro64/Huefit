@@ -39,6 +39,7 @@ export function colorAdj(key, form = "m") {
 
 function colorPair(c, form) {
   if (!c?.primary) return "";
+  if (c.secondary && c.third) return `${colorAdj(c.primary, form)}, ${colorAdj(c.secondary, form)} e ${colorAdj(c.third, form)}`;
   return c.secondary
     ? `${colorAdj(c.primary, form)} e ${colorAdj(c.secondary, form)}`
     : colorAdj(c.primary, form);
@@ -153,7 +154,7 @@ function buildDressNarrative({ occasion, dressColor, acc }) {
     semiformale: "In un'occasione semiformale il vestito può concedersi colori più morbidi, restando curato.",
     casual: "In un look casual il vestito può essere più espressivo e libero nel colore.",
   }[occasion]);
-  parts.push(`L'outfit ruota intorno al vestito ${colorPair(dressColor, "m")}${dressColor.secondary ? " (bicolore)" : ""}, ${isNeutral(dressColor.primary) ? "una base neutra ed essenziale" : "un colore protagonista ben definito"}.`);
+  parts.push(`L'outfit ruota intorno al vestito ${colorPair(dressColor, "m")}${dressColor.third ? " (tricolore)" : dressColor.secondary ? " (bicolore)" : ""}, ${isNeutral(dressColor.primary) ? "una base neutra ed essenziale" : "un colore protagonista ben definito"}.`);
   const accParts = [];
   if (acc.shoes) accParts.push(isNeutral(acc.shoes)
     ? `le scarpe ${colorAdj(acc.shoes, "fp")} restano neutre e non competono con il vestito`

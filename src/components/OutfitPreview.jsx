@@ -1,9 +1,11 @@
 import { ALL_COLORS } from "./colorEngine";
 import { cn } from "@/lib/utils";
 
-function PreviewSwatch({ colorKey, colorKey2, label, compact }) {
+function PreviewSwatch({ colorKey, colorKey2, colorKey3, label, compact }) {
   const color = ALL_COLORS[colorKey];
   const color2 = colorKey2 ? ALL_COLORS[colorKey2] : null;
+  const color3 = color2 && colorKey3 ? ALL_COLORS[colorKey3] : null;
+  const w = color3 ? ["60%", "30%", "10%"] : ["65%", "35%"];
   if (!color) return null;
   const isWhiteish = ["bianco", "avorio", "panna", "crema"].includes(colorKey);
 
@@ -11,8 +13,9 @@ function PreviewSwatch({ colorKey, colorKey2, label, compact }) {
     <div className={cn("flex items-center", compact ? "gap-2" : "gap-2.5")}>
       {color2 ? (
         <div className={cn(compact ? "w-5 h-5" : "w-7 h-7", "rounded-full overflow-hidden shadow-sm flex-shrink-0 border border-gray-100 flex")}>
-          <div className="w-1/2 h-full" style={{ backgroundColor: color.hex }} />
-          <div className="w-1/2 h-full" style={{ backgroundColor: color2.hex }} />
+          <div className="h-full" style={{ width: w[0], backgroundColor: color.hex }} />
+          <div className="h-full" style={{ width: w[1], backgroundColor: color2.hex }} />
+          {color3 && <div className="h-full" style={{ width: w[2], backgroundColor: color3.hex }} />}
         </div>
       ) : (
         <div
@@ -24,7 +27,7 @@ function PreviewSwatch({ colorKey, colorKey2, label, compact }) {
         <p className="text-[10px] text-gray-400 font-medium uppercase tracking-wider leading-tight">{label}</p>
         <p className={cn(compact ? "text-xs leading-tight" : "text-sm truncate", "font-semibold text-gray-800")}>
           {color.label}
-          {color2 && <span className="text-gray-500 font-normal"> + {color2.label}</span>}
+          {color2 && <span className="text-gray-500 font-normal"> + {color2.label}{color3 ? ` + ${color3.label}` : ""}</span>}
         </p>
       </div>
     </div>
@@ -57,7 +60,7 @@ export default function OutfitPreview({ outfit, isDressMode = false, isFemale = 
 
   const list = items.map((item) =>
     outfit[item.key] ? (
-      <PreviewSwatch key={item.key} colorKey={outfit[item.key]} colorKey2={outfit[item.key2]} label={item.label} compact={compact} />
+      <PreviewSwatch key={item.key} colorKey={outfit[item.key]} colorKey2={outfit[item.key2]} colorKey3={outfit[item.key2?.replace("2", "3")]} label={item.label} compact={compact} />
     ) : null
   );
   if (compact) return (
@@ -72,7 +75,7 @@ export default function OutfitPreview({ outfit, isDressMode = false, isFemale = 
       <div className="space-y-3">
         {items.map((item) =>
           outfit[item.key] ? (
-            <PreviewSwatch key={item.key} colorKey={outfit[item.key]} colorKey2={outfit[item.key2]} label={item.label} />
+            <PreviewSwatch key={item.key} colorKey={outfit[item.key]} colorKey2={outfit[item.key2]} colorKey3={outfit[item.key2?.replace("2", "3")]} label={item.label} />
           ) : null
         )}
       </div>
