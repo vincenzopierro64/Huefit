@@ -11,6 +11,7 @@ import ChoiceGroup, { Segmented } from "@/components/ChoiceGroup";
 import FitPicker from "@/components/FitPicker";
 import { MultiDot } from "@/components/AccessoryResult";
 import { candidates } from "@/engine/outfit";
+import { GenderIcon, shoeOption } from "@/components/StyleIcons";
 import { SHOE_LABELS, shoeTypes, sortColors, FITS } from "@/engine/style";
 import { useWardrobe, saveItem, removeItem, setWardrobeGender, setAvailable, piecesFor, PIECES, SEASONS } from "@/lib/wardrobe";
 
@@ -24,7 +25,9 @@ export function itemName(it) {
   if (it.piece === "shoes") return (SHOE_LABELS[it.sub] || "Scarpe").replace(/^\S+\s/, "");
   return PIECES.find((p) => p.key === it.piece)?.short || it.piece;
 }
-const pieceIcon = (it) => it.piece === "top" ? (it.sub === "tshirt" ? "👕" : "👔") : it.piece === "bottom" && it.sub === "gonna" ? "👗" : (it.piece === "shoes" && SHOE_LABELS[it.sub] ? SHOE_LABELS[it.sub].split(" ")[0] : (PIECES.find((p) => p.key === it.piece)?.label || "").split(" ")[0]);
+// Nell'elenco il tipo di capo è già nel titolo del gruppo: lo ripeto solo dove il gruppo ne contiene di diversi
+// (camicia o t-shirt, pantalone o gonna, tipo di scarpe)
+const subName = (it, gender) => (it.piece === "top" || it.piece === "shoes" || (it.piece === "bottom" && gender === "donna") ? itemName(it) : null);
 
 /** Colori proponibili per un tipo di capo (tutte le occasioni) */
 function colorsFor(piece, gender, sub) {
@@ -88,7 +91,7 @@ function Editor({ gender, initial, onClose }) {
         )}
         {it.piece === "shoes" && (
           <ChoiceGroup label="Tipo di scarpe" value={it.sub} onChange={(k) => { setPicked([]); set({ sub: k, colors: [] }); }}
-            options={allShoes.map((k) => ({ key: k, label: SHOE_LABELS[k] }))} />
+            options={allShoes.map((k) => shoeOption(k, SHOE_LABELS))} />
         )}
         {typeDone && <ChoiceGroup label="Stagioni in cui lo indossi" value={it.seasons || []} onChange={(v) => set({ seasons: v })} options={SEASONS} />}
         {["top", "bottom", "jacket"].includes(it.piece) && (
@@ -153,7 +156,7 @@ export default function Wardrobe() {
           {w.items.length > 0 && <CloudBanner />}
           <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
             <ChoiceGroup label="Il guardaroba è da" value={gender} onChange={(g) => setWardrobeGender(g)}
-              options={[{ key: "uomo", label: "👔 Uomo" }, { key: "donna", label: "👗 Donna" }]} />
+              options={[{ key: "uomo", label: "Uomo", icon: <GenderIcon gender="uomo" /> }, { key: "donna", label: "Donna", icon: <GenderIcon gender="donna" /> }]} />
           </div>
           {gender && !w.items.length && (
             <div className="text-center py-8 px-4">
@@ -164,7 +167,10 @@ export default function Wardrobe() {
           )}
           {groups.map((g) => (
             <section key={g.key} className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
-              <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">{(g.key === "bottom" && gender === "uomo" ? "Pantaloni" : g.label.replace(/^\S+\s/, ""))} · {g.items.length}</h2>
+              <h2 className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+                <span className="text-xl leading-none normal-case" aria-hidden="true">{g.label.split(" ")[0]}</span>
+                {(g.key === "bottom" && gender === "uomo" ? "Pantaloni" : g.label.replace(/^\S+\s/, ""))} · {g.items.length}
+              </h2>
               <ul className="divide-y divide-gray-100">
                 {g.items.map((it) => (
                   <li key={it.id} className="flex items-center gap-2">
@@ -172,9 +178,9 @@ export default function Wardrobe() {
                       className={`flex-1 min-w-0 flex items-center gap-3 py-3 text-left ${it.unavailable ? "opacity-45" : ""}`}>
                       <MultiDot colors={it.colors} className="w-9 h-9 shadow-sm" />
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-gray-800 truncate"><span aria-hidden="true">{pieceIcon(it)} </span>{itemName(it)} · {it.colors.map((c) => ALL_COLORS[c]?.label).join(" + ")}</p>
-                        <p className="text-xs text-gray-500 truncate">
-                          {[it.unavailable ? "Non disponibile" : null, it.fit && ["top", "bottom", "jacket"].includes(it.piece) ? FIT_LABEL[it.fit] : null,
+                        <p className="font-semibold text-gray-800 truncate">{it.colors.map((c) => ALL_COLORS[c]?.label).join(" + ")}</p>
+                        <p className="text-xs text-gray-500 leading-snug">
+                          {[it.unavailable ? "Non disponibile" : null, subName(it, gender), it.fit && ["top", "bottom", "jacket"].includes(it.piece) ? FIT_LABEL[it.fit] : null,
                             (it.seasons || []).length === 3 ? "Tutto l'anno" : (it.seasons || []).map((s) => SEASONS.find((x) => x.key === s)?.label.replace(/^\S+\s/, "")).join(", ")].filter(Boolean).join(" · ")}
                         </p>
                       </div>

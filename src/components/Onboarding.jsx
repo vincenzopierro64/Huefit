@@ -32,7 +32,7 @@ const useSteps = (times) => {
   useEffect(() => { const t = times.map((ms, k) => setTimeout(() => setN(k + 1), ms)); return () => t.forEach(clearTimeout); }, []);
   return n;
 };
-const SEGS = [["Uomo", "#3b82f6"], ["Diurno", "#f59e0b"], ["Casual", "#14b8a6"], ["Capi", "#6b7280"], ["Bianco", "#e5e7eb"], ["Navy", "#1f2a44"]];
+const SEGS = [["Uomo", "#38A3F5"], ["Diurno", "#f59e0b"], ["Casual", "#14b8a6"], ["Capi", "#6b7280"], ["Bianco", "#e5e7eb"], ["Navy", "#1f2a44"]];
 function Phone({ done, current, children }) {
   return (
     <div className="w-[248px] rounded-[30px] border-[5px] border-gray-900 bg-[#FAFAF9] shadow-xl overflow-hidden text-left">
@@ -63,7 +63,7 @@ function SceneFlow1() {
   const n = useSteps([900, 1700, 2600, 3400, 4300, 5100, 6000, 6900, 7800]);
   const screen = n < 2 ? 0 : n < 4 ? 1 : n < 6 ? 2 : 3;
   const S = [
-    { t: "Sei uomo o donna?", o: ["👔 Uomo", "👗 Donna"], pick: [0] },
+    { t: "Sei uomo o donna?", o: ["♂ Uomo", "♀ Donna"], pick: [0] },
     { t: "Quando indosserai l'outfit?", o: ["☀️ Diurno", "🌙 Serale", "🌅 Versatile"], pick: [0] },
     { t: "Per quale occasione?", o: ["🎩 Formale", "👔 Semiformale", "👕 Casual"], pick: [2] },
     { t: "Scegli 2 capi da cui partire", o: ["👔 Maglia/Camicia", "👖 Pantalone", "👞 Scarpe", "🧥 Giacca"], pick: [0, 1] },

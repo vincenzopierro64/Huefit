@@ -24,6 +24,7 @@ import FitPicker from "@/components/FitPicker";
 import ChoiceGroup from "@/components/ChoiceGroup";
 import { sortColors } from "@/engine/style";
 import GenderSelector from "@/components/GenderSelector";
+import { GenderIcon, GENDER_COLOR } from "@/components/StyleIcons";
 import TimeSlotSelector from "@/components/TimeSlotSelector";
 import WomanGarmentType from "@/components/WomanGarmentType";
 import { ALL_COLORS, getCompatibleSecondColors } from "@/components/colorEngine";
@@ -315,9 +316,9 @@ export default function Home() {
   };
   // Colore e icona di ogni scelta, mostrati sul segmento della barra di avanzamento
   const CHOICE = {
-    gender: { uomo: ["Uomo", "👔", "#3A86FF"], donna: ["Donna", "👗", "#E4572E"] },
+    gender: { uomo: ["Uomo", <GenderIcon key="u" gender="uomo" />, GENDER_COLOR.uomo], donna: ["Donna", <GenderIcon key="d" gender="donna" />, GENDER_COLOR.donna] },
     time: { giorno: ["Giorno", "☀️", "#F2C14E"], sera: ["Sera", "🌙", "#3730A3"], misto: ["Versatile", "🌅", "linear-gradient(90deg,#F2C14E,#3730A3)"] },
-    occasion: { formale: ["Formale", "🎩", "#111827"], semiformale: ["Business", "💼", "#1E3A5F"], casual: ["Casual", "👟", "#2EC4B6"] },
+    occasion: { formale: ["Formale", "🎩", "#111827"], semiformale: ["Business", "💼", "#1E3A5F"], casual: ["Casual", "👕", "#2EC4B6"] },
   };
   const choice = (k, v) => { const c = CHOICE[k][v]; return c ? { summary: c[0], icon: c[1], color: c[2] } : {}; };
   const stepItems = steps.map((k) => ({
@@ -691,14 +692,14 @@ export default function Home() {
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <div className="grid grid-cols-2 gap-3 pt-2">
                   <button type="button" onClick={saveFavorite} disabled={s.saved}
-                    className="flex-1 inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white rounded-full h-12 text-base font-semibold disabled:opacity-50">
-                    <Heart className="w-4 h-4" /> {s.saved ? "Salvato" : "Salva nei Preferiti"}
+                    className="min-h-[76px] flex flex-col items-center justify-center gap-1.5 px-2 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white text-base font-semibold leading-tight shadow-sm transition active:scale-95 disabled:opacity-50">
+                    <Heart className="w-6 h-6" fill={s.saved ? "currentColor" : "none"} /> {s.saved ? "Salvato" : "Salva nei Preferiti"}
                   </button>
                   <button type="button" onClick={() => doReset(true)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full h-12 text-base font-semibold border-2 border-gray-200 bg-white text-gray-900 hover:bg-gray-50">
-                    <RotateCcw className="w-4 h-4" /> Nuova Configurazione
+                    className="min-h-[76px] flex flex-col items-center justify-center gap-1.5 px-2 rounded-2xl border-2 border-gray-200 bg-white text-gray-900 hover:bg-gray-50 text-base font-semibold leading-tight shadow-sm transition active:scale-95">
+                    <RotateCcw className="w-6 h-6" /> Nuova configurazione
                   </button>
                 </div>
               </div>

@@ -2,6 +2,7 @@
 // options: { topType, topSleeves, jacketOpen, hatStyle, pantsLength, shoesStyle, heelType, heelOpen }
 
 import { SHOE_LABELS } from "@/engine/style";
+import { shoeOption } from "@/components/StyleIcons";
 import ToggleGroup from "@/components/ChoiceGroup";
 
 const HAT_STYLES = [
@@ -91,7 +92,7 @@ export default function AvatarOptions({ options, onChange, gender, isDressMode, 
         label="Tipo di scarpe"
         value={options.shoeType}
         onChange={(v) => set("shoeType", v)}
-        options={shoeChoices.map((k) => ({ key: k, label: SHOE_LABELS[k] }))}
+        options={shoeChoices.map((k) => shoeOption(k, SHOE_LABELS))}
       />}
 
       {/* Opzioni tacco — solo donna, solo scarpe chiuse */}

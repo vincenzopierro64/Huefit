@@ -10,7 +10,7 @@ const OCCASION_DATA = {
   semiformale: {
     title: "Semiformale / Business Casual",
     description: "Ufficio, pranzi di lavoro, aperitivi eleganti",
-    icon: "👔",
+    icon: "💼",
     gradient: "from-blue-900 to-blue-700",
   },
   casual: {

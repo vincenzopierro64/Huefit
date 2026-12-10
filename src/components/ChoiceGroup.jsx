@@ -14,6 +14,8 @@ export function splitIcon(text) {
 }
 // nei riquadri un nome come "Maglia/Camicia" può andare a capo dopo la barra
 const wrapName = (name) => name.replace(/\//g, "/\u200b");
+// icona: o quella passata (anche un disegno), o l'emoji all'inizio dell'etichetta
+const iconOf = (o) => (o.icon !== undefined ? [o.icon, o.label] : splitIcon(o.label));
 
 export function Segmented({ options, value, onChange, label, className = "" }) {
   return (
@@ -42,11 +44,11 @@ export default function ChoiceGroup({ label, options, value, onChange, columns =
       <div className="flex flex-col gap-1.5 min-w-0">
         {label && <p className="text-xs font-medium text-gray-600">{label}</p>}
         <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(columns, options.length)}, minmax(0, 1fr))` }} role="group" aria-label={label}>
-          {options.map(({ key, label: optLabel }) => {
-            const [icon, name] = splitIcon(optLabel); const on = value.includes(key);
+          {options.map((o) => {
+            const { key } = o; const [icon, name] = iconOf(o); const on = value.includes(key);
             return (
               <button key={key} type="button" aria-pressed={on} onClick={() => toggle(key)} className={`${TILE_BASE} ${on ? TILE_ON : TILE_OFF}`}>
-                {icon && <span className={TILE_ICON} aria-hidden="true">{icon}</span>}
+                {icon && <span className={`${TILE_ICON} inline-flex items-center justify-center`} aria-hidden="true">{icon}</span>}
                 <span className="w-full text-center leading-tight">{wrapName(name)}</span>
               </button>
             );
@@ -55,17 +57,17 @@ export default function ChoiceGroup({ label, options, value, onChange, columns =
       </div>
     );
   }
-  const tiles = options.length > 3 || options.some((o) => splitIcon(o.label)[0]);
+  const tiles = options.length > 3 || options.some((o) => iconOf(o)[0]);
   return (
     <div className="flex flex-col gap-1.5 min-w-0">
       {label && <p className="text-xs font-medium text-gray-600">{label}</p>}
       {tiles ? (
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label={label}>
-          {options.map(({ key, label: optLabel }) => {
-            const [icon, name] = splitIcon(optLabel); const on = value === key;
+        <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(columns, options.length)}, minmax(0, 1fr))` }} role="group" aria-label={label}>
+          {options.map((o) => {
+            const { key } = o; const [icon, name] = iconOf(o); const on = value === key;
             return (
               <button key={key} type="button" aria-pressed={on} onClick={() => onChange(key)} className={`${TILE_BASE} ${on ? TILE_ON : TILE_OFF}`}>
-                {icon && <span className={TILE_ICON} aria-hidden="true">{icon}</span>}
+                {icon && <span className={`${TILE_ICON} inline-flex items-center justify-center`} aria-hidden="true">{icon}</span>}
                 <span className="w-full text-center leading-tight">{wrapName(name)}</span>
               </button>
             );
