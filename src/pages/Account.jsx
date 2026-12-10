@@ -103,15 +103,15 @@ export default function Account() {
               <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@esempio.it"
                 className="mt-1.5 w-full min-h-[48px] rounded-xl border border-gray-200 px-4 text-base focus:outline-none focus:ring-2 focus:ring-gray-900" />
             </label>
-            <p className="text-xs text-gray-500">Ti mando un codice di 6 cifre: nessuna password da ricordare. Se è la prima volta, l'account si crea da solo.</p>
+            <p className="text-xs text-gray-500">Ti mando un codice via email: nessuna password da ricordare. Se è la prima volta, l'account si crea da solo.</p>
           </>
         ) : (
           <>
-            <p className="text-sm text-gray-700 flex items-start gap-2"><Mail className="w-4 h-4 mt-0.5 shrink-0" /> Ho inviato un codice a <b>{email.trim()}</b>. Controlla anche lo spam.</p>
+            <div className="flex items-start gap-2 text-sm text-gray-700"><Mail className="w-4 h-4 mt-0.5 shrink-0" /><p className="min-w-0 break-words">Ho inviato un codice a <b className="break-all">{email.trim()}</b>. Controlla anche lo spam.</p></div>
             <label className="block">
-              <span className="text-xs font-medium text-gray-600">Codice di 6 cifre</span>
-              <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="123456"
-                className="mt-1.5 w-full min-h-[52px] rounded-xl border border-gray-200 px-4 text-2xl tracking-[0.4em] text-center font-bold focus:outline-none focus:ring-2 focus:ring-gray-900" />
+              <span className="text-xs font-medium text-gray-600">Codice ricevuto via email</span>
+              <input inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="Scrivi tutte le cifre"
+                className="mt-1.5 w-full min-h-[52px] rounded-xl border border-gray-200 px-3 text-2xl tracking-[0.25em] text-center font-bold placeholder:text-base placeholder:tracking-normal placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-gray-900" />
             </label>
             <button type="button" onClick={() => { setSent(false); setCode(""); }} className="text-xs font-semibold text-gray-500 underline">Cambia email o rimanda il codice</button>
           </>
@@ -122,7 +122,7 @@ export default function Account() {
       <Privacy />
       <BottomBar action={!sent
         ? { label: busy ? "Invio…" : "Invia codice", icon: Mail, iconLeft: true, onClick: onSend, disabled: busy || !validEmail }
-        : { label: busy ? "Verifico…" : "Accedi", icon: Check, iconLeft: true, onClick: onVerify, disabled: busy || code.length !== 6 }} />
+        : { label: busy ? "Verifico…" : "Accedi", icon: Check, iconLeft: true, onClick: onVerify, disabled: busy || code.length < 6 }} />
     </div>
   );
 }

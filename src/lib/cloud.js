@@ -76,11 +76,15 @@ export function startCloud() {
 // ── Accesso con codice via email ──
 export async function sendCode(email) {
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-  if (error) throw new Error(error.status === 429 ? "Troppe richieste: aspetta qualche minuto e riprova." : "Non riesco a inviare il codice. Controlla l'indirizzo e riprova.");
+  if (!error) return;
+  if (error.status === 429) throw new Error("Hai chiesto troppi codici: aspetta un minuto e riprova.");
+  if (error.status === 400 || error.status === 422) throw new Error("Questo indirizzo email non sembra valido: controllalo e riprova.");
+  if (!navigator.onLine) throw new Error("Sei offline: collegati a Internet e riprova.");
+  throw new Error("Il servizio email al momento non risponde: riprova tra qualche minuto.");
 }
 export async function verifyCode(email, token) {
   const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-  if (error) throw new Error("Codice non valido o scaduto.");
+  if (error) throw new Error(error.status === 429 ? "Troppi tentativi: aspetta un minuto e riprova." : "Codice non valido o scaduto: controlla di aver scritto tutte le cifre, oppure fatti mandare un nuovo codice.");
 }
 export async function signOut() {
   await supabase.auth.signOut();
