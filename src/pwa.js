@@ -1,15 +1,10 @@
-import { toast } from "sonner";
-
 // Registra il service worker solo sul sito web (non nell'APK né in anteprime incorniciate)
 export function registerPWA() {
   try {
     if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost") || location.hostname === "appassets.androidplatform.net" || window.top !== window.self) return;
   } catch { return; }
   navigator.serviceWorker.register("./sw.js").then((reg) => {
-    const offer = (worker) => toast("Nuova versione di HueFit disponibile", {
-      duration: Infinity,
-      action: { label: "Aggiorna", onClick: () => worker.postMessage("skipWaiting") },
-    });
+    const offer = (worker) => { window.__huefitUpdate = worker; window.dispatchEvent(new CustomEvent("huefit-update", { detail: worker })); };
     if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
     reg.addEventListener("updatefound", () => {
       const w = reg.installing;

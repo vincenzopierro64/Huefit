@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Sparkles, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { ALL_COLORS } from "@/components/colorEngine";
 import ChoiceGroup from "@/components/ChoiceGroup";
+import CenteredBlock from "@/components/CenteredBlock";
 import { MultiDot } from "@/components/AccessoryResult";
 import OutfitAvatar from "@/components/OutfitAvatar";
 import OutfitPreview from "@/components/OutfitPreview";
@@ -60,12 +61,12 @@ export default function Suggest() {
   }, [cur, cfg.season, cfg.occasion]);
 
   if (!gender || w.items.length < 3) return (
-    <div className="max-w-2xl mx-auto px-4 py-10 text-center space-y-3">
+    <CenteredBlock>
       <p className="text-5xl">🧺</p>
       <h1 className="text-xl font-bold text-gray-900">Prima riempi il guardaroba</h1>
       <p className="text-sm text-gray-500">Per suggerirti un outfit servono i tuoi capi: almeno un top, un pantalone o una gonna e un paio di scarpe.</p>
-      <Link to="/Wardrobe" className="inline-flex min-h-[48px] items-center rounded-2xl bg-gray-900 px-6 font-semibold text-white">Vai al guardaroba</Link>
-    </div>
+      <Link to="/Wardrobe" className="inline-flex min-h-[52px] items-center justify-center rounded-2xl bg-gray-900 px-8 font-semibold text-white">Vai al guardaroba</Link>
+    </CenteredBlock>
   );
 
   return (

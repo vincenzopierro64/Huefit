@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Heart, Trash2, ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import CenteredBlock from "@/components/CenteredBlock";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { motion } from "framer-motion";
@@ -167,6 +168,15 @@ export default function Favorites() {
   function handleDelete(id) {
     setOutfits((prev) => prev.filter((o) => o.id !== id));
   }
+
+  if (!loading && outfits.length === 0) return (
+    <CenteredBlock>
+      <Sparkles className="w-12 h-12 text-gray-300 mx-auto" />
+      <h1 className="text-xl font-bold text-gray-900">Nessun outfit salvato</h1>
+      <p className="text-sm text-gray-500">Crea la tua prima combinazione di colori e salvala qui.</p>
+      <Link to={createPageUrl("Home")} className="inline-flex min-h-[52px] items-center justify-center rounded-2xl bg-gray-900 px-8 font-semibold text-white">Crea un outfit</Link>
+    </CenteredBlock>
+  );
 
   return (
     <div
