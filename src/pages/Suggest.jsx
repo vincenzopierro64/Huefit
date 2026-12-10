@@ -7,8 +7,9 @@ import { MultiDot } from "@/components/AccessoryResult";
 import OutfitAvatar from "@/components/OutfitAvatar";
 import OutfitPreview from "@/components/OutfitPreview";
 import { appliedRules, shoeStyleOf } from "@/engine/style";
-import { suggest, PALETTES, TEMPS, SEASON_OF_MONTH } from "@/engine/suggest";
-import { useWardrobe } from "@/lib/wardrobe";
+import { suggest, closest, PALETTES, TEMPS, SEASON_OF_MONTH } from "@/engine/suggest";
+import { useWardrobe, setAvailable, setAllAvailable, loadWardrobe } from "@/lib/wardrobe";
+import { toast } from "sonner";
 import { itemName } from "@/pages/Wardrobe";
 
 const KEY = "huefit_suggerimento_v1";
@@ -35,6 +36,21 @@ export default function Suggest() {
 
   const run = () => { setRes(suggest(w.items, { gender, ...cfg })); setIdx(0); setTimeout(() => top.current?.scrollIntoView({ behavior: "smooth" }), 50); };
   const cur = res?.outfits[idx % Math.max(1, res.outfits.length)];
+  const off = w.items.filter((i) => i.unavailable);
+  // Capo non disponibile: si sostituisce solo quello, tenendo il più possibile gli altri capi
+  const unavailable = (piece, it) => {
+    setAvailable(it.id, false);
+    const keep = Object.fromEntries(Object.entries(cur.items).filter(([p]) => p !== piece));
+    const r = suggest(loadWardrobe().items, { gender, ...cfg });
+    if (!r.outfits.length) { setRes(r); toast(`${itemName(it)} segnato come non disponibile`); return; }
+    const i = closest(r.outfits, keep);
+    const next = r.outfits[i];
+    const changed = Object.entries(keep).filter(([p, x]) => next.items[p]?.id !== x.id).map(([p]) => LABEL[p].toLowerCase());
+    setRes(r); setIdx(i);
+    const nm = (x) => `${itemName(x)} ${x.colors.map((c) => ALL_COLORS[c]?.label).join(" + ")}`;
+    toast(next.items[piece] ? `Al posto di ${nm(it)}: ${nm(next.items[piece])}` : `${nm(it)} tolto dall'outfit`,
+      { description: changed.length ? `Per restare abbinato ho cambiato anche: ${changed.join(", ")}.` : "Gli altri capi restano uguali." });
+  };
   const avatarOpts = useMemo(() => {
     if (!cur) return null;
     const it = cur.items, shoeType = it.shoes?.sub || "sneakers";
@@ -74,6 +90,13 @@ export default function Suggest() {
         </button>
       </div>
 
+      {off.length > 0 && (
+        <div className="flex items-center gap-3 bg-gray-100 rounded-2xl px-4 py-3 text-sm text-gray-600">
+          <span className="flex-1">🧺 {off.length === 1 ? "1 capo non disponibile" : `${off.length} capi non disponibili`} (da lavare, da stirare…): non li suggerisco.</span>
+          <button type="button" onClick={() => { setAllAvailable(); setRes(null); toast("Tutti i capi sono di nuovo disponibili"); }}
+            className="shrink-0 min-h-[40px] px-3 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800">Rendi disponibili</button>
+        </div>
+      )}
       <div ref={top} className="scroll-mt-16" />
       {res && !cur && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-800">
@@ -94,10 +117,14 @@ export default function Suggest() {
                 return (
                   <li key={p} className="flex items-center gap-3 py-2.5">
                     <MultiDot colors={it.colors} className="w-8 h-8 shadow-sm" />
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-[10px] text-gray-400 uppercase tracking-wider">{LABEL[p]}</p>
                       <p className="font-semibold text-gray-800 leading-snug">{itemName(it)} · {it.colors.map((c) => ALL_COLORS[c]?.label).join(" + ")}</p>
                     </div>
+                    <button type="button" onClick={() => unavailable(p, it)}
+                      className="shrink-0 min-h-[36px] px-2.5 rounded-lg border border-gray-200 bg-gray-50 text-[11px] font-semibold text-gray-600 hover:bg-gray-100 leading-tight">
+                      Non<br />disponibile
+                    </button>
                   </li>
                 );
               })}

@@ -46,6 +46,17 @@ export function saveItem(item) {
   else w.items = [...w.items, { ...clean, id: newId(), added: Date.now() }];
   return store(w);
 }
+/** Capo momentaneamente non disponibile (da lavare, da stirare…): resta nel guardaroba ma non viene suggerito */
+export function setAvailable(id, available) {
+  const w = loadWardrobe();
+  w.items = w.items.map((i) => (i.id === id ? { ...i, unavailable: !available } : i));
+  return store(w);
+}
+export function setAllAvailable() {
+  const w = loadWardrobe();
+  w.items = w.items.map(({ unavailable, ...i }) => i);
+  return store(w);
+}
 export function removeItem(id) { const w = loadWardrobe(); w.items = w.items.filter((i) => i.id !== id); return store(w); }
 export function setWardrobeGender(gender) { return store({ ...loadWardrobe(), gender }); }
 

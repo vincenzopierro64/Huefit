@@ -9,7 +9,7 @@ import FitPicker from "@/components/FitPicker";
 import { MultiDot } from "@/components/AccessoryResult";
 import { candidates } from "@/engine/outfit";
 import { SHOE_LABELS, shoeTypes, sortColors, FITS } from "@/engine/style";
-import { useWardrobe, saveItem, removeItem, setWardrobeGender, piecesFor, PIECES, SEASONS } from "@/lib/wardrobe";
+import { useWardrobe, saveItem, removeItem, setWardrobeGender, setAvailable, piecesFor, PIECES, SEASONS } from "@/lib/wardrobe";
 
 const FIT_LABEL = { aderente: "Aderente", regolare: "Regolare", oversize: "Oversize" };
 const NON_GARMENT = ["oro", "argento", "oro_rosa", "perle", "nudo", "nero_velato", "fumo"];
@@ -21,7 +21,7 @@ export function itemName(it) {
   if (it.piece === "shoes") return (SHOE_LABELS[it.sub] || "Scarpe").replace(/^\S+\s/, "");
   return PIECES.find((p) => p.key === it.piece)?.short || it.piece;
 }
-const pieceIcon = (it) => (it.piece === "shoes" && SHOE_LABELS[it.sub] ? SHOE_LABELS[it.sub].split(" ")[0] : (PIECES.find((p) => p.key === it.piece)?.label || "").split(" ")[0]);
+const pieceIcon = (it) => it.piece === "top" ? (it.sub === "tshirt" ? "👕" : "👔") : it.piece === "bottom" && it.sub === "gonna" ? "👗" : (it.piece === "shoes" && SHOE_LABELS[it.sub] ? SHOE_LABELS[it.sub].split(" ")[0] : (PIECES.find((p) => p.key === it.piece)?.label || "").split(" ")[0]);
 
 /** Colori proponibili per un tipo di capo (tutte le occasioni) */
 function colorsFor(piece, gender, sub) {
@@ -143,19 +143,23 @@ export default function Wardrobe() {
               <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">{(g.key === "bottom" && gender === "uomo" ? "Pantaloni" : g.label.replace(/^\S+\s/, ""))} · {g.items.length}</h2>
               <ul className="divide-y divide-gray-100">
                 {g.items.map((it) => (
-                  <li key={it.id}>
+                  <li key={it.id} className="flex items-center gap-2">
                     <button type="button" onClick={() => open({ ...it, mode: it.colors.length === 3 ? "tricolor" : it.colors.length === 2 ? "bicolor" : "solid" })}
-                      className="w-full flex items-center gap-3 py-3 text-left">
+                      className={`flex-1 min-w-0 flex items-center gap-3 py-3 text-left ${it.unavailable ? "opacity-45" : ""}`}>
                       <MultiDot colors={it.colors} className="w-9 h-9 shadow-sm" />
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-gray-800 truncate"><span aria-hidden="true">{pieceIcon(it)} </span>{itemName(it)} · {it.colors.map((c) => ALL_COLORS[c]?.label).join(" + ")}</p>
                         <p className="text-xs text-gray-500 truncate">
-                          {[it.fit && ["top", "bottom", "jacket"].includes(it.piece) ? FIT_LABEL[it.fit] : null,
+                          {[it.unavailable ? "Non disponibile" : null, it.fit && ["top", "bottom", "jacket"].includes(it.piece) ? FIT_LABEL[it.fit] : null,
                             (it.seasons || []).length === 3 ? "Tutto l'anno" : (it.seasons || []).map((s) => SEASONS.find((x) => x.key === s)?.label.replace(/^\S+\s/, "")).join(", ")].filter(Boolean).join(" · ")}
                         </p>
                       </div>
-                      <Pencil className="w-4 h-4 text-gray-400 shrink-0" aria-label="Modifica" />
+                      {!it.unavailable && <Pencil className="w-4 h-4 text-gray-400 shrink-0" aria-label="Modifica" />}
                     </button>
+                    {it.unavailable && (
+                      <button type="button" onClick={() => setAvailable(it.id, true)}
+                        className="shrink-0 min-h-[36px] px-2.5 rounded-lg bg-gray-900 text-white text-[11px] font-semibold leading-tight">Rendi<br />disponibile</button>
+                    )}
                   </li>
                 ))}
               </ul>

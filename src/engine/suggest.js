@@ -75,7 +75,7 @@ const FIT = { top: "topFit", bottom: "bottomFit", jacket: "jacketFit" };
 export function suggest(wardrobe, opts) {
   const { gender, occasion, timeSlot, season, palette = "any", temp = "any" } = opts;
   const female = gender === "donna";
-  const inSeason = wardrobe.filter((it) => (it.seasons || []).includes(season) && it.colors?.length);
+  const inSeason = wardrobe.filter((it) => !it.unavailable && (it.seasons || []).includes(season) && it.colors?.length);
   const base = { gender, occasion, timeSlot, pantsLength: "long", topSleeves: season === "estate" ? "short" : "long" };
   const pool = (p) => inSeason.filter((it) => it.piece === p && fitsOccasion(it, { ...base, outfitType: p === "dress" ? "dress" : "two_piece" }));
   const P = Object.fromEntries(["top", "bottom", "jacket", "shoes", "dress", "belt", "socks", "tie", "hat", "bag"].map((p) => [p, pool(p)]));
@@ -148,4 +148,13 @@ export function suggest(wardrobe, opts) {
   const mixed = [];
   while (mixed.length < out.length) for (const b of buckets.values()) if (b.length) mixed.push(b.shift());
   return { outfits: mixed, reason: null };
+}
+
+/** Tra i suggerimenti, quello più simile all'outfit attuale (cambia il minor numero di capi) */
+export function closest(outfits, current) {
+  if (!outfits.length) return -1;
+  const same = (o) => Object.entries(current).filter(([p, it]) => o.items[p]?.id === it.id).length;
+  let best = 0;
+  outfits.forEach((o, i) => { if (same(o) > same(outfits[best])) best = i; });
+  return best;
 }
