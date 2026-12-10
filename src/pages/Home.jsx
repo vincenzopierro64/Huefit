@@ -11,6 +11,7 @@ import GarmentChoice from "@/components/GarmentChoice";
 import ColorSwatch from "@/components/ColorSwatch";
 import ColorSequence from "@/components/ColorSequence";
 import BottomBar from "@/components/BottomBar";
+import { openGuide } from "@/components/Onboarding";
 import AccessoryResult, { MultiDot } from "@/components/AccessoryResult";
 import OutfitPreview from "@/components/OutfitPreview";
 import OutfitAvatar from "@/components/OutfitAvatar";
@@ -494,7 +495,10 @@ export default function Home() {
               <span className="text-sm text-gray-500">Scegli tu capi e colori: l'app ti propone gli abbinamenti corretti per il resto.</span>
             </button>
           </div>
-          <Link to="/Wardrobe" className="block text-center text-sm font-semibold text-gray-600 underline min-h-[44px] pt-2">Gestisci il tuo guardaroba</Link>
+          <div className="flex justify-center gap-6 pt-2">
+            <Link to="/Wardrobe" className="text-sm font-semibold text-gray-600 underline min-h-[44px] flex items-center">Gestisci il guardaroba</Link>
+            <button type="button" onClick={openGuide} className="text-sm font-semibold text-gray-600 underline min-h-[44px]">Come funziona</button>
+          </div>
         </div>
       ) : (<>
       {/* Barra in basso (componente unico dell'app) */}

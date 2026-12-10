@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { Home, Heart, Shirt } from "lucide-react";
 import UpdateBanner from "@/components/UpdateBanner";
+import Onboarding from "@/components/Onboarding";
 import { cn } from "@/lib/utils";
 
 export default function Layout({ children, currentPageName }) {
@@ -74,6 +75,7 @@ export default function Layout({ children, currentPageName }) {
         {children}
       </main>
       <UpdateBanner raised={currentPageName === "Home"} />
+      <Onboarding />
 
       {/* Bottom nav bar for mobile */}
       <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-lg border-t border-gray-100 sm:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
