@@ -1,13 +1,12 @@
 import Logo from "@/components/Logo";
 import { Link, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Home, Heart, ChevronLeft, Shirt } from "lucide-react";
+import { Home, Heart, Shirt } from "lucide-react";
 import UpdateBanner from "@/components/UpdateBanner";
 import { cn } from "@/lib/utils";
 
 export default function Layout({ children, currentPageName }) {
     const navigate = useNavigate();
-  const showBack = currentPageName === "Favorites" || currentPageName === "Wardrobe" || currentPageName === "Suggest" || !currentPageName;
   // Già in Home: il tocco su Home o sul logo chiede se ricominciare l'outfit in corso
   const homeTap = (e) => {
     if (currentPageName === "Home") { e.preventDefault(); window.dispatchEvent(new CustomEvent("outfit-reset")); }
@@ -58,17 +57,7 @@ export default function Layout({ children, currentPageName }) {
 
       {/* Mobile top header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-lg border-b border-gray-100 sm:hidden flex items-center h-12 px-2" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-        {showBack ? (
-          <button
-            onClick={() => navigate(createPageUrl("Home"))}
-            className="flex items-center gap-1 px-2 min-h-[44px] rounded-full text-gray-600 hover:bg-gray-100 active:bg-gray-200 transition-colors"
-          >
-            <ChevronLeft className="w-5 h-5" />
-            <span className="text-sm font-medium">Indietro</span>
-          </button>
-        ) : (
-          <div className="w-20" />
-        )}
+        <div className="w-20" />
         <Link to={createPageUrl("Home")} onClick={homeTap} aria-label="HueFit, home" className="flex-1 flex justify-center">
           <Logo size={21} />
         </Link>

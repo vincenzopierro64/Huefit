@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Plus, Trash2, Pencil } from "lucide-react";
+import { Plus, Trash2, Pencil, Check } from "lucide-react";
+import BottomBar from "@/components/BottomBar";
 import { toast } from "sonner";
 import { ALL_COLORS, cleanGarmentColors } from "@/components/colorEngine";
 import ColorSwatch from "@/components/ColorSwatch";
@@ -90,11 +91,7 @@ function Editor({ gender, initial, onClose }) {
           </>
         )}
       </div>
-      <div className="flex gap-3">
-        <button type="button" onClick={onClose} className="flex-1 min-h-[48px] rounded-2xl border border-gray-200 bg-white text-gray-700 font-semibold">Annulla</button>
-        <button type="button" onClick={save} disabled={!ready}
-          className="flex-[2] min-h-[48px] rounded-2xl bg-gray-900 text-white font-semibold disabled:bg-gray-300">{it.id ? "Salva modifiche" : "Aggiungi al guardaroba"}</button>
-      </div>
+      <BottomBar back={onClose} action={{ label: it.id ? "Salva" : "Aggiungi", icon: Check, iconLeft: true, onClick: save, disabled: !ready }} />
       {it.id && (
         <button type="button" onClick={del} className="w-full min-h-[44px] rounded-2xl text-red-600 font-semibold flex items-center justify-center gap-2">
           <Trash2 className="w-4 h-4" /> Elimina capo
@@ -112,7 +109,7 @@ export default function Wardrobe() {
   const open = (item) => { setEditing(item); window.scrollTo({ top: 0 }); };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
+    <div className="max-w-2xl mx-auto px-4 py-6 pb-40 space-y-5">
       {editing ? (
         <Editor gender={gender} initial={editing} onClose={() => { setEditing(null); window.scrollTo({ top: 0 }); }} />
       ) : (
@@ -125,12 +122,6 @@ export default function Wardrobe() {
             <ChoiceGroup label="Il guardaroba è da" value={gender} onChange={(g) => setWardrobeGender(g)}
               options={[{ key: "uomo", label: "👔 Uomo" }, { key: "donna", label: "👗 Donna" }]} />
           </div>
-          {gender && (
-            <button type="button" onClick={() => open({ piece: null, mode: "solid", colors: [], seasons: SEASONS.map((s) => s.key), fit: "regolare" })}
-              className="w-full min-h-[52px] rounded-2xl bg-gray-900 text-white font-semibold flex items-center justify-center gap-2 shadow-md">
-              <Plus className="w-5 h-5" /> Aggiungi un capo
-            </button>
-          )}
           {gender && !w.items.length && (
             <div className="text-center py-8 px-4">
               <p className="text-4xl mb-2">🧺</p>
@@ -165,6 +156,7 @@ export default function Wardrobe() {
               </ul>
             </section>
           ))}
+          <BottomBar action={gender ? { label: "Aggiungi capo", icon: Plus, iconLeft: true, onClick: () => open({ piece: null, mode: "solid", colors: [], seasons: SEASONS.map((s) => s.key), fit: "regolare" }) } : null} />
         </>
       )}
     </div>

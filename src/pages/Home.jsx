@@ -10,6 +10,7 @@ import OccasionCard from "@/components/OccasionCard";
 import GarmentChoice from "@/components/GarmentChoice";
 import ColorSwatch from "@/components/ColorSwatch";
 import ColorSequence from "@/components/ColorSequence";
+import BottomBar from "@/components/BottomBar";
 import AccessoryResult, { MultiDot } from "@/components/AccessoryResult";
 import OutfitPreview from "@/components/OutfitPreview";
 import OutfitAvatar from "@/components/OutfitAvatar";
@@ -496,35 +497,19 @@ export default function Home() {
           <Link to="/Wardrobe" className="block text-center text-sm font-semibold text-gray-600 underline min-h-[44px] pt-2">Gestisci il tuo guardaroba</Link>
         </div>
       ) : (<>
-      {/* Barra di navigazione */}
-      <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-sm border-t border-gray-100" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          {s.step === "gender" && s.mode ? (
-            <button type="button" onClick={() => {
-                if (window.history.state?.prev === "chooser") window.history.back();
-                else dispatch({ type: "mode", value: null });
-              }}
-              className="flex items-center gap-1.5 min-h-[44px] px-3 -ml-3 rounded-full text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors">
-              <ArrowLeft className="w-4 h-4" /> Indietro
-            </button>
-          ) : prevStep ? (
-            <button type="button" onClick={() => {
-                const h = window.history.state;
-                if (h?.sp === s.step && h?.prev === prevStep) window.history.back();
-                else goTo(prevStep, { replace: true });
-              }}
-              className="flex items-center gap-1.5 min-h-[44px] px-3 -ml-3 rounded-full text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors">
-              <ArrowLeft className="w-4 h-4" /> Indietro
-            </button>
-          ) : <span />}
-          {s.step !== "result" && (
-            <button type="button" onClick={() => canNext && goTo(nextStep)} disabled={!canNext}
-              className="flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-gray-900 text-white text-sm font-semibold shadow-md transition-all hover:bg-gray-700 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
-              {nextLabel} <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      </div>
+      {/* Barra in basso (componente unico dell'app) */}
+      <BottomBar hideBack={!(s.step === "gender" && s.mode) && !prevStep}
+        back={() => {
+          if (s.step === "gender" && s.mode) {
+            if (window.history.state?.prev === "chooser") window.history.back();
+            else dispatch({ type: "mode", value: null });
+            return;
+          }
+          const h = window.history.state;
+          if (h?.sp === s.step && h?.prev === prevStep) window.history.back();
+          else goTo(prevStep, { replace: true });
+        }}
+        action={s.step !== "result" ? { label: nextLabel, icon: ArrowRight, onClick: () => canNext && goTo(nextStep), disabled: !canNext } : null} />
 
       <div className="max-w-2xl mx-auto px-4 py-8 pb-44 sm:pb-28">
         <StepIndicator steps={stepItems.filter((it) => it.key !== "result")} currentStep={stepIndex} onJump={(k) => goTo(k)} />

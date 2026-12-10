@@ -1,6 +1,7 @@
 import { useMemo, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, RefreshCw, SlidersHorizontal } from "lucide-react";
+import { Sparkles, RefreshCw } from "lucide-react";
+import BottomBar from "@/components/BottomBar";
 import { ALL_COLORS } from "@/components/colorEngine";
 import ChoiceGroup from "@/components/ChoiceGroup";
 import CenteredBlock from "@/components/CenteredBlock";
@@ -66,11 +67,15 @@ export default function Suggest() {
       <h1 className="text-xl font-bold text-gray-900">Prima riempi il guardaroba</h1>
       <p className="text-sm text-gray-500">Per suggerirti un outfit servono i tuoi capi: almeno un top, un pantalone o una gonna e un paio di scarpe.</p>
       <Link to="/Wardrobe" className="inline-flex min-h-[52px] items-center justify-center rounded-2xl bg-gray-900 px-8 font-semibold text-white">Vai al guardaroba</Link>
+      <BottomBar />
     </CenteredBlock>
   );
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
+    <div className="max-w-2xl mx-auto px-4 py-6 pb-40 space-y-5">
+      <BottomBar action={cur && res.outfits.length > 1
+        ? { label: "Altro suggerimento", icon: RefreshCw, iconLeft: true, onClick: () => { setIdx((i) => i + 1); top.current?.scrollIntoView({ behavior: "smooth" }); } }
+        : { label: "Suggeriscimi", icon: Sparkles, iconLeft: true, onClick: run }} />
       <div className="text-center">
         <h1 className="text-xl font-bold text-gray-900">Suggeriscimi un outfit ✨</h1>
         <p className="text-sm text-gray-500 mt-1">Scelgo tra i {w.items.length} capi del tuo guardaroba solo quelli che stanno bene insieme.</p>
@@ -86,9 +91,6 @@ export default function Suggest() {
           <p className="text-xs text-gray-500 mt-2">{PALETTES.find((p) => p.key === cfg.palette)?.text}</p>
         </div>
         <ChoiceGroup label="Temperatura dei colori" value={cfg.temp} onChange={(v) => set({ temp: v })} options={TEMPS} />
-        <button type="button" onClick={run} className="w-full min-h-[52px] rounded-2xl bg-gray-900 text-white font-semibold flex items-center justify-center gap-2 shadow-md">
-          <Sparkles className="w-5 h-5" /> Suggeriscimi un outfit
-        </button>
       </div>
 
       {off.length > 0 && (
@@ -130,16 +132,6 @@ export default function Suggest() {
                 );
               })}
             </ul>
-            <div className="flex gap-3 mt-4">
-              <button type="button" onClick={() => top.current?.parentElement?.scrollIntoView({ behavior: "smooth" })}
-                className="flex-1 min-h-[48px] rounded-2xl border border-gray-200 bg-white text-gray-700 font-semibold flex items-center justify-center gap-2">
-                <SlidersHorizontal className="w-4 h-4" /> Impostazioni
-              </button>
-              <button type="button" disabled={res.outfits.length < 2} onClick={() => setIdx((i) => i + 1)}
-                className="flex-[2] min-h-[48px] rounded-2xl bg-gray-900 text-white font-semibold flex items-center justify-center gap-2 disabled:bg-gray-300">
-                <RefreshCw className="w-4 h-4" /> Altro suggerimento
-              </button>
-            </div>
           </div>
 
           <OutfitAvatar key={idx} outfit={previewOf(cur.items)} options={avatarOpts} gender={gender} isDressMode={!!cur.items.dress}

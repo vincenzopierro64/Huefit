@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Heart, Trash2, ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CenteredBlock from "@/components/CenteredBlock";
+import BottomBar from "@/components/BottomBar";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { motion } from "framer-motion";
@@ -175,6 +176,7 @@ export default function Favorites() {
       <h1 className="text-xl font-bold text-gray-900">Nessun outfit salvato</h1>
       <p className="text-sm text-gray-500">Crea la tua prima combinazione di colori e salvala qui.</p>
       <Link to={createPageUrl("Home")} className="inline-flex min-h-[52px] items-center justify-center rounded-2xl bg-gray-900 px-8 font-semibold text-white">Crea un outfit</Link>
+      <BottomBar />
     </CenteredBlock>
   );
 
@@ -211,11 +213,8 @@ export default function Favorites() {
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <Link to={createPageUrl("Home")} className="inline-flex items-center gap-1 mb-6 min-h-[44px] px-4 rounded-full text-sm font-medium text-gray-700 hover:bg-gray-100">
-          <ArrowLeft className="w-4 h-4" /> Torna alla Home
-        </Link>
-
+      <div className="max-w-2xl mx-auto px-4 py-8 pb-40">
+        <BottomBar />
         {loading ? (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
