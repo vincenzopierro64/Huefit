@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Plus, Trash2, Pencil, Check } from "lucide-react";
 import BottomBar from "@/components/BottomBar";
+import WardrobeIcon from "@/components/WardrobeIcon";
 import { toast } from "sonner";
 import { ALL_COLORS, cleanGarmentColors } from "@/components/colorEngine";
 import ColorSwatch from "@/components/ColorSwatch";
@@ -124,7 +125,7 @@ export default function Wardrobe() {
           </div>
           {gender && !w.items.length && (
             <div className="text-center py-8 px-4">
-              <p className="text-4xl mb-2">🧺</p>
+              <WardrobeIcon className="w-12 h-12 mx-auto mb-2 text-gray-300" />
               <p className="font-semibold text-gray-800">Inizia dal tuo capo preferito</p>
               <p className="text-sm text-gray-500 mt-1">Bastano pochi capi per i primi suggerimenti: per un outfit servono almeno un top, un pantalone o una gonna e un paio di scarpe.</p>
             </div>

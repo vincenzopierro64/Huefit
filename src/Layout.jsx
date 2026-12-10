@@ -1,7 +1,8 @@
 import Logo from "@/components/Logo";
 import { Link, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Home, Heart, Shirt } from "lucide-react";
+import { Home, Heart } from "lucide-react";
+import WardrobeIcon from "@/components/WardrobeIcon";
 import UpdateBanner from "@/components/UpdateBanner";
 import Onboarding from "@/components/Onboarding";
 import { cn } from "@/lib/utils";
@@ -15,7 +16,7 @@ export default function Layout({ children, currentPageName }) {
 
   const navItems = [
     { name: "Home", label: "Home", icon: Home },
-    { name: "Wardrobe", label: "Guardaroba", icon: Shirt },
+    { name: "Wardrobe", label: "Guardaroba", icon: WardrobeIcon },
     { name: "Favorites", label: "Preferiti", icon: Heart },
   ];
 

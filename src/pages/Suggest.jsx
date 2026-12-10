@@ -2,6 +2,7 @@ import { useMemo, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles, RefreshCw } from "lucide-react";
 import BottomBar from "@/components/BottomBar";
+import WardrobeIcon from "@/components/WardrobeIcon";
 import { ALL_COLORS } from "@/components/colorEngine";
 import ChoiceGroup from "@/components/ChoiceGroup";
 import CenteredBlock from "@/components/CenteredBlock";
@@ -63,7 +64,7 @@ export default function Suggest() {
 
   if (!gender || w.items.length < 3) return (
     <CenteredBlock>
-      <p className="text-5xl">🧺</p>
+      <WardrobeIcon className="w-14 h-14 mx-auto text-gray-300" />
       <h1 className="text-xl font-bold text-gray-900">Prima riempi il guardaroba</h1>
       <p className="text-sm text-gray-500">Per suggerirti un outfit servono i tuoi capi: almeno un top, un pantalone o una gonna e un paio di scarpe.</p>
       <Link to="/Wardrobe" className="inline-flex min-h-[52px] items-center justify-center rounded-2xl bg-gray-900 px-8 font-semibold text-white">Vai al guardaroba</Link>
