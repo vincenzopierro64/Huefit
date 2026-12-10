@@ -39,6 +39,9 @@ function colorsFor(piece, gender, sub) {
 
 function Editor({ gender, initial, onClose }) {
   const [it, setIt] = useState(initial);
+  const [many, setMany] = useState(false); // più capi insieme: ogni colore scelto diventa un capo
+  const [picked, setPicked] = useState([]);
+  const [added, setAdded] = useState(0); // capi aggiunti in questa sessione
   const set = (patch) => setIt((x) => ({ ...x, ...patch }));
   const n = it.mode === "tricolor" ? 3 : it.mode === "bicolor" ? 2 : 1;
   const colors = it.colors || [];
@@ -46,17 +49,35 @@ function Editor({ gender, initial, onClose }) {
   const allShoes = useMemo(() => [...new Set(["formale", "semiformale", "casual"].flatMap((o) => shoeTypes(gender, o)))], [gender]);
   const list = it.piece ? colorsFor(it.piece, gender, it.sub) : [];
   const fitKind = it.piece === "jacket" ? "jacket" : it.piece === "bottom" ? (it.sub === "gonna" ? "skirt" : "bottom") : "top";
-  const ready = it.piece && colors.filter(Boolean).length >= n && (it.piece !== "shoes" || it.sub);
+  const typeDone = it.piece && (it.piece !== "shoes" || it.sub);
+  const multi = !it.id && n === 1 && many;
+  const ready = typeDone && (multi ? picked.length > 0 : colors.filter(Boolean).length >= n);
+  const resetColors = () => { setPicked([]); set({ colors: [] }); };
+  const togglePick = (c) => setPicked((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]));
 
-  const save = () => { saveItem({ ...it, colors: colors.slice(0, n) }); toast.success(it.id ? "Capo aggiornato" : "Capo aggiunto al guardaroba"); onClose(); };
+  const save = () => {
+    if (it.id) { saveItem({ ...it, colors: colors.slice(0, n) }); toast.success("Capo aggiornato"); onClose(); return; }
+    const sets = multi ? picked.map((c) => [c]) : [colors.slice(0, n)];
+    for (const cs of sets) saveItem({ ...it, colors: cs });
+    const name = itemName(it);
+    toast.success(sets.length > 1 ? `${sets.length} capi aggiunti: ${name}` : `Aggiunto: ${name} · ${sets[0].map((c) => ALL_COLORS[c]?.label).join(" + ")}`,
+      { description: "Scegli un altro colore per aggiungerne un altro, oppure tocca Fine." });
+    setAdded((a) => a + sets.length);
+    resetColors();
+    document.getElementById("wardrobe-colors")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
   const del = () => { removeItem(it.id); toast("Capo eliminato"); onClose(); };
+  const actionLabel = it.id ? "Salva" : multi ? (picked.length > 1 ? `Aggiungi ${picked.length} capi` : picked.length === 1 ? "Aggiungi 1 capo" : "Aggiungi capi") : "Aggiungi";
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold text-gray-900 text-center">{it.id ? "Modifica capo" : "Aggiungi un capo"}</h2>
+      <div className="text-center">
+        <h2 className="text-xl font-bold text-gray-900">{it.id ? "Modifica capo" : "Aggiungi capi"}</h2>
+        {added > 0 && <p className="text-sm text-emerald-700 font-medium mt-1">✓ {added === 1 ? "1 capo aggiunto" : `${added} capi aggiunti`} · continua o tocca Fine</p>}
+      </div>
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-5">
         <ChoiceGroup label="Tipo di capo" value={it.piece} options={piecesFor(gender).map((p) => ({ key: p.key, label: p.key === "bottom" && gender === "uomo" ? "👖 Pantalone" : p.label }))}
-          onChange={(k) => set({ piece: k, sub: k === "top" ? "shirt" : k === "bottom" ? "pants" : k === "shoes" ? null : undefined, colors: [], fit: "regolare" })} />
+          onChange={(k) => { setPicked([]); set({ piece: k, sub: k === "top" ? "shirt" : k === "bottom" ? "pants" : k === "shoes" ? null : undefined, colors: [], fit: "regolare" }); }} />
         {it.piece === "top" && (
           <ChoiceGroup label="Tipo di top" value={it.sub} onChange={(k) => set({ sub: k })}
             options={[{ key: "shirt", label: "👔 Camicia" }, { key: "tshirt", label: "👕 T-shirt" }]} />
@@ -66,34 +87,43 @@ function Editor({ gender, initial, onClose }) {
             options={[{ key: "pants", label: "👖 Pantalone" }, { key: "gonna", label: "👗 Gonna" }]} />
         )}
         {it.piece === "shoes" && (
-          <ChoiceGroup label="Tipo di scarpe" value={it.sub} onChange={(k) => set({ sub: k, colors: [] })}
+          <ChoiceGroup label="Tipo di scarpe" value={it.sub} onChange={(k) => { setPicked([]); set({ sub: k, colors: [] }); }}
             options={allShoes.map((k) => ({ key: k, label: SHOE_LABELS[k] }))} />
         )}
+        {typeDone && <ChoiceGroup label="Stagioni in cui lo indossi" value={it.seasons || []} onChange={(v) => set({ seasons: v })} options={SEASONS} />}
         {["top", "bottom", "jacket"].includes(it.piece) && (
           <FitPicker title="Vestibilità" kind={fitKind} variant={fitKind === "jacket" ? "jacket" : fitKind === "skirt" ? "skirt" : "default"}
-            value={it.fit || "regolare"} choices={FITS.map((key) => ({ key }))} onChange={(k) => set({ fit: k })} color={ALL_COLORS[colors[0]]?.hex} />
+            value={it.fit || "regolare"} choices={FITS.map((key) => ({ key }))} onChange={(k) => set({ fit: k })} color={ALL_COLORS[(multi ? picked[0] : colors[0])]?.hex} />
         )}
-        {it.piece && (it.piece !== "shoes" || it.sub) && (
-          <>
-            <ChoiceGroup label="Quanti colori ha?" value={it.mode || "solid"} onChange={(k) => set({ mode: k, colors: colors.slice(0, k === "tricolor" ? 3 : k === "bicolor" ? 2 : 1) })}
+        {typeDone && (
+          <div id="wardrobe-colors" className="space-y-5">
+            <ChoiceGroup label="Quanti colori ha?" value={it.mode || "solid"} onChange={(k) => { setPicked([]); set({ mode: k, colors: colors.slice(0, k === "tricolor" ? 3 : k === "bicolor" ? 2 : 1) }); }}
               options={[{ key: "solid", label: "Tinta unita" }, { key: "bicolor", label: "Bicolore" }, { key: "tricolor", label: "Tricolore" }]} />
             {n === 1 ? (
               <div>
-                <p className="text-xs font-medium text-gray-600 mb-2">Colore</p>
+                {!it.id && (
+                  <div className="mb-3">
+                    <Segmented label="Quanti capi" value={many ? "many" : "one"} onChange={(k) => { setMany(k === "many"); resetColors(); }}
+                      options={[{ key: "one", label: "Un capo" }, { key: "many", label: "Più capi insieme" }]} />
+                    {many && <p className="text-xs text-gray-500 mt-2 text-center">Tocca tutti i colori che hai: ogni colore diventa un capo, con le stesse stagioni e vestibilità.</p>}
+                  </div>
+                )}
+                <p className="text-xs font-medium text-gray-600 mb-2">{multi ? `Colori${picked.length ? ` · ${picked.length} scelti` : ""}` : "Colore"}</p>
                 <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
-                  {list.map((c) => <ColorSwatch key={c} colorKey={c} size="sm" selected={colors[0] === c} onClick={() => setColor(0, c)} />)}
+                  {list.map((c) => multi
+                    ? <ColorSwatch key={c} colorKey={c} size="sm" selected={picked.includes(c)} onClick={() => togglePick(c)} />
+                    : <ColorSwatch key={c} colorKey={c} size="sm" selected={colors[0] === c} onClick={() => setColor(0, c)} />)}
                 </div>
               </div>
             ) : (
-              <ColorSequence key={it.mode} steps={["Colore dominante", "Secondo colore", "Terzo colore"].slice(0, n).map((title, i) => ({
+              <ColorSequence key={`${it.mode}-${added}`} steps={["Colore dominante", "Secondo colore", "Terzo colore"].slice(0, n).map((title, i) => ({
                 title, value: colors[i], onPick: (c) => setColor(i, c), options: list.filter((c) => !colors.slice(0, i).includes(c)),
               }))} />
             )}
-            <ChoiceGroup label="Stagioni in cui lo indossi" value={it.seasons || []} onChange={(v) => set({ seasons: v })} options={SEASONS} />
-          </>
+          </div>
         )}
       </div>
-      <BottomBar back={onClose} action={{ label: it.id ? "Salva" : "Aggiungi", icon: Check, iconLeft: true, onClick: save, disabled: !ready }} />
+      <BottomBar back={() => { toast.dismiss(); onClose(); }} backLabel={added > 0 ? "Fine" : "Indietro"} action={{ label: actionLabel, icon: Check, iconLeft: true, onClick: save, disabled: !ready }} />
       {it.id && (
         <button type="button" onClick={del} className="w-full min-h-[44px] rounded-2xl text-red-600 font-semibold flex items-center justify-center gap-2">
           <Trash2 className="w-4 h-4" /> Elimina capo

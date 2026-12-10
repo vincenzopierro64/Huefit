@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
  * Sta fissa sopra la barra di navigazione, a portata di pollice.
  * back: funzione (default: pagina precedente, o Home se non c'è) · action: { label, icon, onClick, disabled }
  */
-export default function BottomBar({ back, action = null, hideBack = false }) {
+export default function BottomBar({ back, action = null, hideBack = false, backLabel = "Indietro" }) {
   const navigate = useNavigate();
   const goBack = back || (() => (window.history.length > 1 && window.history.state?.idx > 0 ? navigate(-1) : navigate("/Home")));
   const Icon = action?.icon;
@@ -16,7 +16,7 @@ export default function BottomBar({ back, action = null, hideBack = false }) {
         {!hideBack ? (
           <button type="button" onClick={goBack}
             className="flex items-center gap-1.5 min-h-[44px] px-3 -ml-3 rounded-full text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Indietro
+            <ArrowLeft className="w-4 h-4" /> {backLabel}
           </button>
         ) : <span />}
         {action && (
