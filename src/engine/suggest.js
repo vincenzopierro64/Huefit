@@ -94,7 +94,7 @@ export function suggest(wardrobe, opts) {
   const { gender, occasion, timeSlot, season, palette = "any", temp = "any" } = opts;
   const female = gender === "donna";
   const inSeason = wardrobe.filter((it) => !it.unavailable && (it.seasons || []).includes(season) && it.colors?.length);
-  const base = { gender, occasion, timeSlot, pantsLength: "long", topSleeves: season === "estate" ? "short" : "long" };
+  const base = { gender, occasion, timeSlot, pantsLength: "long", topSleeves: "long" };
   const pool = (p) => inSeason.filter((it) => it.piece === p && fitsOccasion(it, { ...base, outfitType: p === "dress" ? "dress" : "two_piece" }));
   const P = Object.fromEntries(["top", "bottom", "jacket", "shoes", "dress", "belt", "socks", "tie", "hat", "bag"].map((p) => [p, pool(p)]));
 

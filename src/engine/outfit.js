@@ -35,7 +35,7 @@ export const PIECE_LABELS = {
   top: "Maglietta / Camicia",
   bottom: "Pantalone",
   shoes: "Scarpe",
-  jacket: "Giacca / Cappotto",
+  jacket: "Giacca / Giubbotto",
   dress: "Vestito",
   socks: "Calzini",
   belt: "Cintura",

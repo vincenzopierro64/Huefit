@@ -11,7 +11,7 @@ import ChoiceGroup, { Segmented } from "@/components/ChoiceGroup";
 import FitPicker from "@/components/FitPicker";
 import { MultiDot } from "@/components/AccessoryResult";
 import { candidates } from "@/engine/outfit";
-import { GenderIcon, shoeOption } from "@/components/StyleIcons";
+import { GenderIcon, shoeOption, pieceIcon, pieceOption } from "@/components/StyleIcons";
 import { SHOE_LABELS, shoeTypes, sortColors, FITS } from "@/engine/style";
 import { useWardrobe, saveItem, removeItem, setWardrobeGender, setAvailable, piecesFor, PIECES, SEASONS } from "@/lib/wardrobe";
 
@@ -79,7 +79,7 @@ function Editor({ gender, initial, onClose }) {
         {added > 0 && <p className="text-sm text-emerald-700 font-medium mt-1">✓ {added === 1 ? "1 capo aggiunto" : `${added} capi aggiunti`} · continua o tocca Fine</p>}
       </div>
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-5">
-        <ChoiceGroup label="Tipo di capo" value={it.piece} options={piecesFor(gender).map((p) => ({ key: p.key, label: p.key === "bottom" && gender === "uomo" ? "👖 Pantalone" : p.label }))}
+        <ChoiceGroup label="Tipo di capo" value={it.piece} options={piecesFor(gender).map((p) => pieceOption(p.key, p.key === "bottom" && gender === "uomo" ? "👖 Pantalone" : p.label))}
           onChange={(k) => { setPicked([]); set({ piece: k, sub: k === "top" ? "shirt" : k === "bottom" ? "pants" : k === "shoes" ? null : undefined, colors: [], fit: "regolare" }); }} />
         {it.piece === "top" && (
           <ChoiceGroup label="Tipo di top" value={it.sub} onChange={(k) => set({ sub: k })}
@@ -168,7 +168,7 @@ export default function Wardrobe() {
           {groups.map((g) => (
             <section key={g.key} className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
               <h2 className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-                <span className="text-xl leading-none normal-case" aria-hidden="true">{g.label.split(" ")[0]}</span>
+                <span className="text-xl leading-none normal-case inline-flex" aria-hidden="true">{pieceIcon(g.key, g.label.split(" ")[0])}</span>
                 {(g.key === "bottom" && gender === "uomo" ? "Pantaloni" : g.label.replace(/^\S+\s/, ""))} · {g.items.length}
               </h2>
               <ul className="divide-y divide-gray-100">

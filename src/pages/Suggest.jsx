@@ -1,4 +1,4 @@
-import { useMemo, useState, useRef } from "react";
+import { useMemo, useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles, RefreshCw } from "lucide-react";
 import BottomBar from "@/components/BottomBar";
@@ -77,13 +77,19 @@ export default function Suggest() {
     toast(next.items[piece] ? `Al posto di ${nm(it)}: ${nm(next.items[piece])}` : `${nm(it)} tolto dall'outfit`,
       { description: changed.length ? `Per restare abbinato ho cambiato anche: ${changed.join(", ")}.` : "Gli altri capi restano uguali." });
   };
+  // Maniche: d'estate non sono obbligatorie le corte (la sera può fare fresco).
+  // Propongo corte solo per un casual estivo di giorno; si possono sempre cambiare.
+  const defSleeves = cfg.season === "estate" && cfg.occasion === "casual" && cfg.timeSlot === "giorno" ? "short" : "long";
+  const [sleevesPick, setSleeves] = useState(null);
+  useEffect(() => setSleeves(null), [cfg.season, cfg.occasion, cfg.timeSlot]);
+  const sleeves = sleevesPick || defSleeves;
   const avatarOpts = useMemo(() => {
     if (!cur) return null;
     const it = cur.items, shoeType = it.shoes?.sub || "sneakers";
-    return { topType: it.top?.sub || "shirt", topSleeves: cfg.season === "estate" && cfg.occasion === "casual" ? "short" : "long", jacketOpen: false,
+    return { topType: it.top?.sub || "shirt", topSleeves: sleeves, jacketOpen: false,
       hatStyle: "fedora", pantsLength: "long", shoeType, ...shoeStyleOf(shoeType), heelOpen: "closed", bottomType: it.bottom?.sub === "gonna" ? "gonna" : "pants",
       topFit: it.top?.fit || "regolare", bottomFit: it.bottom?.fit || "regolare", jacketFit: it.jacket?.fit || "regolare" };
-  }, [cur, cfg.season, cfg.occasion]);
+  }, [cur, sleeves]);
 
   if (!gender || w.items.length < 3) return (
     <CenteredBlock>
@@ -101,7 +107,7 @@ export default function Suggest() {
         ? { label: "Altro suggerimento", icon: RefreshCw, iconLeft: true, onClick: () => { setIdx((i) => i + 1); top.current?.scrollIntoView({ behavior: "smooth" }); } }
         : { label: "Suggeriscimi", icon: Sparkles, iconLeft: true, onClick: run }} />
       <div className="text-center">
-        <h1 className="text-xl font-bold text-gray-900">Suggeriscimi un outfit ✨</h1>
+        <h1 className="text-xl font-bold text-gray-900">Suggeriscimi un outfit 🪄</h1>
         <p className="text-sm text-gray-500 mt-1">Scelgo tra i {w.items.length} capi del tuo guardaroba solo quelli che stanno bene insieme.</p>
       </div>
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-4">
@@ -168,6 +174,12 @@ export default function Suggest() {
             </ul>
           </div>
 
+          {cur.items.top && !cur.items.dress && !cur.items.jacket && (
+            <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
+              <ChoiceGroup label="Maniche del top" value={sleeves} onChange={setSleeves}
+                options={[{ key: "long", label: "Lunghe" }, { key: "short", label: "Corte" }]} />
+            </div>
+          )}
           <OutfitAvatar key={idx} outfit={previewOf(cur.items)} options={avatarOpts} gender={gender} isDressMode={!!cur.items.dress}
             aside={<OutfitPreview compact outfit={previewOf(cur.items)} isDressMode={!!cur.items.dress} isFemale={gender === "donna"}
               bottomLabel={cur.items.bottom?.sub === "gonna" ? "Gonna" : "Pantalone"} topLabel={cur.items.top?.sub === "tshirt" ? "Maglietta" : "Camicia"} />} />

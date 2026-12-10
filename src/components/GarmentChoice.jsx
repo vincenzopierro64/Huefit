@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
+import { pieceIcon } from "@/components/StyleIcons";
 
 const GARMENTS = [
   { key: "top", emoji: "👔", label: "Maglietta / Camicia", desc: "Parte superiore" },
   { key: "pants", emoji: "👖", label: "Pantalone", desc: "Parte inferiore" },
   { key: "shoes", emoji: "👞", label: "Scarpe", desc: "Calzature" },
-  { key: "jacket", emoji: "🧥", label: "Giacca / Cappotto", desc: "Strato esterno" },
+  { key: "jacket", emoji: "🧥", label: "Giacca / Giubbotto", desc: "Strato esterno" },
 ];
 
 const SKIRT = { key: "skirt", emoji: "👗", label: "Gonna", desc: "Parte inferiore" };
@@ -66,7 +67,7 @@ export default function GarmentChoice({ selected, onSelect, female = false, bott
                   : "border-gray-200 bg-white hover:border-gray-300"
               )}
             >
-              <span className="text-4xl">{g.emoji}</span>
+              <span className="text-4xl inline-flex h-10 items-center">{pieceIcon(g.key === "pants" ? "bottom" : g.key, g.emoji)}</span>
               <div className="text-center">
                 <p className="font-bold text-gray-900 text-sm">{g.label}</p>
                 <p className="text-xs text-gray-500 mt-0.5">{g.desc}</p>

@@ -36,7 +36,7 @@ function PreviewSwatch({ colorKey, colorKey2, colorKey3, label, compact }) {
 
 export default function OutfitPreview({ outfit, isDressMode = false, isFemale = false, bottomLabel = "Pantalone", topLabel = "Camicia", compact = false }) {
   const items = [
-    { key: "jacket_color",  key2: "jacket_color2",  label: "Giacca/Cappotto" },
+    { key: "jacket_color",  key2: "jacket_color2",  label: "Giacca/Giubbotto" },
     { key: "top_color",     key2: "top_color2",     label: isDressMode ? "Vestito" : topLabel },
     { key: "belt_color",    key2: "belt_color2",    label: "Cintura" },
   ];

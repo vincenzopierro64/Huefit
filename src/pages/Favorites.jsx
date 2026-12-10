@@ -1,3 +1,4 @@
+import { pieceIcon } from "@/components/StyleIcons";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Heart, Trash2, ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ function OutfitCard({ outfit, onDelete }) {
     { label: isDress ? "Vestito" : "Top", value: outfit.top_color, emoji: isDress ? "👗" : "👕" },
   ];
   if (!isDress) items.push({ label: bottomLabel, value: outfit.pants_color, emoji: outfit.bottom === "gonna" ? "👗" : "👖" });
-  items.push({ label: "Scarpe", value: outfit.shoes_color, emoji: "👞" });
+  items.push({ label: "Scarpe", value: outfit.shoes_color, emoji: pieceIcon("shoes") });
   if (isFemale) {
     if (outfit.collant_color) items.push({ label: "Collant", value: outfit.collant_color, emoji: "🧦" });
     if (outfit.borsa_color) items.push({ label: "Borsa", value: outfit.borsa_color, emoji: "👜" });
@@ -45,10 +46,10 @@ function OutfitCard({ outfit, onDelete }) {
   } else {
     items.push({ label: "Calzini", value: outfit.socks_color, emoji: "🧦" });
   }
-  items.push({ label: "Cintura", value: outfit.belt_color, emoji: "🪢" });
-  items.push({ label: "Giacca", value: outfit.jacket_color, emoji: "🧥" });
-  if (outfit.hat_color) items.push({ label: "Cappello", value: outfit.hat_color, emoji: "🎩" });
-  if (outfit.tie_color) items.push({ label: "Cravatta", value: outfit.tie_color, emoji: "👔" });
+  items.push({ label: "Cintura", value: outfit.belt_color, emoji: pieceIcon("belt") });
+  items.push({ label: "Giacca", value: outfit.jacket_color, emoji: pieceIcon("jacket") });
+  if (outfit.hat_color) items.push({ label: "Cappello", value: outfit.hat_color, emoji: pieceIcon("hat") });
+  if (outfit.tie_color) items.push({ label: "Cravatta", value: outfit.tie_color, emoji: pieceIcon("tie") });
 
   function handleDelete() {
     setDeleting(true);
@@ -94,7 +95,7 @@ function OutfitCard({ outfit, onDelete }) {
       <div className="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
         {items.map((item) => (
           <div key={item.label} className="flex items-center gap-2">
-            <span className="text-sm">{item.emoji}</span>
+            <span className="text-sm inline-flex">{item.emoji}</span>
             <div className="min-w-0">
               <p className="text-[10px] text-gray-400 uppercase tracking-wider">{item.label}</p>
               <p className="text-xs font-semibold text-gray-700 truncate">{item.value}</p>

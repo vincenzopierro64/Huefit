@@ -15,7 +15,7 @@ export const SEASONS = [
 export const PIECES = [
   { key: "top", label: "👕 Maglia/Camicia", short: "Top" },
   { key: "bottom", label: "👖 Pantalone/Gonna", short: "Sotto" },
-  { key: "jacket", label: "🧥 Giacca", short: "Giacca" },
+  { key: "jacket", label: "🧥 Giacca/Giubbotto", short: "Giacca" },
   { key: "shoes", label: "👞 Scarpe", short: "Scarpe" },
   { key: "dress", label: "👗 Vestito", short: "Vestito", female: true },
   { key: "belt", label: "🪢 Cintura", short: "Cintura" },

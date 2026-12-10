@@ -24,7 +24,7 @@ import FitPicker from "@/components/FitPicker";
 import ChoiceGroup from "@/components/ChoiceGroup";
 import { sortColors } from "@/engine/style";
 import GenderSelector from "@/components/GenderSelector";
-import { GenderIcon, GENDER_COLOR } from "@/components/StyleIcons";
+import { GenderIcon, GENDER_COLOR, pieceIcon } from "@/components/StyleIcons";
 import TimeSlotSelector from "@/components/TimeSlotSelector";
 import WomanGarmentType from "@/components/WomanGarmentType";
 import { ALL_COLORS, getCompatibleSecondColors } from "@/components/colorEngine";
@@ -130,7 +130,7 @@ const fadeVariant = {
   exit: { opacity: 0, y: -12, transition: { duration: 0.15 } },
 };
 
-const ICONS = { top: "👕", bottom: "👖", shoes: "👞", socks: "🧦", collant: "🧦", belt: "🪢", jacket: "🧥", hat: "🎩", tie: "👔", bag: "👜", jewels: "💍", dress: "👗" };
+const ICONS = { top: "👕", bottom: "👖", shoes: pieceIcon("shoes"), socks: "🧦", collant: "🧦", belt: pieceIcon("belt"), jacket: pieceIcon("jacket"), hat: pieceIcon("hat"), tie: pieceIcon("tie"), bag: "👜", jewels: "💍", dress: "👗" };
 const NONE_LABELS = { belt: "Nessuna cintura", jacket: "Senza giacca", hat: "Senza cappello", tie: "Senza cravatta", collant: "Senza collant", bag: "Senza borsa", jewels: "Senza gioielli" };
 const SHORT = {
   top: (f, a) => (a.topType === "tshirt" ? "Maglietta" : "Camicia"), bottom: (f, a) => (f && a.bottomType === "gonna" ? "Gonna" : "Pantalone"),
@@ -327,7 +327,7 @@ export default function Home() {
       : k === "time" ? choice("time", s.timeSlot)
       : k === "occasion" ? choice("occasion", s.occasion)
       : k === "garments" ? (s.start.length ? { summary: isDress ? "Vestito" : s.start.map((p) => SHORT[p] ? SHORT[p](female, av) : pieceLabel(p, ctx)).join("\n"),
-          icon: isDress ? "👗" : s.start.map((p) => (p === "bottom" && female && av.bottomType === "gonna" ? "👗" : ICONS[p])).join(""), color: "#6B7280" } : {})
+          icon: isDress ? "👗" : s.start.map((p) => <span key={p} className="inline-flex">{p === "bottom" && female && av.bottomType === "gonna" ? "👗" : p === "top" ? (av.topType === "tshirt" ? "👕" : "👔") : ICONS[p]}</span>), color: "#6B7280" } : {})
       : k === "color1" ? colorSummary(g1) : k === "color2" ? colorSummary(g2) : k === "dress" ? colorSummary("dress") : {}),
   }));
   function colorStepOptions(step) {
@@ -478,9 +478,9 @@ export default function Home() {
           <h2 className="text-xl font-bold text-gray-900 text-center">Come vuoi creare il tuo outfit?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Link to="/Suggest" className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-900 bg-gray-900 text-white shadow-lg active:scale-[0.98] transition-transform">
-              <span className="text-4xl">✨</span>
+              <span className="text-4xl">🪄</span>
               <span className="text-lg font-bold">Suggeriscimi un outfit</span>
-              <span className="text-sm text-gray-300">Scelgo io tra i capi del tuo guardaroba, secondo occasione, stagione e tipologia di colori.</span>
+              <span className="text-sm text-gray-300">Tu scegli occasione e stagione, io pesco dal tuo guardaroba i capi che stanno bene insieme.</span>
             </Link>
             <button type="button" onClick={() => {
                 try {
@@ -491,8 +491,8 @@ export default function Home() {
               }}
               className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 hover:border-gray-400 active:scale-[0.98] transition-all">
               <span className="text-4xl">🎨</span>
-              <span className="text-lg font-bold">Combinazione manuale</span>
-              <span className="text-sm text-gray-500">Scegli tu capi e colori: l'app ti propone gli abbinamenti corretti per il resto.</span>
+              <span className="text-lg font-bold">Abbina tu i colori</span>
+              <span className="text-sm text-gray-500">Parti da un capo che hai in mente: scegli il suo colore e ti dico cosa abbinarci, capo per capo.</span>
             </button>
           </div>
           <div className="grid grid-cols-2 gap-3 pt-1">
