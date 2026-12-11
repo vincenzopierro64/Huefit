@@ -209,14 +209,14 @@ function SceneStart() {
   return (
     <div className="w-full max-w-xs space-y-3">
       <p className="text-sm font-bold text-gray-900">Come vuoi creare il tuo outfit?</p>
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="rounded-2xl bg-gray-900 text-white p-4 flex flex-col items-center gap-0.5 shadow-lg"><span className="text-3xl">🪄</span><span className="text-sm font-bold">Suggeriscimi un outfit</span><span className="text-[10px] text-white/60">Modo 2</span></motion.div>
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="rounded-2xl bg-white border-2 border-gray-200 p-4 flex flex-col items-center gap-0.5"><span className="text-3xl">🎨</span><span className="text-sm font-bold text-gray-800">Abbina tu i colori</span><span className="text-[10px] text-gray-400">Modo 1</span></motion.div>
+      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="rounded-2xl bg-gray-900 text-white p-4 flex flex-col items-center gap-0.5 shadow-lg"><span className="text-3xl">⚡</span><span className="text-sm font-bold">Abbinamento veloce</span><span className="text-[10px] text-white/60">Modo 1</span></motion.div>
+      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="rounded-2xl bg-white border-2 border-gray-200 p-4 flex flex-col items-center gap-0.5 text-center"><span className="text-3xl">🪄</span><span className="text-sm font-bold text-gray-800">Crea il tuo guardaroba e ti suggerisco l'outfit</span><span className="text-[10px] text-gray-400">Modo 2</span></motion.div>
     </div>
   );
 }
 
-const MODE1 = { label: "Modo 1 · Abbina tu i colori", cls: "bg-white text-gray-800 border-2 border-gray-200" };
-const MODE2 = { label: "Modo 2 · Te lo suggerisco io", cls: "bg-gray-900 text-white border-2 border-gray-900" };
+const MODE1 = { label: "Modo 1 · Abbinamento veloce", cls: "bg-gray-900 text-white border-2 border-gray-900" };
+const MODE2 = { label: "Modo 2 · Ti suggerisco l'outfit", cls: "bg-white text-gray-800 border-2 border-gray-200" };
 const SLIDES = [
   { scene: SceneWelcome, title: "Benvenuto in HueFit", text: "Abbina i colori come un sarto, in due modi: scegli tu, oppure scelgo io dal tuo guardaroba." },
   { scene: SceneFlow1, ms: FLOW_MS, mode: MODE1, title: "Rispondi a 4 domande", text: "Uomo o donna, quando, per quale occasione e da quali 2 capi parti." },

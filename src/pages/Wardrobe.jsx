@@ -154,10 +154,11 @@ export default function Wardrobe() {
             <p className="text-sm text-gray-500 mt-1">Aggiungi i capi che hai: HueFit li userà per suggerirti outfit abbinati secondo le regole dello stile.</p>
           </div>
           {w.items.length > 0 && <CloudBanner />}
-          <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
+          {!gender && <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
             <ChoiceGroup label="Il guardaroba è da" value={gender} onChange={(g) => setWardrobeGender(g)}
               options={[{ key: "uomo", label: "Uomo", icon: <GenderIcon gender="uomo" /> }, { key: "donna", label: "Donna", icon: <GenderIcon gender="donna" /> }]} />
-          </div>
+            <p className="text-xs text-gray-500 mt-2">Si sceglie una volta sola: potrai cambiarlo dalla pagina del tuo account.</p>
+          </div>}
           {gender && !w.items.length && (
             <div className="text-center py-8 px-4">
               <WardrobeIcon className="w-12 h-12 mx-auto mb-2 text-gray-300" />

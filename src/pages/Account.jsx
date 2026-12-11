@@ -1,3 +1,4 @@
+import WardrobeGender from "@/components/WardrobeGender";
 import { LANG } from "@/i18n";
 import LanguagePicker from "@/components/LanguagePicker";
 import { useState } from "react";
@@ -40,6 +41,7 @@ export default function Account() {
       <CloudOff className="w-12 h-12 mx-auto text-gray-300" />
       <h1 className="text-xl font-bold text-gray-900">Account in arrivo</h1>
       <p className="text-sm text-gray-500">Presto potrai salvare guardaroba e preferiti online.</p>
+      <WardrobeGender />
       <LanguagePicker />
       <BottomBar />
     </CenteredBlock>
@@ -87,7 +89,8 @@ export default function Account() {
           </div>
         )}
         {error && <p className="text-sm text-red-600 text-center">{error}</p>}
-        <LanguagePicker />
+        <WardrobeGender />
+      <LanguagePicker />
         <BottomBar />
       </div>
     );
@@ -135,6 +138,7 @@ export default function Account() {
       </div>
       <p className="text-xs text-gray-500 text-center">I capi che hai già inserito su questo telefono verranno aggiunti al tuo account: non perdi nulla.</p>
       <Privacy />
+      <WardrobeGender />
       <LanguagePicker />
       <BottomBar action={!sent
         ? { label: busy ? "Invio…" : "Invia codice", icon: Mail, iconLeft: true, onClick: onSend, disabled: busy || !validEmail }

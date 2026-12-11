@@ -463,13 +463,18 @@ export default function Home() {
         </div>
       )}
       {/* Intestazione grande solo nella prima schermata: nei passi successivi si parte dalla barra di avanzamento */}
+      {/* Fascia compatta solo nella prima schermata (il logo è già nell'intestazione): a sinistra cosa fa l'app, a destra tre numeri chiave */}
       {s.step === "gender" && <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
-        <div className="max-w-2xl mx-auto px-4 py-6 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 text-xs font-medium mb-4 backdrop-blur-sm">
-            <Sparkles className="w-3.5 h-3.5" /> Abbinamento colori guidato
+        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
+          <div className="flex-1 min-w-0">
+            <h1 className="text-lg font-bold leading-snug">Abbina i colori come un sarto</h1>
+            <p className="text-gray-300 text-xs leading-snug mt-1">Le regole dei sarti e dei consulenti d'immagine, applicate a ogni capo del tuo outfit.</p>
           </div>
-          <h1 className="mb-3 flex justify-center"><Logo stacked dark size={30} /></h1>
-          <p className="text-gray-400 text-sm max-w-md mx-auto">Combina i colori del tuo outfit seguendo le regole della moda.</p>
+          <ul className="shrink-0 space-y-1.5 text-[11px] font-medium text-gray-200">
+            <li className="flex items-center gap-1.5"><span aria-hidden="true">🎨</span>80+ colori</li>
+            <li className="flex items-center gap-1.5"><span aria-hidden="true">📏</span>20+ regole di stile</li>
+            <li className="flex items-center gap-1.5"><span aria-hidden="true">🧍</span>Anteprima 3D</li>
+          </ul>
         </div>
       </div>}
 
@@ -477,11 +482,6 @@ export default function Home() {
         <div className="max-w-2xl mx-auto px-4 py-8 pb-28 space-y-4">
           <h2 className="text-xl font-bold text-gray-900 text-center">Come vuoi creare il tuo outfit?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Link to="/Suggest" className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-900 bg-gray-900 text-white shadow-lg active:scale-[0.98] transition-transform">
-              <span className="text-4xl">🪄</span>
-              <span className="text-lg font-bold">Suggeriscimi un outfit</span>
-              <span className="text-sm text-gray-300">Tu scegli occasione e stagione, io pesco dal tuo guardaroba i capi che stanno bene insieme.</span>
-            </Link>
             <button type="button" onClick={() => {
                 try {
                   window.history.replaceState({ ...(window.history.state || {}), sp: "chooser" }, "");
@@ -489,11 +489,19 @@ export default function Home() {
                 } catch { /* ignore */ }
                 dispatch({ type: "mode", value: "manual" });
               }}
-              className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 hover:border-gray-400 active:scale-[0.98] transition-all">
-              <span className="text-4xl">🎨</span>
-              <span className="text-lg font-bold">Abbina tu i colori</span>
-              <span className="text-sm text-gray-500">Parti da un capo che hai in mente: scegli il suo colore e ti dico cosa abbinarci, capo per capo.</span>
+              className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-900 bg-gray-900 text-white shadow-lg active:scale-[0.98] transition-transform">
+              <span className="text-4xl">⚡</span>
+              <span className="text-lg font-bold">Abbinamento veloce</span>
+              <span className="text-sm text-gray-300">Scegli i colori del tuo outfit e ti dico cosa sta bene insieme, capo per capo.</span>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">⏱️ 1 minuto</span>
             </button>
+            <Link to="/Suggest"
+              className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 hover:border-gray-400 active:scale-[0.98] transition-all">
+              <span className="text-4xl">🪄</span>
+              <span className="text-lg font-bold">Crea il tuo guardaroba e ti suggerisco l'outfit</span>
+              <span className="text-sm text-gray-500">Inserisci una volta i capi che hai: poi scegli occasione e stagione e io abbino i tuoi vestiti.</span>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">⏱️ 5 minuti la prima volta, poi un tocco</span>
+            </Link>
           </div>
           <div className="grid grid-cols-2 gap-3 pt-1">
             <Link to="/Wardrobe" className="flex flex-col items-center text-center gap-1 px-2 py-4 rounded-2xl border border-gray-200 bg-white hover:border-gray-400 active:scale-[0.98] transition-all">

@@ -107,7 +107,7 @@ export default function Suggest() {
         ? { label: "Altro suggerimento", icon: RefreshCw, iconLeft: true, onClick: () => { setIdx((i) => i + 1); top.current?.scrollIntoView({ behavior: "smooth" }); } }
         : { label: "Suggeriscimi", icon: Sparkles, iconLeft: true, onClick: run }} />
       <div className="text-center">
-        <h1 className="text-xl font-bold text-gray-900">Suggeriscimi un outfit 🪄</h1>
+        <h1 className="text-xl font-bold text-gray-900">Ti suggerisco l'outfit 🪄</h1>
         <p className="text-sm text-gray-500 mt-1">Scelgo tra i {w.items.length} capi del tuo guardaroba solo quelli che stanno bene insieme.</p>
       </div>
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-4">
