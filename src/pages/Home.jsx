@@ -137,7 +137,8 @@ const SHORT = {
   jacket: () => "Giacca", shoes: () => "Scarpe", dress: () => "Vestito",
 };
 const NO_BICOLOR = new Set(["collant", "bag", "jewels"]);
-const RESULT_ORDER = ["top", "bottom", "shoes", "socks", "collant", "belt", "jacket", "hat", "tie", "bag", "jewels"];
+// Ordine dei capi da scegliere: dalla testa ai piedi, come ci si veste e come appaiono sull'avatar; poi borsa e gioielli
+const RESULT_ORDER = ["hat", "jacket", "top", "tie", "belt", "bottom", "socks", "collant", "shoes", "bag", "jewels"];
 const VIVID = new Set(["red", "pink", "purple", "warm", "earth", "blue", "green"]);
 
 function getFashionRule(gender, isDress, occasion) {

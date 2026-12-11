@@ -1,3 +1,4 @@
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { ALL_COLORS } from "./colorEngine";
 import ColorSwatch from "./ColorSwatch";
@@ -21,7 +22,7 @@ export default function ColorSequence({ steps, size = "sm", empty = "Nessun colo
               <span className="block text-xs text-gray-500">{st.title}</span>
               <span className="font-semibold text-gray-800">{ALL_COLORS[st.value]?.label}</span>
             </span>
-            <span className="text-xs font-semibold text-gray-600 underline pr-1">Cambia</span>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-700 pr-1"><Pencil className="w-3.5 h-3.5" /> Cambia</span>
           </button>
         );
         return (
