@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { ButtonMark, Wordmark } from "./Logo";
 import { ALL_COLORS } from "./colorEngine";
-import { MultiDot } from "./AccessoryResult";
 import OutfitAvatar3D, { hasWebGL } from "./OutfitAvatar3D";
 
 export const GUIDE_KEY = "huefit_guida_vista_v1";
@@ -163,21 +162,6 @@ function SceneRefine() {
   );
 }
 
-function SceneWardrobe() {
-  const rows = [["👔 Camicia", ["bianco"]], ["👖 Pantalone", ["blu_navy"]], ["🧥 Giacca", ["cammello"]], ["👕 T-shirt", ["verde_bosco", "rosso", "bianco"]], ["👞 Mocassini", ["marrone"]]];
-  return (
-    <div className="w-full max-w-xs bg-white rounded-2xl p-3 shadow-sm border border-gray-100 divide-y divide-gray-100">
-      {rows.map(([name, cols], i) => (
-        <motion.div key={name} className="flex items-center gap-3 py-2" initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.3 + i * 0.45 }}>
-          <MultiDot colors={cols} className="w-8 h-8" />
-          <span className="text-sm font-semibold text-gray-800 text-left flex-1">{name} · {cols.map((c) => ALL_COLORS[c]?.label).join(" + ")}</span>
-          <span className="text-[10px] text-gray-400">Tutto l'anno</span>
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
 // ── Aggiungere capi al guardaroba: tipo, stagioni, vestibilità, più colori insieme → elenco ──
 function SceneAddWardrobe() {
   // 1 tap Pantalone · 2 stagioni e vestibilità · 3 tap Regolare · 4 colori · 5 tap "Più capi insieme" · 6-8 tap 3 colori · 9 tap Aggiungi · 10 elenco
@@ -283,7 +267,6 @@ const SLIDES = [
   { scene: SceneFlow1, ms: FLOW_MS, mode: MODE1, title: "Rispondi a 4 domande", text: "Uomo o donna, quando, per quale occasione e da quali 2 capi parti." },
   { scene: SceneFlow2, ms: FLOW_MS, mode: MODE1, title: "Scegli i colori, il resto lo propongo io", text: "Per il secondo capo vedi solo i colori giusti. Cintura, calzini e scarpe li aggiungo io." },
   { scene: SceneRefine, ms: FLOW_MS, mode: MODE1, title: "Rifinisci e guardalo sull'avatar", text: "Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano." },
-  { scene: SceneWardrobe, mode: MODE2, title: "Oppure: ti suggerisco io l'outfit", text: "Inserisci una volta i capi che hai: tipo, colori e stagioni." },
   { scene: SceneAddWardrobe, ms: FLOW_MS, mode: MODE2, title: "Aggiungi i capi in pochi tocchi", text: "Scegli tipo, stagioni e vestibilità, poi tocca tutti i colori che hai: ogni colore diventa un capo." },
   { scene: SceneSuggest, mode: MODE2, title: "Scegli l'occasione, al resto penso io", text: "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio." },
   { scene: SceneStart, title: "Si parte!", text: "Scegli il modo che preferisci. La guida è sempre in «Come funziona HueFit?»." },
