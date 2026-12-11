@@ -33,16 +33,16 @@ const useSteps = (times) => {
   return n;
 };
 const SEGS = [["Uomo", "#38A3F5"], ["Diurno", "#f59e0b"], ["Casual", "#14b8a6"], ["Capi", "#6b7280"], ["Bianco", "#e5e7eb"], ["Navy", "#1f2a44"]];
-function Phone({ done, current, children }) {
+function Phone({ done, current, children, segs = true }) {
   return (
     <div className="w-[248px] rounded-[30px] border-[5px] border-gray-900 bg-[#FAFAF9] shadow-xl overflow-hidden text-left">
       <div className="h-5 flex justify-center items-center"><span className="w-14 h-1.5 rounded-full bg-gray-900" /></div>
-      <div className="px-3 pb-1 flex gap-1">
+      {segs && <div className="px-3 pb-1 flex gap-1">
         {SEGS.map(([, c], k) => (
           <motion.span key={k} className="h-1.5 flex-1 rounded-full" animate={{ backgroundColor: k < done ? c : "#e5e7eb", outlineColor: "#111827" }}
             style={{ outline: k === current ? "1.5px solid #111827" : "none", outlineOffset: 1 }} />
         ))}
-      </div>
+      </div>}
       <div className="px-3 pt-2 pb-4 min-h-[250px]">{children}</div>
     </div>
   );
@@ -53,8 +53,8 @@ function Tap({ show }) {
 }
 function Opt({ label, on, tap, small }) {
   return (
-    <div className={`relative rounded-xl border-2 ${small ? "py-1.5 px-2 text-[11px]" : "py-2 px-3 text-xs"} font-semibold transition-colors ${on ? "border-gray-900 bg-gray-900 text-white" : "border-gray-200 bg-white text-gray-700"}`}>
-      {label}<Tap show={tap} />
+    <div className={`relative rounded-xl border-2 hyphens-auto [overflow-wrap:anywhere] ${small ? "py-1.5 px-2 text-[11px]" : "py-2 px-3 text-xs"} font-semibold transition-colors ${on ? "border-gray-900 bg-gray-900 text-white" : "border-gray-200 bg-white text-gray-700"}`}>
+      {typeof label === "string" ? label.replace(/\//g, "/\u200b") : label}<Tap show={tap} />
     </div>
   );
 }
@@ -178,6 +178,67 @@ function SceneWardrobe() {
   );
 }
 
+// ── Aggiungere capi al guardaroba: tipo, stagioni, vestibilità, più colori insieme → elenco ──
+function SceneAddWardrobe() {
+  // 1 tap Pantalone · 2 stagioni e vestibilità · 3 tap Regolare · 4 colori · 5 tap "Più capi insieme" · 6-8 tap 3 colori · 9 tap Aggiungi · 10 elenco
+  const n = useSteps([900, 2100, 3000, 4200, 4900, 5700, 6400, 7100, 8000, 8800]);
+  const screen = n < 2 ? 0 : n < 4 ? 1 : n < 10 ? 2 : 3;
+  const cols = ["nero", "blu_navy", "grigio", "beige", "jeans", "verde_oliva", "marrone", "bianco"];
+  const picks = ["blu_navy", "beige", "grigio"];
+  const picked = picks.slice(0, Math.max(0, Math.min(3, n - 5)));
+  const many = n >= 5;
+  return (
+    <Phone segs={false}>
+      <AnimatePresence mode="wait">
+        <motion.div key={screen} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={{ duration: 0.25 }} className="space-y-2">
+          {screen < 3 && <p className="text-sm font-bold text-gray-900 text-center mb-2">Aggiungi capi</p>}
+          {screen === 0 && <>
+            <p className="text-[11px] font-medium text-gray-500">Tipo di capo</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {["👕 Maglia/Camicia", "👖 Pantalone", "👟 Scarpe"].map((o, k) => <Opt key={o} small label={o} on={k === 1 && n >= 1} tap={k === 1 && n === 1} />)}
+            </div>
+          </>}
+          {screen === 1 && <>
+            <p className="text-[11px] font-medium text-gray-500">Stagioni in cui lo indossi</p>
+            <div className="grid grid-cols-3 gap-1.5">{["❄️ Inverno", "🍂 Mezza stagione", "🏖️ Estate"].map((o) => <Opt key={o} small label={o} on />)}</div>
+            <p className="text-[11px] font-medium text-gray-500 pt-1">Vestibilità</p>
+            <div className="grid grid-cols-3 gap-1.5">{["Aderente", "Regolare", "Oversize"].map((o, k) => <Opt key={o} small label={o} on={k === 1 && n >= 3} tap={k === 1 && n === 3} />)}</div>
+          </>}
+          {screen === 2 && <>
+            <div className="grid grid-cols-2 gap-1.5">
+              <Opt small label="Un capo" on={!many} />
+              <Opt small label="Più capi insieme" on={many} tap={n === 5} />
+            </div>
+            <div className="grid grid-cols-4 gap-2 justify-items-center pt-1">
+              {cols.map((c) => (
+                <span key={c} className="relative">
+                  <motion.span className="block w-8 h-8 rounded-full border border-gray-200" style={{ background: hex(c) }}
+                    animate={{ boxShadow: picked.includes(c) ? "0 0 0 2px #fff, 0 0 0 4px #111827" : "0 0 0 0 #0000" }} />
+                  <Tap show={n >= 6 && n <= 8 && c === picks[n - 6]} />
+                </span>
+              ))}
+            </div>
+            <div className="relative mt-2 rounded-full py-2 text-center text-xs font-semibold text-white" style={{ background: picked.length ? "#111827" : "#d1d5db" }}>
+              {picked.length > 1 ? `Aggiungi ${picked.length} capi` : picked.length === 1 ? "Aggiungi 1 capo" : "Aggiungi capi"}<Tap show={n === 9} />
+            </div>
+          </>}
+          {screen === 3 && <>
+            <p className="text-sm font-bold text-gray-900 text-center mb-1">Il tuo guardaroba</p>
+            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">👖 {`Pantaloni · ${picks.length}`}</p>
+            {picks.map((c, k) => (
+              <motion.div key={c} initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.15 + k * 0.25 }}
+                className="flex items-center gap-2 bg-white rounded-xl border border-gray-100 px-2 py-1.5">
+                <span className="w-6 h-6 rounded-full border border-gray-200" style={{ background: hex(c) }} />
+                <span className="flex-1"><span className="block text-[11px] font-semibold text-gray-800">{ALL_COLORS[c]?.label}</span><span className="block text-[9px] text-gray-400">Regolare · Tutto l'anno</span></span>
+              </motion.div>
+            ))}
+          </>}
+        </motion.div>
+      </AnimatePresence>
+    </Phone>
+  );
+}
+
 const LOOKS = [
   { top_color: "bianco", pants_color: "blu_navy", jacket_color: "cammello", shoes_color: "marrone", belt_color: "marrone" },
   { top_color: "azzurro", pants_color: "grigio_scuro", jacket_color: "blu_navy", shoes_color: "nero", belt_color: "nero" },
@@ -223,6 +284,7 @@ const SLIDES = [
   { scene: SceneFlow2, ms: FLOW_MS, mode: MODE1, title: "Scegli i colori, il resto lo propongo io", text: "Per il secondo capo vedi solo i colori giusti. Cintura, calzini e scarpe li aggiungo io." },
   { scene: SceneRefine, ms: FLOW_MS, mode: MODE1, title: "Rifinisci e guardalo sull'avatar", text: "Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano." },
   { scene: SceneWardrobe, mode: MODE2, title: "Oppure: ti suggerisco io l'outfit", text: "Inserisci una volta i capi che hai: tipo, colori e stagioni." },
+  { scene: SceneAddWardrobe, ms: FLOW_MS, mode: MODE2, title: "Aggiungi i capi in pochi tocchi", text: "Scegli tipo, stagioni e vestibilità, poi tocca tutti i colori che hai: ogni colore diventa un capo." },
   { scene: SceneSuggest, mode: MODE2, title: "Scegli l'occasione, al resto penso io", text: "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio." },
   { scene: SceneStart, title: "Si parte!", text: "Scegli il modo che preferisci. La guida è sempre in «Come funziona HueFit?»." },
 ];

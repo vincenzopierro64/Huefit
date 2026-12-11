@@ -465,15 +465,15 @@ export default function Home() {
       {/* Intestazione grande solo nella prima schermata: nei passi successivi si parte dalla barra di avanzamento */}
       {/* Fascia compatta solo nella prima schermata (il logo è già nell'intestazione): a sinistra cosa fa l'app, a destra tre numeri chiave */}
       {s.step === "gender" && <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
+        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-3">
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-bold leading-snug">Abbina i colori come un sarto</h1>
             <p className="text-gray-300 text-xs leading-snug mt-1">Le regole dei sarti e dei consulenti d'immagine, applicate a ogni capo del tuo outfit.</p>
           </div>
-          <ul className="shrink-0 space-y-1.5 text-[11px] font-medium text-gray-200">
-            <li className="flex items-center gap-1.5"><span aria-hidden="true">🎨</span>80+ colori</li>
-            <li className="flex items-center gap-1.5"><span aria-hidden="true">📏</span>20+ regole di stile</li>
-            <li className="flex items-center gap-1.5"><span aria-hidden="true">🧍</span>Anteprima 3D</li>
+          <ul className="shrink-0 space-y-2 text-sm font-semibold text-white">
+            <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true">🎨</span>80+ colori</li>
+            <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true">📏</span>20+ regole di stile</li>
+            <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true">🧍</span>Anteprima 3D</li>
           </ul>
         </div>
       </div>}
