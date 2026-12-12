@@ -1,3 +1,4 @@
+import ColorFamilies from "./ColorFamilies";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { ALL_COLORS } from "./colorEngine";
@@ -8,7 +9,7 @@ import ColorSwatch from "./ColorSwatch";
  * Un colore scelto si richiude in una riga con "Cambia"; resta aperta solo la griglia del colore da scegliere.
  * steps: [{ title, options: [chiavi], value, onPick(c) }]
  */
-export default function ColorSequence({ steps, size = "sm", empty = "Nessun colore possibile con le scelte precedenti." }) {
+export default function ColorSequence({ steps, size = "sm", grouped = false, empty = "Nessun colore possibile con le scelte precedenti." }) {
   const [open, setOpen] = useState(null);
   return (
     <div className="space-y-3">
@@ -28,7 +29,9 @@ export default function ColorSequence({ steps, size = "sm", empty = "Nessun colo
         return (
           <div key={i}>
             <p className="text-xs font-medium text-gray-600 mb-2">{st.title}</p>
-            {st.options.length === 0 ? <p className="text-sm text-gray-400 py-2">{empty}</p> : (
+            {st.options.length === 0 ? <p className="text-sm text-gray-400 py-2">{empty}</p> : grouped ? (
+              <ColorFamilies list={st.options} size={size} isOn={(c) => st.value === c} onPick={(c) => { st.onPick(c); setOpen(null); }} />
+            ) : (
               <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
                 {st.options.map((c) => (
                   <ColorSwatch key={c} colorKey={c} size={size} selected={st.value === c} onClick={() => { st.onPick(c); setOpen(null); }} />

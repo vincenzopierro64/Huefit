@@ -1,3 +1,6 @@
+import { ALL_COLORS } from "@/components/colorEngine";
+import { MultiDot } from "@/components/AccessoryResult";
+import { itOf } from "@/i18n";
 import { pieceIcon } from "@/components/StyleIcons";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Heart, Trash2, ArrowLeft, Sparkles } from "lucide-react";
@@ -13,43 +16,48 @@ import { toast } from "sonner";
 
 import { loadFavorites as loadFavs, saveFavorites, FAV_EVT } from "@/lib/favorites";
 
-const OCCASION_LABELS = {
-  formale: "Formale",
-  semiformale: "Semiformale",
-  casual: "Casual",
-};
-
-const OCCASION_ICONS = {
-  formale: "🎩",
-  semiformale: "👔",
-  casual: "👕",
-};
+const OCCASION_LABELS = { formale: "Formale", semiformale: "Business", casual: "Casual" };
+const OCCASION_ICONS = { formale: "🎩", semiformale: "💼", casual: "👕" };
+const TIME_LABELS = { giorno: "Giorno", sera: "Sera", misto: "Versatile" };
 
 const loadFavoritesFromStorage = loadFavs;
 
+// Preferiti salvati prima della 7.7: i colori erano testo ("Bianco + Nero", "Nessuna"). Li riconosco e li trasformo in codici.
+function keysOf(text) {
+  if (!text) return null;
+  const out = String(text).split(" + ").map((part) => Object.keys(ALL_COLORS).find((k) => {
+    const l = ALL_COLORS[k].label; return l === part || itOf(l) === part;
+  })).filter(Boolean);
+  return out.length ? out : null;
+}
+function colorsOf(o) {
+  if (o.colors) return o.colors;
+  const c = {};
+  const set = (p, v) => { const k = keysOf(v); if (k) c[p] = k; };
+  set("hat", o.hat_color); set("jacket", o.jacket_color); set(o.dress ? "dress" : "top", o.top_color); set("tie", o.tie_color);
+  set("belt", o.belt_color); if (!o.dress) set("bottom", o.pants_color); set("socks", o.socks_color); set("collant", o.collant_color);
+  set("shoes", o.shoes_color); set("bag", o.borsa_color); set("jewels", o.gioielli_color);
+  return c;
+}
+const ORDER = ["hat", "jacket", "dress", "top", "tie", "belt", "bottom", "socks", "collant", "shoes", "bag", "jewels"];
+
 function OutfitCard({ outfit, onDelete }) {
   const [deleting, setDeleting] = useState(false);
-
   const isFemale = outfit.gender === "donna";
-  const isDress = !!outfit.dress;
-  const bottomLabel = isFemale && outfit.bottom === "gonna" ? "Gonna" : "Pantalone";
-
-  const items = [
-    { label: isDress ? "Vestito" : "Top", value: outfit.top_color, emoji: isDress ? "👗" : "👕" },
-  ];
-  if (!isDress) items.push({ label: bottomLabel, value: outfit.pants_color, emoji: outfit.bottom === "gonna" ? "👗" : "👖" });
-  items.push({ label: "Scarpe", value: outfit.shoes_color, emoji: pieceIcon("shoes") });
-  if (isFemale) {
-    if (outfit.collant_color) items.push({ label: "Collant", value: outfit.collant_color, emoji: "🧦" });
-    if (outfit.borsa_color) items.push({ label: "Borsa", value: outfit.borsa_color, emoji: "👜" });
-    if (outfit.gioielli_color) items.push({ label: "Gioielli", value: outfit.gioielli_color, emoji: "💍" });
-  } else {
-    items.push({ label: "Calzini", value: outfit.socks_color, emoji: "🧦" });
-  }
-  items.push({ label: "Cintura", value: outfit.belt_color, emoji: pieceIcon("belt") });
-  items.push({ label: "Giacca", value: outfit.jacket_color, emoji: pieceIcon("jacket") });
-  if (outfit.hat_color) items.push({ label: "Cappello", value: outfit.hat_color, emoji: pieceIcon("hat") });
-  if (outfit.tie_color) items.push({ label: "Cravatta", value: outfit.tie_color, emoji: pieceIcon("tie") });
+  const colors = colorsOf(outfit);
+  const LABEL = {
+    hat: "Cappello", jacket: "Giacca", dress: "Vestito", tie: "Cravatta", belt: "Cintura",
+    top: outfit.top_type === "tshirt" ? "T-shirt" : outfit.top_type === "shirt" ? "Camicia" : "Maglia/Camicia",
+    bottom: isFemale && outfit.bottom === "gonna" ? "Gonna" : "Pantalone",
+    socks: "Calzini", collant: "Collant", shoes: "Scarpe", bag: "Borsa", jewels: "Gioielli",
+  };
+  const ICON = {
+    hat: pieceIcon("hat"), jacket: pieceIcon("jacket"), dress: "👗", tie: pieceIcon("tie"), belt: pieceIcon("belt"),
+    top: outfit.top_type === "tshirt" ? "👕" : outfit.top_type === "shirt" ? "👔" : pieceIcon("top"),
+    bottom: isFemale && outfit.bottom === "gonna" ? "👗" : "👖", socks: "🧦", collant: "🧦", shoes: pieceIcon("shoes"), bag: "👜", jewels: "💍",
+  };
+  // solo i capi presenti, dalla testa ai piedi
+  const items = ORDER.filter((p) => colors[p]?.length).map((p) => ({ key: p, label: LABEL[p], emoji: ICON[p], keys: colors[p] }));
 
   function handleDelete() {
     setDeleting(true);
@@ -74,12 +82,12 @@ function OutfitCard({ outfit, onDelete }) {
     >
       <div className="px-5 py-3 border-b border-gray-50 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-lg">{OCCASION_ICONS[outfit.occasion] || "👔"}</span>
+          <span className="text-lg">{OCCASION_ICONS[outfit.occasion] || "👕"}</span>
           <span className="font-bold text-gray-800 text-sm">
             {OCCASION_LABELS[outfit.occasion] || outfit.occasion}
           </span>
           {outfit.time_slot && (
-            <span className="text-xs text-gray-400">· {{ giorno: "Diurno", sera: "Serale", misto: "Versatile" }[outfit.time_slot] || ""}</span>
+            <span className="text-xs text-gray-400">· {TIME_LABELS[outfit.time_slot] || ""}</span>
           )}
         </div>
         <Button
@@ -94,11 +102,14 @@ function OutfitCard({ outfit, onDelete }) {
       </div>
       <div className="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
         {items.map((item) => (
-          <div key={item.label} className="flex items-center gap-2">
-            <span className="text-sm inline-flex">{item.emoji}</span>
+          <div key={item.key} className="flex items-center gap-2 min-w-0">
+            <span className="text-base inline-flex shrink-0">{item.emoji}</span>
             <div className="min-w-0">
               <p className="text-[10px] text-gray-400 uppercase tracking-wider">{item.label}</p>
-              <p className="text-xs font-semibold text-gray-700 truncate">{item.value}</p>
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-gray-700">
+                <MultiDot colors={item.keys} className="w-3.5 h-3.5" />
+                <span className="min-w-0">{item.keys.map((c) => ALL_COLORS[c]?.label).join(" + ")}</span>
+              </p>
             </div>
           </div>
         ))}
@@ -197,23 +208,12 @@ export default function Favorites() {
           (refreshing || pullY >= PULL_THRESHOLD) ? "animate-spin opacity-100" : "opacity-60"
         )} />
       </div>
-      <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
-        <div className="max-w-2xl mx-auto px-4 py-8 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 text-xs font-medium mb-4 backdrop-blur-sm">
-            <Heart className="w-3.5 h-3.5" />
-            I tuoi outfit salvati
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-2">
-            Preferiti
-          </h1>
-          <p className="text-gray-400 text-sm">
-            Tutti gli outfit che hai salvato per ispirazione
-          </p>
-        </div>
-      </div>
-
-      <div className="max-w-2xl mx-auto px-4 py-8 pb-40">
+      <div className="max-w-2xl mx-auto px-4 py-6 pb-40">
         <BottomBar />
+        <div className="text-center mb-5">
+          <h1 className="text-xl font-bold text-gray-900">I tuoi outfit preferiti</h1>
+          <p className="text-sm text-gray-500 mt-1">Tutti gli outfit che hai salvato per ispirazione</p>
+        </div>
         {!loading && outfits.length > 0 && <div className="mb-4"><CloudBanner what="I tuoi outfit preferiti" /></div>}
         {loading ? (
           <div className="space-y-4">

@@ -1,13 +1,13 @@
 const TIME_SLOTS = [
   {
     key: "giorno",
-    label: "Diurno",
+    label: "Giorno",
     emoji: "☀️",
     desc: "Colori chiari, vivaci e naturali. Ideale per uscite di giorno.",
   },
   {
     key: "sera",
-    label: "Serale",
+    label: "Sera",
     emoji: "🌙",
     desc: "Toni scuri, intensi e sofisticati. Per eventi serali.",
   },

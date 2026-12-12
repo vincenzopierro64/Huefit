@@ -1,3 +1,4 @@
+import ColorFamilies from "@/components/ColorFamilies";
 import { useMemo, useState } from "react";
 import { Plus, Trash2, Pencil, Check } from "lucide-react";
 import BottomBar from "@/components/BottomBar";
@@ -5,7 +6,6 @@ import WardrobeIcon from "@/components/WardrobeIcon";
 import CloudBanner from "@/components/CloudBanner";
 import { toast } from "sonner";
 import { ALL_COLORS, cleanGarmentColors } from "@/components/colorEngine";
-import ColorSwatch from "@/components/ColorSwatch";
 import ColorSequence from "@/components/ColorSequence";
 import ChoiceGroup, { Segmented } from "@/components/ChoiceGroup";
 import FitPicker from "@/components/FitPicker";
@@ -112,14 +112,11 @@ function Editor({ gender, initial, onClose }) {
                   </div>
                 )}
                 <p className="text-xs font-medium text-gray-600 mb-2">{multi ? `Colori${picked.length ? ` · ${picked.length} scelti` : ""}` : "Colore"}</p>
-                <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
-                  {list.map((c) => multi
-                    ? <ColorSwatch key={c} colorKey={c} size="sm" selected={picked.includes(c)} onClick={() => togglePick(c)} />
-                    : <ColorSwatch key={c} colorKey={c} size="sm" selected={colors[0] === c} onClick={() => setColor(0, c)} />)}
-                </div>
+                <ColorFamilies list={list} isOn={(c) => (multi ? picked.includes(c) : colors[0] === c)}
+                  onPick={(c) => (multi ? togglePick(c) : setColor(0, c))} />
               </div>
             ) : (
-              <ColorSequence key={`${it.mode}-${added}`} steps={["Colore dominante", "Secondo colore", "Terzo colore"].slice(0, n).map((title, i) => ({
+              <ColorSequence grouped key={`${it.mode}-${added}`} steps={["Colore dominante", "Secondo colore", "Terzo colore"].slice(0, n).map((title, i) => ({
                 title, value: colors[i], onPick: (c) => setColor(i, c), options: list.filter((c) => !colors.slice(0, i).includes(c)),
               }))} />
             )}

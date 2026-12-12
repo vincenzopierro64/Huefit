@@ -31,7 +31,7 @@ const useSteps = (times) => {
   useEffect(() => { const t = times.map((ms, k) => setTimeout(() => setN(k + 1), ms)); return () => t.forEach(clearTimeout); }, []);
   return n;
 };
-const SEGS = [["Uomo", "#38A3F5"], ["Diurno", "#f59e0b"], ["Casual", "#14b8a6"], ["Capi", "#6b7280"], ["Bianco", "#e5e7eb"], ["Navy", "#1f2a44"]];
+const SEGS = [["Uomo", "#38A3F5"], ["Giorno", "#f59e0b"], ["Casual", "#14b8a6"], ["Capi", "#6b7280"], ["Bianco", "#e5e7eb"], ["Navy", "#1f2a44"]];
 function Phone({ done, current, children, segs = true }) {
   return (
     <div className="w-[248px] rounded-[30px] border-[5px] border-gray-900 bg-[#FAFAF9] shadow-xl overflow-hidden text-left">
@@ -63,8 +63,8 @@ function SceneFlow1() {
   const screen = n < 2 ? 0 : n < 4 ? 1 : n < 6 ? 2 : 3;
   const S = [
     { t: "Sei uomo o donna?", o: ["♂ Uomo", "♀ Donna"], pick: [0] },
-    { t: "Quando indosserai l'outfit?", o: ["☀️ Diurno", "🌙 Serale", "🌅 Versatile"], pick: [0] },
-    { t: "Per quale occasione?", o: ["🎩 Formale", "👔 Semiformale", "👕 Casual"], pick: [2] },
+    { t: "Quando indosserai l'outfit?", o: ["☀️ Giorno", "🌙 Sera", "🌅 Versatile"], pick: [0] },
+    { t: "Per quale occasione?", o: ["🎩 Formale", "💼 Business", "👕 Casual"], pick: [2] },
     { t: "Scegli 2 capi da cui partire", o: ["👔 Maglia/Camicia", "👖 Pantalone", "👞 Scarpe", "🧥 Giacca"], pick: [0, 1] },
   ][screen];
   const tapped = (k) => screen < 3 ? n === screen * 2 + 1 && k === S.pick[0] : (n === 7 && k === 0) || (n === 8 && k === 1);
@@ -324,7 +324,7 @@ export default function Onboarding() {
       <div className="flex justify-center gap-2 pb-4" role="tablist" aria-label="Schede della guida">
         {SLIDES.map((_, k) => (
           <button key={k} type="button" aria-label={`Scheda ${k + 1}`} aria-selected={k === i} onClick={() => go(k)}
-            className="h-6 flex items-center"><span className={`block h-2 rounded-full transition-all ${k === i ? "w-6 bg-gray-900" : "w-2 bg-gray-300"}`} /></button>
+            className="h-10 min-w-[28px] px-1 flex items-center justify-center"><span className={`block h-2 rounded-full transition-all ${k === i ? "w-6 bg-gray-900" : "w-2 bg-gray-300"}`} /></button>
         ))}
       </div>
       {/* Stessa barra in basso del resto dell'app: Indietro a sinistra, azione a destra */}

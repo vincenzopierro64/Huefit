@@ -11,8 +11,10 @@ import { cn } from "@/lib/utils";
 export default function Layout({ children, currentPageName }) {
     const navigate = useNavigate();
   // Già in Home: il tocco su Home o sul logo chiede se ricominciare l'outfit in corso
+  // Home (o il logo) porta sempre alla scelta iniziale; un abbinamento a metà si riprende da lì con "Riprendi"
   const homeTap = (e) => {
-    if (currentPageName === "Home") { e.preventDefault(); window.dispatchEvent(new CustomEvent("outfit-reset")); }
+    try { sessionStorage.setItem("huefit_home_scelta", "1"); } catch { /* ignore */ }
+    if (currentPageName === "Home") { e.preventDefault(); window.dispatchEvent(new CustomEvent("outfit-home")); }
   };
 
   const navItems = [

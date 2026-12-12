@@ -1,6 +1,6 @@
 import { useMemo, useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, RefreshCw } from "lucide-react";
+import { Sparkles, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import BottomBar from "@/components/BottomBar";
 import WardrobeIcon from "@/components/WardrobeIcon";
 import { ALL_COLORS } from "@/components/colorEngine";
@@ -29,9 +29,23 @@ function previewOf(items) {
 
 /** Descrizione di un'opzione di colore (tipologia o temperatura), con esempi: pallino + nome */
 function PaletteInfo({ p }) {
+  // chiuso di base, per tenere corta la pagina: si apre con un tocco
+  const [open, setOpen] = useState(false);
   if (!p) return null;
+  if (!open) return (
+    <button type="button" onClick={() => setOpen(true)} aria-expanded="false"
+      className="mt-2 min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900">
+      <span className="flex -space-x-1" aria-hidden="true">
+        {p.examples?.slice(0, 4).map((c) => <span key={c} className="w-3.5 h-3.5 rounded-full border border-white" style={{ background: ALL_COLORS[c]?.hex }} />)}
+      </span>
+      Cosa significa? Vedi esempi
+      <ChevronDown className="w-3.5 h-3.5" />
+    </button>
+  );
   return (
     <div className="mt-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+      <button type="button" onClick={() => setOpen(false)} aria-expanded="true"
+        className="float-right -mt-1 -mr-1 min-h-[32px] px-1 inline-flex items-center gap-1 text-xs font-semibold text-gray-500">Chiudi <ChevronUp className="w-3.5 h-3.5" /></button>
       <p className="text-sm text-gray-700 leading-snug">{p.text}</p>
       {p.examples?.length > 0 && (
         <>

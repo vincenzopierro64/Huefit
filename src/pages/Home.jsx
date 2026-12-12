@@ -194,6 +194,10 @@ export default function Home() {
         if (saved && typeof saved === "object") dispatch({ type: "hydrate", state: saved });
       }
     } catch { /* stato corrotto: si riparte da capo */ }
+    // arrivo dal tasto Home: mostro la scelta iniziale (l'abbinamento a metà resta, si riprende con "Riprendi")
+    try {
+      if (sessionStorage.getItem("huefit_home_scelta")) { sessionStorage.removeItem("huefit_home_scelta"); dispatch({ type: "mode", value: null }); }
+    } catch { /* ignore */ }
     hydrated.current = true;
     try {
       const st = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null")?.step || "gender";
@@ -225,9 +229,13 @@ export default function Home() {
   // Tocco su Home o sul logo mentre si è già in Home: se c'è un outfit in corso si chiede conferma
   const [askReset, setAskReset] = useState(false);
   useEffect(() => {
-    const h = () => { if (s.step !== "gender" || s.gender) setAskReset(true); else if (s.mode) dispatch({ type: "reset" }); };
-    window.addEventListener("outfit-reset", h);
-    return () => window.removeEventListener("outfit-reset", h);
+    const h = () => {
+      try { sessionStorage.removeItem("huefit_home_scelta"); } catch { /* ignore */ }
+      dispatch({ type: "mode", value: null });
+      try { window.scrollTo({ top: 0 }); } catch { /* ignore */ }
+    };
+    window.addEventListener("outfit-home", h);
+    return () => window.removeEventListener("outfit-home", h);
   });
   useEffect(() => {
     if (!askReset) return;
@@ -384,16 +392,16 @@ export default function Home() {
 
   function saveFavorite() {
     try {
-      const label = (c) => ALL_COLORS[c]?.label || "";
+      // i colori si salvano come codici (es. "blu_navy"): così i preferiti mostrano pallini e nomi nella lingua scelta
+      const cols = (p) => (outfit[p] ? [outfit[p], sec(p), ter(p)].filter(Boolean) : null);
+      const colors = {};
+      for (const p of ["hat", "jacket", isDress ? "dress" : "top", "tie", "belt", ...(isDress ? [] : ["bottom"]), female ? "collant" : "socks", "shoes", "bag", "jewels"]) {
+        const c = cols(p); if (c) colors[p] = c;
+      }
       const fav = {
-        id: Date.now(), created_date: new Date().toISOString(),
+        v: 2, id: Date.now(), created_date: new Date().toISOString(),
         occasion: s.occasion, gender: s.gender, time_slot: s.timeSlot, dress: isDress, bottom: bottomIsSkirt ? "gonna" : "pants",
-        top_color: label(isDress ? outfit.dress : outfit.top) + (sec(isDress ? "dress" : "top") ? ` + ${label(sec(isDress ? "dress" : "top"))}` : ""),
-        pants_color: isDress ? "" : label(outfit.bottom) + (sec("bottom") ? ` + ${label(sec("bottom"))}` : ""),
-        shoes_color: label(outfit.shoes), socks_color: female ? "" : label(outfit.socks),
-        collant_color: label(outfit.collant), belt_color: outfit.belt ? label(outfit.belt) : "Nessuna",
-        jacket_color: outfit.jacket ? label(outfit.jacket) : "Nessuna", hat_color: label(outfit.hat), tie_color: label(outfit.tie),
-        borsa_color: label(outfit.bag), gioielli_color: label(outfit.jewels),
+        top_type: isDress ? null : av.topType, colors,
       };
       saveFavorites([fav, ...loadFavorites()]);
       dispatch({ type: "saved" });
@@ -465,7 +473,7 @@ export default function Home() {
       )}
       {/* Intestazione grande solo nella prima schermata: nei passi successivi si parte dalla barra di avanzamento */}
       {/* Fascia compatta solo nella prima schermata (il logo è già nell'intestazione): a sinistra cosa fa l'app, a destra tre numeri chiave */}
-      {s.step === "gender" && <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
+      {!s.mode && <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
         <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-3">
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-bold leading-snug">Abbina i colori come un sarto</h1>
@@ -479,15 +487,34 @@ export default function Home() {
         </div>
       </div>}
 
-      {!s.mode && s.step === "gender" ? (
+      {!s.mode ? (
         <div className="max-w-2xl mx-auto px-4 py-8 pb-28 space-y-4">
           <h2 className="text-xl font-bold text-gray-900 text-center">Come vuoi creare il tuo outfit?</h2>
+          {s.gender && (
+            <button type="button" onClick={() => {
+                try {
+                  window.history.replaceState({ ...(window.history.state || {}), sp: "chooser" }, "");
+                  window.history.pushState({ ...(window.history.state || {}), sp: s.step, prev: "chooser" }, "");
+                } catch { /* ignore */ }
+                dispatch({ type: "mode", value: "manual" });
+              }}
+              className="w-full flex items-center gap-3 p-3 rounded-2xl border-2 border-amber-300 bg-amber-50 text-left active:scale-[0.99] transition-transform">
+              <span className="text-2xl" aria-hidden="true">↩️</span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold text-gray-900">Riprendi l'abbinamento in corso</span>
+                <span className="block text-xs text-gray-600">{s.step === "result" ? "Il tuo outfit è pronto" : `Eri al passo: ${STEP_LABELS[s.step] || ""}`}</span>
+              </span>
+            </button>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button type="button" onClick={() => {
                 try {
                   window.history.replaceState({ ...(window.history.state || {}), sp: "chooser" }, "");
                   window.history.pushState({ ...(window.history.state || {}), sp: "gender", prev: "chooser" }, "");
                 } catch { /* ignore */ }
+                // nuovo abbinamento: si parte da capo (quello a metà si riprende solo con "Riprendi")
+                dispatch({ type: "reset" });
+                try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
                 dispatch({ type: "mode", value: "manual" });
               }}
               className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-900 bg-gray-900 text-white shadow-lg active:scale-[0.98] transition-transform">
@@ -517,7 +544,7 @@ export default function Home() {
         </div>
       ) : (<>
       {/* Barra in basso (componente unico dell'app) */}
-      <BottomBar hideBack={!(s.step === "gender" && s.mode) && !prevStep}
+      {s.mode && <BottomBar hideBack={!(s.step === "gender" && s.mode) && !prevStep}
         back={() => {
           if (s.step === "gender" && s.mode) {
             if (window.history.state?.prev === "chooser") window.history.back();
@@ -528,7 +555,7 @@ export default function Home() {
           if (h?.sp === s.step && h?.prev === prevStep) window.history.back();
           else goTo(prevStep, { replace: true });
         }}
-        action={s.step !== "result" ? { label: nextLabel, icon: ArrowRight, onClick: () => canNext && goTo(nextStep), disabled: !canNext } : null} />
+        action={s.step !== "result" ? { label: nextLabel, icon: ArrowRight, onClick: () => canNext && goTo(nextStep), disabled: !canNext } : null} />}
 
       <div className="max-w-2xl mx-auto px-4 py-8 pb-44 sm:pb-28">
         <StepIndicator steps={stepItems.filter((it) => it.key !== "result")} currentStep={stepIndex} onJump={(k) => goTo(k)} />

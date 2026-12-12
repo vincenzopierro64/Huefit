@@ -2,19 +2,19 @@ import { cn } from "@/lib/utils";
 
 const OCCASION_DATA = {
   formale: {
-    title: "Formale / Cerimoniale",
+    title: "Formale",
     description: "Cerimonie, eventi di gala, colloqui importanti",
     icon: "🎩",
     gradient: "from-gray-900 to-gray-700",
   },
   semiformale: {
-    title: "Semiformale / Business Casual",
+    title: "Business",
     description: "Ufficio, pranzi di lavoro, aperitivi eleganti",
     icon: "💼",
     gradient: "from-blue-900 to-blue-700",
   },
   casual: {
-    title: "Informale / Casual",
+    title: "Casual",
     description: "Tempo libero, uscite con amici, weekend",
     icon: "👕",
     gradient: "from-amber-800 to-amber-600",

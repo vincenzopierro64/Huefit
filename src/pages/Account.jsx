@@ -21,7 +21,7 @@ function Privacy() {
         <li>Servono solo a ritrovare guardaroba e preferiti sui tuoi dispositivi: niente pubblicità, niente cessione a terzi.</li>
         <li>Puoi <b>eliminare l'account e tutti i dati</b> in qualsiasi momento da questa pagina.</li>
       </ul>
-      <a href={LANG === "it" ? "privacy.html" : `privacy-${LANG}.html`} target="_blank" rel="noopener" className="inline-block mt-3 text-sm font-semibold text-sky-700 underline">Leggi l'informativa completa</a>
+      <a href={LANG === "it" ? "privacy.html" : `privacy-${LANG}.html`} target="_blank" rel="noopener" className="inline-flex items-center min-h-[44px] mt-1 text-sm font-semibold text-sky-700 underline">Leggi l'informativa completa</a>
     </details>
   );
 }

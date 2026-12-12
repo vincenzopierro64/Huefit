@@ -44,6 +44,14 @@ export function __t(s) {
   return s;
 }
 
+let REV = null;
+/** Testo italiano di un testo già tradotto (se non lo trovo, lo restituisco com'è) */
+export function itOf(s) {
+  if (!DICT) return s;
+  if (!REV) { REV = {}; for (const [k, v] of Object.entries(DICT)) if (!(v in REV)) REV[v] = k; }
+  return REV[s] || s;
+}
+
 export function __tt(key, vals) {
   const tpl = (DICT && DICT[key]) || key;
   return tpl.replace(/\{(\d+)\}/g, (_, i) => String(vals[+i]));
