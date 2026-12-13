@@ -254,14 +254,14 @@ function SceneStart() {
   return (
     <div className="w-full max-w-xs space-y-3">
       <p className="text-sm font-bold text-gray-900">Come vuoi creare il tuo outfit?</p>
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="rounded-2xl bg-gray-900 text-white p-4 flex flex-col items-center gap-0.5 shadow-lg"><span className="text-3xl">⚡</span><span className="text-sm font-bold">Abbinamento veloce</span><span className="text-[10px] text-white/60">Modo 1</span></motion.div>
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="rounded-2xl bg-white border-2 border-gray-200 p-4 flex flex-col items-center gap-0.5 text-center"><span className="text-3xl">🪄</span><span className="text-sm font-bold text-gray-800">Crea il tuo guardaroba e ti suggerisco l'outfit</span><span className="text-[10px] text-gray-400">Modo 2</span></motion.div>
+      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="rounded-2xl bg-gray-900 text-white p-4 flex flex-col items-center gap-0.5 shadow-lg"><span className="text-3xl">⚡</span><span className="text-[10px] text-white/60">Modalità 1</span><span className="text-sm font-bold">Abbinamento veloce</span></motion.div>
+      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="rounded-2xl bg-white border-2 border-gray-200 p-4 flex flex-col items-center gap-0.5 text-center"><span className="text-3xl">🪄</span><span className="text-[10px] text-gray-400">Modalità 2</span><span className="text-sm font-bold text-gray-800">Crea il tuo guardaroba e ti suggerisco l'outfit</span></motion.div>
     </div>
   );
 }
 
-const MODE1 = { label: "Modo 1 · Abbinamento veloce", cls: "bg-gray-900 text-white border-2 border-gray-900" };
-const MODE2 = { label: "Modo 2 · Ti suggerisco l'outfit", cls: "bg-white text-gray-800 border-2 border-gray-200" };
+const MODE1 = { num: "Modalità 1", nome: "Abbinamento veloce", cls: "bg-gray-900 text-white border-2 border-gray-900" };
+const MODE2 = { num: "Modalità 2", nome: "Ti suggerisco l'outfit", cls: "bg-white text-gray-800 border-2 border-gray-200" };
 const SLIDES = [
   { scene: SceneWelcome, title: "Benvenuto in HueFit", text: "Abbina i colori come un sarto, in due modi: scegli tu, oppure scelgo io dal tuo guardaroba." },
   { scene: SceneFlow1, ms: FLOW_MS, mode: MODE1, title: "Rispondi a 4 domande", text: "Uomo o donna, quando, per quale occasione e da quali 2 capi parti." },
@@ -269,7 +269,7 @@ const SLIDES = [
   { scene: SceneRefine, ms: FLOW_MS, mode: MODE1, title: "Rifinisci e guardalo sull'avatar", text: "Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano." },
   { scene: SceneAddWardrobe, ms: FLOW_MS, mode: MODE2, title: "Aggiungi i capi in pochi tocchi", text: "Scegli tipo, stagioni e vestibilità, poi tocca tutti i colori che hai: ogni colore diventa un capo." },
   { scene: SceneSuggest, mode: MODE2, title: "Scegli l'occasione, al resto penso io", text: "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio." },
-  { scene: SceneStart, title: "Si parte!", text: "Scegli il modo che preferisci. La guida è sempre in «Come funziona HueFit?»." },
+  { scene: SceneStart, title: "Si parte!", text: "Scegli la modalità che preferisci. La guida è sempre in «Come funziona HueFit?»." },
 ];
 
 export default function Onboarding() {
@@ -314,7 +314,7 @@ export default function Onboarding() {
           drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.3}
           onDragEnd={(_, info) => { if (info.offset.x < -60) go(i + 1); else if (info.offset.x > 60) go(i - 1); }}>
           <div className="max-w-sm space-y-2">
-            {S.mode && <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${S.mode.cls}`}>{S.mode.label}</span>}
+            {S.mode && <span className={`inline-flex flex-col items-center rounded-2xl px-4 py-1.5 leading-tight text-center ${S.mode.cls}`}><span className="text-[11px] font-semibold opacity-75">{S.mode.num}</span><span className="text-xs font-bold">{S.mode.nome}</span></span>}
             <h2 className="text-2xl font-bold text-gray-900 leading-tight">{S.title}</h2>
             <p className="text-base font-medium text-gray-700 leading-snug">{S.text}</p>
           </div>

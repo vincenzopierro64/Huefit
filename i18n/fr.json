@@ -129,7 +129,6 @@
 "Scegli l'occasione, al resto penso io": "Choisissez l'occasion, je m'occupe du reste",
 "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio.": "Je propose des tenues correctes depuis votre garde-robe. Vêtement au lavage ? « Indisponible » et je le remplace.",
 "Si parte!": "C'est parti !",
-"Scegli il modo che preferisci. La guida è sempre in «Come funziona HueFit?».": "Choisissez le mode que vous préférez. Le guide est toujours dans « Comment fonctionne HueFit ? ».",
 "Guida di HueFit": "Guide de HueFit",
 "di": "sur",
 "Salta": "Passer",
@@ -638,5 +637,9 @@
 "Il tuo outfit è pronto": "Votre tenue est prête",
 "Eri al passo: {0}": "Vous étiez à : {0}",
 "Cosa significa? Vedi esempi": "Qu'est-ce que ça veut dire ? Voir des exemples",
-"Chiudi": "Fermer"
+"Chiudi": "Fermer",
+"Modalità 1": "Mode 1",
+"Modalità 2": "Mode 2",
+"Ti suggerisco l'outfit": "Je vous suggère la tenue",
+"Scegli la modalità che preferisci. La guida è sempre in «Come funziona HueFit?».": "Choisissez le mode que vous préférez. Le guide est toujours dans « Comment fonctionne HueFit ? »."
 }

@@ -129,7 +129,6 @@
 "Scegli l'occasione, al resto penso io": "Escolha a ocasião, eu trato do resto",
 "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio.": "Proponho visuais corretos do seu guarda-roupa. Peça para lavar? «Indisponível» e eu troco-a.",
 "Si parte!": "Vamos lá!",
-"Scegli il modo che preferisci. La guida è sempre in «Come funziona HueFit?».": "Escolha o modo que preferir. O guia está sempre em «Como funciona o HueFit?».",
 "Guida di HueFit": "Guia do HueFit",
 "di": "de",
 "Salta": "Saltar",
@@ -638,5 +637,9 @@
 "Il tuo outfit è pronto": "O seu visual está pronto",
 "Eri al passo: {0}": "Estava em: {0}",
 "Cosa significa? Vedi esempi": "O que significa? Ver exemplos",
-"Chiudi": "Fechar"
+"Chiudi": "Fechar",
+"Modalità 1": "Modo 1",
+"Modalità 2": "Modo 2",
+"Ti suggerisco l'outfit": "Eu sugiro o visual",
+"Scegli la modalità che preferisci. La guida è sempre in «Come funziona HueFit?».": "Escolha o modo que preferir. O guia está sempre em «Como funciona o HueFit?»."
 }

@@ -129,7 +129,6 @@
 "Scegli l'occasione, al resto penso io": "Wähle den Anlass, um den Rest kümmere ich mich",
 "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio.": "Ich schlage passende Outfits aus deinem Schrank vor. Teil in der Wäsche? „Nicht verfügbar“ und ich tausche es.",
 "Si parte!": "Los geht's!",
-"Scegli il modo che preferisci. La guida è sempre in «Come funziona HueFit?».": "Wähle den Modus, den du magst. Die Anleitung findest du immer unter „Wie funktioniert HueFit?“.",
 "Guida di HueFit": "HueFit-Anleitung",
 "di": "von",
 "Salta": "Überspringen",
@@ -638,5 +637,9 @@
 "Il tuo outfit è pronto": "Dein Outfit ist fertig",
 "Eri al passo: {0}": "Du warst bei: {0}",
 "Cosa significa? Vedi esempi": "Was bedeutet das? Beispiele ansehen",
-"Chiudi": "Schließen"
+"Chiudi": "Schließen",
+"Modalità 1": "Modus 1",
+"Modalità 2": "Modus 2",
+"Ti suggerisco l'outfit": "Ich schlage das Outfit vor",
+"Scegli la modalità che preferisci. La guida è sempre in «Come funziona HueFit?».": "Wähle den Modus, den du magst. Die Anleitung findest du immer unter „Wie funktioniert HueFit?“."
 }

@@ -129,7 +129,6 @@
 "Scegli l'occasione, al resto penso io": "Pick the occasion, I'll take care of the rest",
 "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio.": "I suggest correct outfits from your wardrobe. Garment in the wash? Tap «Not available» and I swap it.",
 "Si parte!": "Let's go!",
-"Scegli il modo che preferisci. La guida è sempre in «Come funziona HueFit?».": "Pick the mode you prefer. The guide is always in «How does HueFit work?».",
 "Guida di HueFit": "HueFit guide",
 "di": "of",
 "Salta": "Skip",
@@ -638,5 +637,9 @@
 "Il tuo outfit è pronto": "Your outfit is ready",
 "Eri al passo: {0}": "You were at: {0}",
 "Cosa significa? Vedi esempi": "What does it mean? See examples",
-"Chiudi": "Close"
+"Chiudi": "Close",
+"Modalità 1": "Mode 1",
+"Modalità 2": "Mode 2",
+"Ti suggerisco l'outfit": "I suggest the outfit",
+"Scegli la modalità che preferisci. La guida è sempre in «Come funziona HueFit?».": "Pick the mode you prefer. The guide is always in «How does HueFit work?»."
 }
