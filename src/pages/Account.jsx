@@ -7,6 +7,7 @@ import { Cloud, CloudOff, Mail, LogOut, Trash2, Check, ShieldCheck } from "lucid
 import { toast } from "sonner";
 import BottomBar from "@/components/BottomBar";
 import CenteredBlock from "@/components/CenteredBlock";
+import FeedbackBox from "@/components/FeedbackBox";
 import { useCloud, sendCode, verifyCode, signOut, deleteAccount, signInWithGoogle } from "@/lib/cloud";
 import { useWardrobe } from "@/lib/wardrobe";
 import { loadFavorites } from "@/lib/favorites";
@@ -91,6 +92,7 @@ export default function Account() {
         {error && <p className="text-sm text-red-600 text-center">{error}</p>}
         <WardrobeGender />
       <LanguagePicker />
+        <FeedbackBox email={user.email} />
         <BottomBar />
       </div>
     );
@@ -140,6 +142,7 @@ export default function Account() {
       <Privacy />
       <WardrobeGender />
       <LanguagePicker />
+      <FeedbackBox />
       <BottomBar action={!sent
         ? { label: busy ? "Invio…" : "Invia codice", icon: Mail, iconLeft: true, onClick: onSend, disabled: busy || !validEmail }
         : { label: busy ? "Verifico…" : "Accedi", icon: Check, iconLeft: true, onClick: onVerify, disabled: busy || code.length < 6 }} />

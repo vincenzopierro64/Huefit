@@ -11,7 +11,9 @@ import App from "@/App.jsx";
 import "@/index.css";
 import { registerPWA } from "@/pwa";
 import { startCloud } from "@/lib/cloud";
+import { startErrorReports } from "@/lib/report";
 
 ReactDOM.createRoot(document.getElementById("root")).render(<App />);
 registerPWA();
 startCloud();
+startErrorReports();

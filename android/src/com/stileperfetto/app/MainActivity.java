@@ -1,13 +1,19 @@
 package com.stileperfetto.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.webkit.GeolocationPermissions;
+import android.webkit.WebChromeClient;
+import android.widget.FrameLayout;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -15,6 +21,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.InputStream;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 
 /**
  * Contenitore WebView: serve i file dell'app dalla cartella assets/www
@@ -25,6 +33,9 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + HOST + "/index.html";
     private WebView webView;
+    private static final int REQ_LOCATION = 7;
+    private String geoOrigin;
+    private GeolocationPermissions.Callback geoCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +55,20 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setTextZoom(100);
+        s.setGeolocationEnabled(true);          // meteo di oggi (posizione approssimativa, chiesta solo al tocco)
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (!HOST.equals(Uri.parse(origin).getHost())) { callback.invoke(origin, false, false); return; }
+                if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    geoOrigin = origin; geoCallback = callback;
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+                }
+            }
+        });
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -69,7 +94,22 @@ public class MainActivity extends Activity {
             }
         });
 
-        setContentView(webView);
+        // Android 15+ disegna l'app sotto le barre di sistema: lascio lo spazio giusto (anche per la tastiera)
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#111827"));
+        root.addView(webView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (Build.VERSION.SDK_INT >= 21) {
+            root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override
+                @SuppressWarnings("deprecation")
+                public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
+                    v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
+                    return in.consumeSystemWindowInsets();
+                }
+            });
+        }
+        setContentView(root);
+        registerBack();
         String login = loginReturnUrl(getIntent());
         if (login != null) {
             webView.loadUrl(login);                 // aperta dal ritorno dell'accesso con Google
@@ -138,6 +178,42 @@ public class MainActivity extends Activity {
         if (l.endsWith(".ttf")) return "font/ttf";
         if (l.endsWith(".ico")) return "image/x-icon";
         return "application/octet-stream";
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode != REQ_LOCATION || geoCallback == null) return;
+        boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        geoCallback.invoke(geoOrigin, ok, false);
+        geoCallback = null; geoOrigin = null;
+    }
+
+    /** Android 13+: il tasto Indietro passa da OnBackInvokedCallback (da Android 16 onBackPressed non viene più chiamato).
+     *  Registrato via reflection perché qui si compila con android.jar 23. */
+    private void registerBack() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        try {
+            Class<?> cb = Class.forName("android.window.OnBackInvokedCallback");
+            Object callback = Proxy.newProxyInstance(cb.getClassLoader(), new Class<?>[]{cb}, new java.lang.reflect.InvocationHandler() {
+                @Override
+                public Object invoke(Object proxy, Method method, Object[] args) {
+                    if ("onBackInvoked".equals(method.getName())) goBack();
+                    else if ("hashCode".equals(method.getName())) return System.identityHashCode(proxy);
+                    else if ("equals".equals(method.getName())) return proxy == args[0];
+                    else if ("toString".equals(method.getName())) return "HueFitBack";
+                    return null;
+                }
+            });
+            Object dispatcher = getClass().getMethod("getOnBackInvokedDispatcher").invoke(this);
+            Method reg = dispatcher.getClass().getMethod("registerOnBackInvokedCallback", int.class, cb);
+            reg.setAccessible(true);
+            reg.invoke(dispatcher, 0, callback);
+        } catch (Throwable ignored) { }
+    }
+
+    private void goBack() {
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else finish();
     }
 
     @Override

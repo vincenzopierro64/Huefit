@@ -1,6 +1,6 @@
 import { useMemo, useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
+import { Sparkles, RefreshCw, ChevronDown, ChevronUp, Heart, Check, MapPin, Loader2 } from "lucide-react";
 import BottomBar from "@/components/BottomBar";
 import WardrobeIcon from "@/components/WardrobeIcon";
 import { ALL_COLORS } from "@/components/colorEngine";
@@ -11,9 +11,11 @@ import OutfitAvatar from "@/components/OutfitAvatar";
 import OutfitPreview from "@/components/OutfitPreview";
 import { appliedRules, shoeStyleOf } from "@/engine/style";
 import { suggest, closest, PALETTES, TEMPS, OCCASIONS, TIMESLOTS, SEASONS_SUGGEST, SEASON_OF_MONTH } from "@/engine/suggest";
-import { useWardrobe, setAvailable, setAllAvailable, loadWardrobe } from "@/lib/wardrobe";
+import { useWardrobe, setAvailable, setAllAvailable, loadWardrobe, setWorn, today } from "@/lib/wardrobe";
+import { loadFavorites, saveFavorites } from "@/lib/favorites";
 import { toast } from "sonner";
 import { itemName } from "@/pages/Wardrobe";
+import { todayWeather, weatherAuto, setWeatherAuto } from "@/lib/weather";
 
 const KEY = "huefit_suggerimento_v1";
 const loadPrefs = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
@@ -74,6 +76,38 @@ export default function Suggest() {
   const set = (patch) => { const n = { ...cfg, ...patch }; setCfg(n); setRes(null); try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* */ } };
   const gender = w.gender;
 
+  // Meteo di oggi: sceglie la stagione dei capi (e le maniche corte se fa caldo)
+  const [meteo, setMeteo] = useState(null);
+  const [meteoBusy, setMeteoBusy] = useState(false);
+  const loadMeteo = async (manual) => {
+    setMeteoBusy(true);
+    try {
+      const m = await todayWeather();
+      setMeteo(m); setWeatherAuto(true);
+      if (m.season !== cfg.season) set({ season: m.season });
+    } catch (e) {
+      if (manual) toast(e.message === "denied" ? "Posizione non concessa: scegli la stagione a mano." : e.message === "net" ? "Meteo non disponibile in questo momento. Riprova più tardi." : "Non riesco a trovare la posizione. Scegli la stagione a mano.");
+      if (e.message === "denied") setWeatherAuto(false);
+    } finally { setMeteoBusy(false); }
+  };
+  useEffect(() => { if (weatherAuto()) loadMeteo(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [done, setDone] = useState({}); // per outfit: salvato / indossato
+  const curKey = (o) => Object.values(o.items).map((x) => x.id).sort().join("|");
+  const saveFav = () => {
+    const colors = {};
+    for (const [p, it] of Object.entries(cur.items)) colors[p] = it.colors;
+    const fav = { v: 2, id: Date.now(), created_date: new Date().toISOString(), from: "wardrobe",
+      occasion: cfg.occasion, gender, time_slot: cfg.timeSlot, dress: !!cur.items.dress,
+      bottom: cur.items.bottom?.sub === "gonna" ? "gonna" : "pants", top_type: cur.items.top?.sub || null, colors };
+    saveFavorites([fav, ...loadFavorites()]);
+    setDone((d) => ({ ...d, [curKey(cur)]: { ...d[curKey(cur)], fav: true } }));
+    toast.success("Outfit salvato nei Preferiti");
+  };
+  const wear = () => {
+    setWorn(Object.values(cur.items).map((x) => x.id));
+    setDone((d) => ({ ...d, [curKey(cur)]: { ...d[curKey(cur)], worn: true } }));
+    toast.success("Segnato come indossato oggi", { description: "Nei prossimi giorni ti propongo prima gli altri capi." });
+  };
   const run = () => { setRes(suggest(w.items, { gender, ...cfg })); setIdx(0); setTimeout(() => top.current?.scrollIntoView({ behavior: "smooth" }), 50); };
   const cur = res?.outfits[idx % Math.max(1, res.outfits.length)];
   const off = w.items.filter((i) => i.unavailable);
@@ -93,7 +127,7 @@ export default function Suggest() {
   };
   // Maniche: d'estate non sono obbligatorie le corte (la sera può fare fresco).
   // Propongo corte solo per un casual estivo di giorno; si possono sempre cambiare.
-  const defSleeves = cfg.season === "estate" && cfg.occasion === "casual" && cfg.timeSlot === "giorno" ? "short" : "long";
+  const defSleeves = meteo && meteo.max >= 25 && cfg.timeSlot !== "sera" ? "short" : cfg.season === "estate" && cfg.occasion === "casual" && cfg.timeSlot === "giorno" ? "short" : "long";
   const [sleevesPick, setSleeves] = useState(null);
   useEffect(() => setSleeves(null), [cfg.season, cfg.occasion, cfg.timeSlot]);
   const sleeves = sleevesPick || defSleeves;
@@ -135,6 +169,18 @@ export default function Suggest() {
         </div>
         <div>
           <ChoiceGroup label="Stagione" value={cfg.season} onChange={(v) => set({ season: v })} options={SEASONS_SUGGEST} />
+          {meteo ? (
+            <p className="mt-2 flex items-center gap-2 rounded-xl bg-sky-50 border border-sky-100 px-3 py-2 text-xs text-sky-900">
+              <span className="text-lg leading-none" aria-hidden="true">{meteo.icon}</span>
+              <span className="flex-1">{`Oggi massima ${meteo.max}° e minima ${meteo.min}°: ${meteo.season === cfg.season ? "stagione scelta in base al meteo" : "hai cambiato la stagione a mano"}`}</span>
+            </p>
+          ) : (
+            <button type="button" onClick={() => loadMeteo(true)} disabled={meteoBusy}
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-sky-200 bg-sky-50 px-3 text-sm font-semibold text-sky-900 inline-flex items-center justify-center gap-2">
+              {meteoBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
+              Scegli in base al meteo di oggi
+            </button>
+          )}
           <PaletteInfo p={SEASONS_SUGGEST.find((o) => o.key === cfg.season)} />
         </div>
         <div>
@@ -186,6 +232,18 @@ export default function Suggest() {
                 );
               })}
             </ul>
+            <div className="grid grid-cols-2 gap-2 mt-3">
+              <button type="button" onClick={saveFav} disabled={done[curKey(cur)]?.fav}
+                className="min-h-[48px] rounded-xl border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-800 inline-flex items-center justify-center gap-1.5 disabled:opacity-60">
+                <Heart className={`w-4 h-4 shrink-0 ${done[curKey(cur)]?.fav ? "fill-rose-500 text-rose-500" : "text-rose-500"}`} />
+                {done[curKey(cur)]?.fav ? "Salvato" : "Salva nei preferiti"}
+              </button>
+              <button type="button" onClick={wear} disabled={done[curKey(cur)]?.worn || Object.values(cur.items).every((x) => x.worn === today())}
+                className="min-h-[48px] rounded-xl border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-800 inline-flex items-center justify-center gap-1.5 disabled:opacity-60">
+                <Check className="w-4 h-4 shrink-0 text-emerald-600" />
+                {done[curKey(cur)]?.worn || Object.values(cur.items).every((x) => x.worn === today()) ? "Indossato oggi" : "Lo indosso oggi"}
+              </button>
+            </div>
           </div>
 
           {cur.items.top && !cur.items.dress && !cur.items.jacket && (

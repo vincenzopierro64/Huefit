@@ -157,14 +157,20 @@ export function suggest(wardrobe, opts) {
     ? "Con questi capi non c'è un outfit corretto in questa tipologia di colori: prova un'altra tipologia o aggiungi capi."
     : "Con i capi di questa stagione non c'è un abbinamento che rispetti le regole per questa occasione: aggiungi qualche neutro (blu navy, grigio, bianco, beige)." };
   // varietà: prima gli outfit che usano capi diversi
-  const score = (o) => -(o.colors.filter(isStatement).length) + (o.items.jacket ? 0.3 : 0) + Object.keys(o.items).length * 0.1;
+  // capi indossati negli ultimi 3 giorni: l'outfit scende in fondo (resta proponibile se non ci sono alternative)
+  const now = Date.now();
+  const recent = (it) => it.worn && now - Date.parse(it.worn) < 3 * 864e5;
+  const score = (o) => -(o.colors.filter(isStatement).length) + (o.items.jacket ? (season === "estate" ? -0.5 : 0.3) : 0) + Object.keys(o.items).length * 0.1
+    - ["top", "bottom", "dress", "jacket", "shoes"].filter((p) => o.items[p] && recent(o.items[p])).length * 3;
   out.sort((a, b) => score(b) - score(a));
   // alterna i capi principali: due suggerimenti di fila non hanno lo stesso top (o vestito) e pantalone
   const key = (o) => [o.items.top?.id || o.items.dress?.id, o.items.bottom?.id].join("|");
   const buckets = new Map();
   for (const o of out) { const k = key(o); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(o); }
   const mixed = [];
-  while (mixed.length < out.length) for (const b of buckets.values()) if (b.length) mixed.push(b.shift());
+  const fresh = [...buckets.values()].filter((b) => score(b[0]) > -3), worn = [...buckets.values()].filter((b) => score(b[0]) <= -3);
+  for (const group of [fresh, worn]) { const n = group.reduce((a, b) => a + b.length, 0), start = mixed.length;
+    while (mixed.length < start + n) for (const b of group) if (b.length) mixed.push(b.shift()); }
   return { outfits: mixed, reason: null };
 }
 

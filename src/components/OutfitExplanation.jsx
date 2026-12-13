@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ALL_COLORS } from "@/components/colorEngine";
 import { LANG } from "@/i18n";
+import { EXPLAIN } from "../../i18n/explain.js";
 
 // ─────────────────────────────────────────────────────────────
 // "Perché funziona questo outfit": testo generato con concordanza
@@ -76,7 +77,78 @@ function describeBalance(keys) {
   return "equilibrato tra toni diversi";
 }
 
-function buildNarrative({ occasion, g1, g2, c1, c2, keys, acc, opts }) {
+
+// ── Altre lingue: frasi da i18n/explain.js ("capo in <colore>", niente concordanze) ──
+function fx() { return EXPLAIN[LANG] || EXPLAIN.en; }
+function fcol(k) { const L = fx(); const t = __t(ALL_COLORS[k]?.label || k || ""); return L.keepCase ? t : t.toLowerCase(); }
+function fpair(c) {
+  const L = fx(); const cs = [c.primary, c.secondary, c.third].filter(Boolean).map(fcol);
+  return cs.length > 1 ? `${cs.slice(0, -1).join(", ")} ${L.and} ${cs[cs.length - 1]}` : cs[0] || "";
+}
+function fgarment(g, { topType, bottomIsSkirt }) {
+  const G = fx().G;
+  if (g === "top") return topType === "tshirt" ? G.tshirt : G.shirt;
+  if (g === "pants") return bottomIsSkirt ? G.skirt : G.pants;
+  return G[g] || G.shirt;
+}
+function foreignNarrative({ occasion, g1, g2, c1, c2, keys, acc, opts }) {
+  const L = fx(), A = fgarment(g1, opts), B = fgarment(g2, opts), p1 = c1.primary, p2 = c2.primary;
+  const n = keys.filter(isNeutral).length, w = keys.filter(isWarm).length, c = keys.filter(isCool).length;
+  const bal = n === keys.length ? "all" : n >= keys.length - 1 ? "one" : w > c ? "warm" : c > w ? "cool" : "mix";
+  const parts = [L.intro[occasion] + " " + L.balance(L.bal[bal])];
+  const why = isNeutral(p1) && isNeutral(p2) ? L.why.both : isNeutral(p1) ? L.why.n1(A, B) : isNeutral(p2) ? L.why.n2(A, B)
+    : cat(p1) === cat(p2) ? L.why.same : L.why.contrast(fcol(p1), fcol(p2));
+  parts.push(L.main(A, fpair(c1), B, fpair(c2), why));
+  const X = L.acc, out = [];
+  const { shoes, belt, socks, jacket, tie } = acc;
+  if (shoes && belt) {
+    if (shoes === belt) out.push(X.sameSB(fcol(shoes), occasion === "formale"));
+    else if (isBrown(shoes) && isBrown(belt)) out.push(X.brownSB(fcol(shoes), fcol(belt)));
+    else out.push(X.sb(fcol(shoes), fcol(belt)));
+  } else if (shoes) {
+    if (isNeutral(shoes)) out.push(X.shoesNeutral(fcol(shoes)));
+    else if (isBrown(shoes) && keys.some(isWarm)) out.push(X.shoesWarm(fcol(shoes)));
+    else if (isBrown(shoes)) out.push(X.shoesBrown(fcol(shoes)));
+    else out.push(X.shoes(fcol(shoes)));
+  }
+  if (socks) {
+    const s = fcol(socks);
+    if (opts.pantsKey && socks === opts.pantsKey) out.push(X.socksPants(s));
+    else if (opts.shoesKey && socks === opts.shoesKey) out.push(X.socksShoes(s));
+    else if (["bianco", "panna", "grigio_chiaro"].includes(socks)) out.push(X.socksSport(s));
+    else if (opts.pantsKey && cat(socks) === cat(opts.pantsKey)) out.push(X.socksFamily(s));
+    else if (isNeutral(socks)) out.push(X.socksNeutral(s));
+    else out.push(X.socks(s));
+  }
+  if (jacket) out.push(isNeutral(jacket) ? X.jacketNeutral(fcol(jacket)) : X.jacket(fcol(jacket)));
+  if (tie) out.push(X.tie(fcol(tie)));
+  if (opts.female) {
+    if (acc.collant) out.push(X.collant(fcol(acc.collant)));
+    if (acc.borsa) out.push(X.bag(fcol(acc.borsa)));
+    if (acc.gioielli) out.push(X.jewels(fcol(acc.gioielli)));
+  }
+  if (out.length) parts.push(L.accLead + out.join("; ") + ".");
+  parts.push(L.end[occasion]);
+  return parts.join(" ");
+}
+function foreignDress({ occasion, dressColor, acc }) {
+  const L = fx(), X = L.acc, out = [];
+  const nc = dressColor.third ? 3 : dressColor.secondary ? 2 : 1;
+  const parts = [L.dIntro[occasion], L.dMain(fpair(dressColor), nc, isNeutral(dressColor.primary))];
+  if (acc.shoes) out.push(isNeutral(acc.shoes) ? X.dShoesNeutral(fcol(acc.shoes)) : X.dShoes(fcol(acc.shoes)));
+  if (acc.collant) out.push(X.collant(fcol(acc.collant)));
+  if (acc.belt) out.push(X.dBelt(fcol(acc.belt)));
+  if (acc.jacket) out.push(X.dJacket(fcol(acc.jacket)));
+  if (acc.borsa) out.push(X.dBag(fcol(acc.borsa)));
+  if (acc.gioielli) out.push(X.jewels(fcol(acc.gioielli)));
+  if (out.length) parts.push(L.accLead + out.join("; ") + ".");
+  parts.push(L.dEnd[occasion]);
+  return parts.join(" ");
+}
+
+function buildNarrative(args) {
+  if (LANG !== "it") return foreignNarrative(args);
+  const { occasion, g1, g2, c1, c2, keys, acc, opts } = args;
   const a = garmentInfo(g1, opts);
   const b = garmentInfo(g2, opts);
   const p1 = c1.primary, p2 = c2.primary;
@@ -87,16 +159,6 @@ function buildNarrative({ occasion, g1, g2, c1, c2, keys, acc, opts }) {
     semiformale: "In un'occasione semiformale la palette deve essere curata, ma può concedersi qualche accento.",
     casual: "In un look casual la palette può essere più espressiva e libera.",
   }[occasion] + ` Questo outfit è ${describeBalance(keys)}.`);
-  // Le frasi che seguono sono costruite con la grammatica italiana (articoli, concordanze):
-  // nelle altre lingue tengo solo l'introduzione e la conclusione, che si traducono intere.
-  if (LANG !== "it") {
-    parts.push({
-      formale: "Il risultato è un outfit formale pulito, dove ogni colore è al servizio dell'eleganza.",
-      semiformale: "Il risultato è un outfit semiformale equilibrato, curato nei dettagli.",
-      casual: "Il risultato è un look casual armonioso, libero ma non casuale.",
-    }[occasion]);
-    return parts.join(" ");
-  }
 
   let why;
   if (isNeutral(p1) && isNeutral(p2)) {
@@ -158,21 +220,15 @@ function buildNarrative({ occasion, g1, g2, c1, c2, keys, acc, opts }) {
   return parts.join(" ");
 }
 
-function buildDressNarrative({ occasion, dressColor, acc }) {
+function buildDressNarrative(args) {
+  if (LANG !== "it") return foreignDress(args);
+  const { occasion, dressColor, acc } = args;
   const parts = [];
   parts.push({
     formale: "In un contesto formale il vestito deve essere sobrio ed elegante.",
     semiformale: "In un'occasione semiformale il vestito può concedersi colori più morbidi, restando curato.",
     casual: "In un look casual il vestito può essere più espressivo e libero nel colore.",
   }[occasion]);
-  if (LANG !== "it") {
-    parts.push({
-      formale: "Il risultato è un outfit formale pulito, con il vestito protagonista.",
-      semiformale: "Il risultato è un outfit semiformale equilibrato tra vestito e accessori.",
-      casual: "Il risultato è un look casual armonioso e personale.",
-    }[occasion]);
-    return parts.join(" ");
-  }
   parts.push(`L'outfit ruota intorno al vestito ${colorPair(dressColor, "m")}${dressColor.third ? " (tricolore)" : dressColor.secondary ? " (bicolore)" : ""}, ${isNeutral(dressColor.primary) ? "una base neutra ed essenziale" : "un colore protagonista ben definito"}.`);
   const accParts = [];
   if (acc.shoes) accParts.push(isNeutral(acc.shoes)

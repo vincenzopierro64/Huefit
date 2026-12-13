@@ -529,7 +529,7 @@ export default function Home() {
               <span className="text-4xl">🪄</span>
               <span className="text-lg font-bold">Crea il tuo guardaroba e ti suggerisco l'outfit</span>
               <span className="text-sm text-gray-500">Inserisci una volta i capi che hai: poi scegli occasione e stagione e io abbino i tuoi vestiti.</span>
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">⏱️ 5 minuti la prima volta, poi un tocco</span>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">⏱️ 5-10 minuti la prima volta, poi un tocco</span>
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-3 pt-1">
@@ -542,6 +542,9 @@ export default function Home() {
               <span><span className="block text-sm font-bold text-gray-800 leading-tight">Come funziona HueFit?</span><span className="block text-xs text-gray-500">Guida in 1 minuto</span></span>
             </button>
           </div>
+          <Link to="/Account?idea=1" className="flex min-h-[48px] items-center justify-center gap-2 text-sm font-semibold text-gray-600 underline underline-offset-4">
+            <span aria-hidden="true">💡</span> Hai un'idea per migliorare HueFit?
+          </Link>
         </div>
       ) : (<>
       {/* Barra in basso (componente unico dell'app) */}

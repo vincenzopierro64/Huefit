@@ -81,6 +81,7 @@ function OutfitCard({ outfit, onDelete }) {
       className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
     >
       <div className="px-5 py-3 border-b border-gray-50 flex items-center justify-between">
+        <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span className="text-lg">{OCCASION_ICONS[outfit.occasion] || "👕"}</span>
           <span className="font-bold text-gray-800 text-sm">
@@ -89,6 +90,8 @@ function OutfitCard({ outfit, onDelete }) {
           {outfit.time_slot && (
             <span className="text-xs text-gray-400">· {TIME_LABELS[outfit.time_slot] || ""}</span>
           )}
+        </div>
+        {outfit.from === "wardrobe" && <p className="mt-0.5 text-xs text-gray-500">🪄 Dal tuo guardaroba</p>}
         </div>
         <Button
           variant="ghost"

@@ -58,6 +58,13 @@ export function setAllAvailable() {
   w.items = w.items.map(({ unavailable, ...i }) => i);
   return store(w);
 }
+/** Capi indossati oggi: per qualche giorno il suggerimento propone prima gli altri */
+export const today = () => new Date().toISOString().slice(0, 10);
+export function setWorn(ids) {
+  const w = loadWardrobe(), d = today();
+  w.items = w.items.map((i) => (ids.includes(i.id) ? { ...i, worn: d } : i));
+  return store(w);
+}
 /** Sostituisce tutto il guardaroba (dati scaricati dall'account) */
 export function replaceWardrobe(w) { return store({ ...empty(), ...w, items: Array.isArray(w?.items) ? w.items : [] }); }
 export function removeItem(id) { const w = loadWardrobe(); w.items = w.items.filter((i) => i.id !== id); return store(w); }
