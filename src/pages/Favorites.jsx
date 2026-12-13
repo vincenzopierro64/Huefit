@@ -39,7 +39,7 @@ function colorsOf(o) {
   set("shoes", o.shoes_color); set("bag", o.borsa_color); set("jewels", o.gioielli_color);
   return c;
 }
-const ORDER = ["hat", "jacket", "dress", "top", "tie", "belt", "bottom", "socks", "collant", "shoes", "bag", "jewels"];
+const ORDER = ["dress", "top", "tie", "jacket", "belt", "bottom", "socks", "collant", "shoes", "hat", "bag", "jewels"];
 
 function OutfitCard({ outfit, onDelete }) {
   const [deleting, setDeleting] = useState(false);
