@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ALL_COLORS } from "@/components/colorEngine";
+import { ALL_COLORS, autumnPair, autumnDark } from "@/components/colorEngine";
 import { LANG } from "@/i18n";
 import { EXPLAIN } from "../../i18n/explain.js";
 
@@ -97,6 +97,7 @@ function foreignNarrative({ occasion, g1, g2, c1, c2, keys, acc, opts }) {
   const bal = n === keys.length ? "all" : n >= keys.length - 1 ? "one" : w > c ? "warm" : c > w ? "cool" : "mix";
   const parts = [L.intro[occasion] + " " + L.balance(L.bal[bal])];
   const why = isNeutral(p1) && isNeutral(p2) ? L.why.both : isNeutral(p1) ? L.why.n1(A, B) : isNeutral(p2) ? L.why.n2(A, B)
+    : autumnPair(p1, p2) ? L.why.autumn(fcol(p1), fcol(p2), autumnDark(p1, p2))
     : cat(p1) === cat(p2) ? L.why.same : L.why.contrast(fcol(p1), fcol(p2));
   parts.push(L.main(A, fpair(c1), B, fpair(c2), why));
   const X = L.acc, out = [];
@@ -167,6 +168,8 @@ function buildNarrative(args) {
     why = `${a.art} ${a.name} ${a.form.endsWith("p") ? "fanno" : "fa"} da base neutra e ${a.form.endsWith("p") ? "lasciano" : "lascia"} risaltare il colore ${b.name === "scarpe" ? "delle" : b.art === "il" ? "del" : "della"} ${b.name}`;
   } else if (isNeutral(p2)) {
     why = `${b.art} ${b.name} ${b.form.endsWith("p") ? "bilanciano" : "bilancia"} il colore ${a.name === "scarpe" ? "delle" : a.art === "il" ? "del" : "della"} ${a.name}, evitando un eccesso cromatico`;
+  } else if (autumnPair(p1, p2)) {
+    why = `${colorAdj(p1)} e ${colorAdj(p2)} sono due tonalità calde e profonde che si completano in modo naturale, un classico autunnale${autumnDark(p1, p2) ? ". Sono entrambi scuri: un capo o un accessorio chiaro, come panna o beige, alleggerisce l'insieme" : ""}`;
   } else if (cat(p1) === cat(p2)) {
     why = "i due colori appartengono alla stessa famiglia e creano un elegante tono su tono";
   } else {

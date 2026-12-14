@@ -539,8 +539,17 @@ const CLASSIC_PAIRS = {
   red: ["blue"],
   purple: [],
 };
+// Classico autunnale: i marroni con i rossi profondi, i toni terra e il prugna (es. pantalone marrone e maglia bordeaux)
+const AUTUMN_BROWNS = new Set(["marrone", "marrone_scuro", "cioccolato", "tabacco", "cuoio", "cognac", "cammello"]);
+const AUTUMN_DEEP = new Set(["bordeaux", "borgogna", "mattone", "ruggine", "terracotta", "prugna"]);
+export const autumnPair = (a, b) => (AUTUMN_BROWNS.has(a) && AUTUMN_DEEP.has(b)) || (AUTUMN_BROWNS.has(b) && AUTUMN_DEEP.has(a));
+const AUTUMN_DARK = new Set(["marrone_scuro", "cioccolato", "bordeaux", "borgogna", "prugna"]);
+/** Entrambi molto scuri: serve un punto chiaro (panna, beige…) per alleggerire */
+export const autumnDark = (a, b) => AUTUMN_DARK.has(a) && AUTUMN_DARK.has(b);
+
 function ruleCompatible(topColor, pantsColor) {
   if (!topColor || !pantsColor || topColor === pantsColor) return false;
+  if (autumnPair(topColor, pantsColor)) return true;
   const a = ALL_COLORS[topColor]?.category || "", b = ALL_COLORS[pantsColor]?.category || "";
   const na = a.startsWith("neutral"), nb = b.startsWith("neutral");
   if (na && nb) return !(a === "neutral_light" && b === "neutral_light"); // evita il total-chiaro piatto
@@ -552,6 +561,7 @@ function ruleCompatible(topColor, pantsColor) {
 export function colorsGoTogether(a, b) {
   if (!a || !b) return true;
   if (a === b) return true;
+  if (autumnPair(a, b)) return true;
   const ca = ALL_COLORS[a]?.category || "", cb = ALL_COLORS[b]?.category || "";
   if (ca.startsWith("neutral") || cb.startsWith("neutral") || ca === "metal" || cb === "metal") return true;
   if (ca === cb) return true;
