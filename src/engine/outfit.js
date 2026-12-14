@@ -192,6 +192,7 @@ function harmony(ctx, a, ca, b, cb) {
     const j = val("jewels"), other = pa === "jewels" ? pb : pa;
     if (!["top", "dress"].includes(other)) return true;
     const c = cat(val(other));
+    if (lightness(val(other)) < 0.4) return true; // colori profondi (blu navy, bordeaux…): oro e argento stanno bene entrambi
     if (["warm", "earth", "red", "brown", "pink"].includes(c)) return j !== "argento";
     if (["blue", "green", "purple"].includes(c)) return j !== "oro" && j !== "oro_rosa";
     return true;

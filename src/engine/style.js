@@ -142,8 +142,12 @@ export function pairOK(ctx, a, ca, b, cb) {
   // Camicia ↔ giacca: dal chiaro allo scuro
   if (has(a, b, "top", "jacket")) {
     const t = v("top"), j = v("jacket");
-    if (o === "formale") return L(t) >= L(j) + 12;
-    if (o === "semiformale") return L(t) >= L(j) + 12 || L(j) >= L(t) + 25 || (ctx.timeSlot === "sera" && L(t) < 35 && L(j) < 35 && t !== j);
+    // camicia chiara (celeste, rosa, lavanda…) sotto qualsiasi giacca di un altro colore: il classico (es. giacca grigia o beige e camicia celeste)
+    const lightShirt = L(t) >= 62 && !sameGroup(t, j);
+    if (o === "formale") return L(t) >= L(j) + 12 || lightShirt;
+    // maglia scura sotto giacca scura di un'altra famiglia (es. dolcevita bordeaux sotto blazer blu navy, nero sotto antracite)
+    const darkKnit = !sameGroup(t, j) && colorsGoTogether(t, j) && !((t === "nero" || j === "nero") && (["blu", "terra"].includes(group(t)) || ["blu", "terra"].includes(group(j))));
+    if (o === "semiformale") return L(t) >= L(j) + 12 || lightShirt || darkKnit || L(j) >= L(t) + 25 || (ctx.timeSlot === "sera" && L(t) < 35 && L(j) < 35 && t !== j);
     return t === j ? isTailorNeutral(t) : Math.abs(L(t) - L(j)) >= 10 || !sameGroup(t, j);
   }
   // Camicia ↔ pantalone: mai "quasi uguale"
@@ -157,8 +161,8 @@ export function pairOK(ctx, a, ca, b, cb) {
       if ((t === "nero" && ["blu_navy", "blu_notte"].includes(p)) || (p === "nero" && ["blu_navy", "blu_notte"].includes(t))) return false; // nero e blu notte "sembrano sbagliati"
     }
     // la camicia è più chiara dell'abito; le camicie pastello (celeste, rosa, lavanda) stanno anche
-    // con l'abito grigio chiaro o beige, e la camicia blu anche con l'abito grigio
-    if (o === "formale" && !female && L(t) < L(p) + 12 && !(PASTEL_SHIRTS.has(t) && L(t) > 62) && !(t === "blu" && ["grigio_scuro", "grigio", "grigio_chiaro", "beige"].includes(p))) return false;
+    // con l'abito grigio chiaro o beige
+    if (o === "formale" && !female && L(t) < L(p) + 12 && !(PASTEL_SHIRTS.has(t) && L(t) > 62)) return false;
     return true;
   }
   // Cravatta
@@ -171,7 +175,7 @@ export function pairOK(ctx, a, ca, b, cb) {
   if (has(a, b, "shoes", "bottom")) {
     const s = v("shoes"), p = v("bottom");
     if (o === "formale" && L(s) > L(p) + 20) return false;
-    if (o === "semiformale" && L(s) > L(p) + 30) return false;
+    if (o === "semiformale" && L(s) > L(p) + 30 && !(isBrownLeather(s) && ["blu", "grigi"].includes(group(p)))) return false; // cognac col blu e col grigio: classico
     if (o !== "casual" && s === "nero" && isWarmLight(p)) return false;
     if (o !== "casual" && p === "nero" && isBrownLeather(s)) return false;        // col nero, scarpe nere
     if (s === "nero" && ["marrone", "marrone_scuro", "cioccolato", "tabacco", "cognac", "cuoio"].includes(p)) return false; // anche nel casual: mai scarpe nere col pantalone marrone
@@ -195,8 +199,10 @@ export function pairOK(ctx, a, ca, b, cb) {
   // Borsa ↔ scarpe
   if (has(a, b, "bag", "shoes")) {
     const bg = v("bag"), sh = v("shoes");
-    if (o === "formale") return bg === sh || ["oro", "argento"].includes(bg) || (isTailorNeutral(bg) && L(bg) < 35 && L(sh) < 35);
-    if (o === "semiformale") return bg === sh || sameGroup(bg, sh) || (isTailorNeutral(bg) && isTailorNeutral(sh));
+    const NUDE = ["cipria", "beige", "sabbia", "nudo"];
+    if (o === "formale") return bg === sh || ["oro", "argento"].includes(bg) || NUDE.includes(bg) || (isTailorNeutral(bg) && L(bg) < 35 && L(sh) < 35);
+    // nel business una borsa d'accento (bordeaux, rosa antico, cognac…) sta con scarpe neutre
+    if (o === "semiformale") return bg === sh || sameGroup(bg, sh) || NUDE.includes(bg) || (isTailorNeutral(bg) && isTailorNeutral(sh)) || ((isTailorNeutral(sh) || isTailorNeutral(bg)) && colorsGoTogether(bg, sh));
     return true;
   }
   // Collant

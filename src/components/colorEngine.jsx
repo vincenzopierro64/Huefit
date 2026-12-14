@@ -558,7 +558,7 @@ export const autumnDark = (a, b) => AUTUMN_DARK.has(a) && AUTUMN_DARK.has(b);
 // ─────────────────────────────────────────────────────────────
 const WARDROBE_NEUTRAL = new Set(["blu_navy", "blu_notte", "jeans", "indaco", "cammello", "marrone", "marrone_scuro",
   "cioccolato", "tabacco", "cognac", "cuoio", "corda", "verde_oliva", "verde_militare"]);
-const hslOf = (k) => {
+const _hslOf = (k) => {
   const h = ALL_COLORS[k]?.hex || "#808080";
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
@@ -567,7 +567,15 @@ const hslOf = (k) => {
   const hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   return { h: (hh * 60 + 360) % 360, s, l };
 };
-const isVividColor = (k) => { const { s, l } = hslOf(k); return k === "verde_lime" || (s > 0.5 && l > 0.28 && l < 0.72); };
+// "Acceso" = colore protagonista: croma percettiva (CIE Lab) alta e non scuro, come isStatement del motore di stile
+const labCL = (k) => {
+  const n = parseInt((ALL_COLORS[k]?.hex || "#808080").slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const X = f((c[0] * 0.4124 + c[1] * 0.3576 + c[2] * 0.1805) / 0.95047), Y = f(c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722), Z = f((c[0] * 0.0193 + c[1] * 0.1192 + c[2] * 0.9505) / 1.08883);
+  return { L: 116 * Y - 16, C: Math.hypot(500 * (X - Y), 200 * (Y - Z)) };
+};
+const isVividColor = (k) => { const { L, C } = labCL(k); return C >= 55 && L >= 30; };
 const famOf = (k) => ({ warm: "yellow", earth: "orange" }[ALL_COLORS[k]?.category] || ALL_COLORS[k]?.category || "");
 const plainNeutral = (k) => { const c = ALL_COLORS[k]?.category || ""; return c.startsWith("neutral") || c === "metal" || WARDROBE_NEUTRAL.has(k); };
 const VIVID_RED = new Set(["rosso", "carminio", "corallo", "ciclamino", "rosa"]);
@@ -579,12 +587,18 @@ export function colorClash(a, b) {
   const fa = famOf(a), fb = famOf(b);
   if (a === "verde_lime" || b === "verde_lime") { const o = a === "verde_lime" ? fb : fa; if (!["blue", "green"].includes(o)) return true; }
   if (isVividColor(a) && isVividColor(b)) {
-    const ha = hslOf(a).h, hb = hslOf(b).h, dh = Math.min(Math.abs(ha - hb), 360 - Math.abs(ha - hb));
+    const ha = _hslOf(a).h, hb = _hslOf(b).h, dh = Math.min(Math.abs(ha - hb), 360 - Math.abs(ha - hb));
     if (fa !== fb || dh > 25) return true;
   }
   const pair = (x, y) => (fa === x && fb === y) || (fa === y && fb === x);
   const redOf = fa === "red" || fa === "pink" ? a : b, other = redOf === a ? b : a;
   if ((pair("red", "green") || pair("pink", "green")) && VIVID_RED.has(redOf) && FULL_GREEN.has(other)) return true;
+  // arancione e corallo accesi: niente verdi pieni né viola (complementari troppo forti)
+  if (["arancione", "corallo"].some((k) => k === a || k === b) && (FULL_GREEN.has(a) || FULL_GREEN.has(b) || fa === "purple" || fb === "purple")) return true;
+  // arancione acceso e blu elettrico: complementari troppo forti (col blu navy invece è un classico)
+  if (["arancione", "corallo"].some((k) => k === a || k === b) && ["blu", "cobalto"].some((k) => k === a || k === b)) return true;
+  // viola pieno e giallo acceso: complementari che stonano (prugna e senape, più spenti, invece vanno)
+  if (["viola", "ametista"].some((k) => k === a || k === b) && (fa === "yellow" || fb === "yellow") && (isVividColor(a) || isVividColor(b))) return true;
   // rosso acceso e viola: si fanno a pugni (bordeaux e prugna, entrambi profondi, invece convivono)
   if (pair("red", "purple") && ["rosso", "carminio", "corallo"].some((k) => k === a || k === b)) return true;
   return false;
@@ -611,8 +625,8 @@ export function colorsGoTogether(a, b) {
   if (autumnPair(a, b)) return true;
   const ca = ALL_COLORS[a]?.category || "", cb = ALL_COLORS[b]?.category || "";
   if (ca.startsWith("neutral") || cb.startsWith("neutral") || ca === "metal" || cb === "metal") return true;
-  if (ca === cb) return true;
-  return (CLASSIC_PAIRS[ca] || []).includes(cb) || (CLASSIC_PAIRS[cb] || []).includes(ca);
+  // stessa regola di maglia e pantalone: due colori stanno insieme salvo le stonature riconosciute
+  return true;
 }
 
 /** Gioielli: oro per palette calde, argento per palette fredde, perle e neutri sempre */
