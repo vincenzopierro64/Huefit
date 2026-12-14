@@ -547,9 +547,55 @@ const AUTUMN_DARK = new Set(["marrone_scuro", "cioccolato", "bordeaux", "borgogn
 /** Entrambi molto scuri: serve un punto chiaro (panna, beige…) per alleggerire */
 export const autumnDark = (a, b) => AUTUMN_DARK.has(a) && AUTUMN_DARK.has(b);
 
+// ─────────────────────────────────────────────────────────────
+// Regola dei consulenti d'immagine per due colori non neutri.
+// Neutri "da guardaroba": vanno con quasi tutto (navy, denim, marroni, cammello, oliva, militare).
+// Due colori vanno insieme, salvo le stonature riconosciute:
+//  · due colori accesi di famiglie diverse (es. viola e giallo vivi, arancione e rosa vivi);
+//  · rosso o rosa accesi con verde pieno (effetto "Natale"), rosso acceso con viola;
+//  · il verde lime solo con neutri, blu e verdi.
+// I casi "quasi uguali" (due bianchi diversi, due marroni identici…) li scarta pairOK.
+// ─────────────────────────────────────────────────────────────
+const WARDROBE_NEUTRAL = new Set(["blu_navy", "blu_notte", "jeans", "indaco", "cammello", "marrone", "marrone_scuro",
+  "cioccolato", "tabacco", "cognac", "cuoio", "corda", "verde_oliva", "verde_militare"]);
+const hslOf = (k) => {
+  const h = ALL_COLORS[k]?.hex || "#808080";
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return { h: 0, s: 0, l };
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (hh * 60 + 360) % 360, s, l };
+};
+const isVividColor = (k) => { const { s, l } = hslOf(k); return k === "verde_lime" || (s > 0.5 && l > 0.28 && l < 0.72); };
+const famOf = (k) => ({ warm: "yellow", earth: "orange" }[ALL_COLORS[k]?.category] || ALL_COLORS[k]?.category || "");
+const plainNeutral = (k) => { const c = ALL_COLORS[k]?.category || ""; return c.startsWith("neutral") || c === "metal" || WARDROBE_NEUTRAL.has(k); };
+const VIVID_RED = new Set(["rosso", "carminio", "corallo", "ciclamino", "rosa"]);
+const FULL_GREEN = new Set(["verde_bosco", "verde_scuro", "verde_smeraldo", "verde_lime", "verde_menta"]);
+
+/** Vera stonatura tra due colori: non si propone in nessuna occasione */
+export function colorClash(a, b) {
+  if (!a || !b || a === b || plainNeutral(a) || plainNeutral(b)) return false;
+  const fa = famOf(a), fb = famOf(b);
+  if (a === "verde_lime" || b === "verde_lime") { const o = a === "verde_lime" ? fb : fa; if (!["blue", "green"].includes(o)) return true; }
+  if (isVividColor(a) && isVividColor(b)) {
+    const ha = hslOf(a).h, hb = hslOf(b).h, dh = Math.min(Math.abs(ha - hb), 360 - Math.abs(ha - hb));
+    if (fa !== fb || dh > 25) return true;
+  }
+  const pair = (x, y) => (fa === x && fb === y) || (fa === y && fb === x);
+  const redOf = fa === "red" || fa === "pink" ? a : b, other = redOf === a ? b : a;
+  if ((pair("red", "green") || pair("pink", "green")) && VIVID_RED.has(redOf) && FULL_GREEN.has(other)) return true;
+  // rosso acceso e viola: si fanno a pugni (bordeaux e prugna, entrambi profondi, invece convivono)
+  if (pair("red", "purple") && ["rosso", "carminio", "corallo"].some((k) => k === a || k === b)) return true;
+  return false;
+}
+
 function ruleCompatible(topColor, pantsColor) {
   if (!topColor || !pantsColor || topColor === pantsColor) return false;
+  if (colorClash(topColor, pantsColor)) return false;
   if (autumnPair(topColor, pantsColor)) return true;
+  // due colori veri (o un colore e un neutro da guardaroba) senza stonature: stanno insieme
+  if (!(ALL_COLORS[topColor]?.category || "").startsWith("neutral") && !(ALL_COLORS[pantsColor]?.category || "").startsWith("neutral")) return true;
   const a = ALL_COLORS[topColor]?.category || "", b = ALL_COLORS[pantsColor]?.category || "";
   const na = a.startsWith("neutral"), nb = b.startsWith("neutral");
   if (na && nb) return !(a === "neutral_light" && b === "neutral_light"); // evita il total-chiaro piatto
@@ -561,6 +607,7 @@ function ruleCompatible(topColor, pantsColor) {
 export function colorsGoTogether(a, b) {
   if (!a || !b) return true;
   if (a === b) return true;
+  if (colorClash(a, b)) return false;
   if (autumnPair(a, b)) return true;
   const ca = ALL_COLORS[a]?.category || "", cb = ALL_COLORS[b]?.category || "";
   if (ca.startsWith("neutral") || cb.startsWith("neutral") || ca === "metal" || cb === "metal") return true;
@@ -581,13 +628,13 @@ export function orderJewelsForTop(list, topColor) {
 export function getMatchingPantsColors(occasion, topColor) {
   const allPantsForOccasion = getPantsColors(occasion);
   const matchesForTop = TOP_TO_PANTS[topColor] || [];
-  return allPantsForOccasion.filter(c => matchesForTop.includes(c) || ruleCompatible(topColor, c));
+  return allPantsForOccasion.filter(c => !colorClash(topColor, c) && (matchesForTop.includes(c) || ruleCompatible(topColor, c)));
 }
 
 export function getMatchingTopColors(occasion, pantsColor) {
   const allTopsForOccasion = getTopColors(occasion);
   const matchesForPants = PANTS_TO_TOP[pantsColor] || [];
-  return allTopsForOccasion.filter(c => matchesForPants.includes(c) || ruleCompatible(c, pantsColor));
+  return allTopsForOccasion.filter(c => !colorClash(c, pantsColor) && (matchesForPants.includes(c) || ruleCompatible(c, pantsColor)));
 }
 
 export function getAccessories(occasion, topColor, pantsColor) {

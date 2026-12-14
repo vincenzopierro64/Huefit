@@ -56,6 +56,7 @@ const TAILOR_NEUTRAL = new Set([
   "verde_oliva", "verde_militare",
 ]);
 export const isTailorNeutral = (k) => TAILOR_NEUTRAL.has(k);
+const PASTEL_SHIRTS = new Set(["celeste", "azzurro", "azzurro_polvere", "blu_chiaro", "rosa_cipria", "rosa_pastello", "lavanda", "lilla", "giallo_pastello"]);
 /** Colore "protagonista": molto saturo e non scuro (rosso, cobalto, lime…) */
 export const isStatement = (k) => !TAILOR_NEUTRAL.has(k) && C(k) >= 55 && L(k) >= 30;
 const isBrownLeather = (k) => ["marrone_scuro", "marrone", "cuoio", "cognac", "tabacco", "cioccolato", "cammello"].includes(k);
@@ -150,7 +151,14 @@ export function pairOK(ctx, a, ca, b, cb) {
     const t = v("top"), p = v("bottom");
     if (t !== p && sameGroup(t, p) && Math.abs(L(t) - L(p)) < 8) return false;
     if (o !== "casual" && t === p) return false;                                    // tono su tono totale solo nel casual
-    if (o === "formale" && !female && L(t) < L(p) + 12) return false;              // la camicia è più chiara dell'abito
+    if (o !== "casual") {                                                             // regole classiche del business
+      const BROWNS = ["marrone", "marrone_scuro", "cioccolato", "tabacco", "cognac", "cuoio"];
+      if ((t === "nero" && BROWNS.includes(p)) || (p === "nero" && BROWNS.includes(t))) return false; // nero e marrone
+      if ((t === "nero" && ["blu_navy", "blu_notte"].includes(p)) || (p === "nero" && ["blu_navy", "blu_notte"].includes(t))) return false; // nero e blu notte "sembrano sbagliati"
+    }
+    // la camicia è più chiara dell'abito; le camicie pastello (celeste, rosa, lavanda) stanno anche
+    // con l'abito grigio chiaro o beige, e la camicia blu anche con l'abito grigio
+    if (o === "formale" && !female && L(t) < L(p) + 12 && !(PASTEL_SHIRTS.has(t) && L(t) > 62) && !(t === "blu" && ["grigio_scuro", "grigio", "grigio_chiaro", "beige"].includes(p))) return false;
     return true;
   }
   // Cravatta
