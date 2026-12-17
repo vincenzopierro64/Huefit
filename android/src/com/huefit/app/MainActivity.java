@@ -1,4 +1,4 @@
-package com.stileperfetto.app;
+package com.huefit.app;
 
 import android.Manifest;
 import android.app.Activity;
@@ -120,7 +120,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Ritorno dall'accesso con Google fatto nel browser: com.stileperfetto.app://login?code=… */
+    /** Ritorno dall'accesso con Google fatto nel browser: com.stileperfetto.app://login?code=…
+     *  Lo schema resta quello vecchio anche col pacchetto com.huefit.app: è registrato tra gli indirizzi di ritorno di Supabase. */
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
