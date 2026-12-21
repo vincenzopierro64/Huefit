@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.huefit.app"
-    android:versionCode="74"
-    android:versionName="8.5">
+    android:versionCode="75"
+    android:versionName="8.6">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 11+: per vedere il motore di sintesi vocale del telefono (voce della guida) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
     <!-- solo per il meteo di oggi, chiesta al primo tocco su "Scegli in base al meteo di oggi" -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />

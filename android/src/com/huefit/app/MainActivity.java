@@ -20,7 +20,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.webkit.JavascriptInterface;
 import java.io.InputStream;
+import java.util.Locale;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
@@ -33,6 +37,8 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + HOST + "/index.html";
     private WebView webView;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
     private static final int REQ_LOCATION = 7;
     private String geoOrigin;
     private GeolocationPermissions.Callback geoCallback;
@@ -46,6 +52,27 @@ public class MainActivity extends Activity {
         }
 
         webView = new WebView(this);
+        // Voce della guida: sintesi vocale del telefono, chiamata dalla pagina come window.HueFitTTS
+        tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+            @Override public void onInit(int status) { ttsReady = status == TextToSpeech.SUCCESS; }
+        });
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { }
+            @Override public void onDone(String id) { ttsDone(id); }
+            @Override @SuppressWarnings("deprecation") public void onError(String id) { ttsDone(id); }
+        });
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void speak(String text, String lang, String id) {
+                if (!ttsReady) { ttsDone(id); return; }
+                Locale loc = Locale.forLanguageTag(lang);
+                if (tts.isLanguageAvailable(loc) >= TextToSpeech.LANG_AVAILABLE) tts.setLanguage(loc);
+                Bundle b = new Bundle();
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, b, id);
+            }
+            @JavascriptInterface
+            public void stop() { if (tts != null) tts.stop(); }
+        }, "HueFitTTS");
         webView.setBackgroundColor(Color.parseColor("#FAFAF9"));
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -179,6 +206,20 @@ public class MainActivity extends Activity {
         if (l.endsWith(".ttf")) return "font/ttf";
         if (l.endsWith(".ico")) return "image/x-icon";
         return "application/octet-stream";
+    }
+
+    private void ttsDone(final String id) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                if (webView != null) webView.evaluateJavascript("window.__huefitTTSDone&&window.__huefitTTSDone(" + org.json.JSONObject.quote(id) + ")", null);
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tts != null) { tts.stop(); tts.shutdown(); }
+        super.onDestroy();
     }
 
     @Override

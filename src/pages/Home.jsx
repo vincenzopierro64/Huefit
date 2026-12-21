@@ -644,7 +644,7 @@ export default function Home() {
               <span><span className="block text-sm font-bold text-gray-800 leading-tight">Come funziona HueFit?</span><span className="block text-xs text-gray-500">Guida in 1 minuto</span></span>
             </button>
           </div>
-          <Link to="/Account?idea=1" className="flex min-h-[48px] items-center justify-center gap-2 text-sm font-semibold text-gray-600 underline underline-offset-4">
+          <Link to="/Account?idea=1" className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 text-base font-bold text-gray-800">
             <span aria-hidden="true">💡</span> Hai un'idea per migliorare HueFit?
           </Link>
         </div>

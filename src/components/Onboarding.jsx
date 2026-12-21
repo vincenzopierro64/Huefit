@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Pause, Play } from "lucide-react";
+import { Volume2, VolumeX, ArrowRight, Pause, Play } from "lucide-react";
 import { ButtonMark, Wordmark } from "./Logo";
 import { ALL_COLORS } from "./colorEngine";
+import { speak, stopVoice, voiceOn, setVoiceOn, voiceAvailable } from "@/lib/voice";
 import OutfitAvatar3D, { hasWebGL } from "./OutfitAvatar3D";
 
 export const GUIDE_KEY = "huefit_guida_vista_v1";
@@ -263,13 +264,13 @@ function SceneStart() {
 const MODE1 = { num: "Modalità 1", nome: "Abbinamento veloce", cls: "bg-gray-900 text-white border-2 border-gray-900" };
 const MODE2 = { num: "Modalità 2", nome: "Ti suggerisco l'outfit", cls: "bg-white text-gray-800 border-2 border-gray-200" };
 const SLIDES = [
-  { scene: SceneWelcome, title: "Benvenuto in HueFit", text: "Abbina i colori come un sarto, in due modi: scegli tu, oppure scelgo io dal tuo guardaroba." },
-  { scene: SceneFlow1, ms: FLOW_MS, mode: MODE1, title: "Rispondi a 4 domande", text: "Uomo o donna, quando, per quale occasione e da quali 2 capi parti." },
-  { scene: SceneFlow2, ms: FLOW_MS, mode: MODE1, title: "Scegli i colori, capo per capo", text: "Vedi solo i colori giusti. Cintura, calzini e scarpe li scegli tu, oppure li completo io." },
-  { scene: SceneRefine, ms: FLOW_MS, mode: MODE1, title: "Rifinisci e guardalo sull'avatar", text: "Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano." },
-  { scene: SceneAddWardrobe, ms: FLOW_MS, mode: MODE2, title: "Aggiungi i capi in pochi tocchi", text: "Scegli tipo, stagioni e vestibilità, poi tocca tutti i colori che hai: ogni colore diventa un capo." },
-  { scene: SceneSuggest, mode: MODE2, title: "Scegli l'occasione, al resto penso io", text: "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio." },
-  { scene: SceneStart, title: "Si parte!", text: "Scegli la modalità che preferisci. La guida è sempre in «Come funziona HueFit?»." },
+  { scene: SceneWelcome, title: "Benvenuto in HueFit", text: "Abbina i colori come un sarto, in due modi: scegli tu, oppure scelgo io dal tuo guardaroba.", say: "Benvenuto in HueFit! Qui impari ad abbinare i colori dei vestiti come un vero sarto. Puoi farlo in due modi: scegli tu i capi, oppure li scelgo io dal tuo guardaroba." },
+  { scene: SceneFlow1, ms: FLOW_MS, mode: MODE1, title: "Rispondi a 4 domande", text: "Uomo o donna, quando, per quale occasione e da quali 2 capi parti.", say: "Prima modalità: l'abbinamento veloce. Rispondi a quattro domande semplici: se sei uomo o donna, in che momento della giornata, per quale occasione, e da quali due capi vuoi partire." },
+  { scene: SceneFlow2, ms: FLOW_MS, mode: MODE1, title: "Scegli i colori, capo per capo", text: "Vedi solo i colori giusti. Cintura, calzini e scarpe li scegli tu, oppure li completo io.", say: "Poi scegli i colori, un capo alla volta. Ti mostro solo i colori che stanno bene con quelli già scelti. Cintura, calzini e scarpe puoi sceglierli tu, oppure li completo io." },
+  { scene: SceneRefine, ms: FLOW_MS, mode: MODE1, title: "Rifinisci e guardalo sull'avatar", text: "Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano.", say: "Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'omino si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché." },
+  { scene: SceneAddWardrobe, ms: FLOW_MS, mode: MODE2, title: "Aggiungi i capi in pochi tocchi", text: "Scegli tipo, stagioni e vestibilità, poi tocca tutti i colori che hai: ogni colore diventa un capo.", say: "Seconda modalità: il tuo guardaroba. Aggiungi i capi che hai in pochi tocchi. Scegli il tipo, le stagioni e la vestibilità, poi tocca tutti i colori che possiedi: ogni colore diventa un capo." },
+  { scene: SceneSuggest, mode: MODE2, title: "Scegli l'occasione, al resto penso io", text: "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio.", say: "Poi scegli l'occasione, e al resto penso io: ti propongo outfit corretti con i tuoi vestiti. Se un capo è da lavare, tocca «Non disponibile» e lo cambio subito." },
+  { scene: SceneStart, title: "Si parte!", text: "Scegli la modalità che preferisci. La guida è sempre in «Come funziona HueFit?».", say: "Ecco fatto! Scegli la modalità che preferisci. Se ti serve, ritrovi questa guida in «Come funziona HueFit?»." },
 ];
 
 export default function Onboarding() {
@@ -281,31 +282,62 @@ export default function Onboarding() {
   const left = useRef(null);   // ms rimanenti della scheda quando si mette in pausa
   const started = useRef(0);
   const timer = useRef(null);
+  // voce: legge la scheda; la scheda successiva arriva quando la voce ha finito
+  const [voice, setVoice] = useState(() => voiceOn() && voiceAvailable());
+  const [spoken, setSpoken] = useState(-1);   // indice della scheda già letta
+  const [blocked, setBlocked] = useState(false); // il browser vuole un tocco prima di parlare
+  const slideStart = useRef(0);
   useEffect(() => {
     const on = () => { setI(0); setAuto(true); setPaused(false); setOpen(true); };
     window.addEventListener("huefit-guide", on);
     return () => window.removeEventListener("huefit-guide", on);
   }, []);
-  const close = () => { try { localStorage.setItem(GUIDE_KEY, "1"); } catch { /* */ } setOpen(false); };
+  const close = () => { stopVoice(); try { localStorage.setItem(GUIDE_KEY, "1"); } catch { /* */ } setOpen(false); };
+  useEffect(() => { slideStart.current = performance.now(); }, [i, open]);
+  useEffect(() => {
+    if (!open || !voice || paused) { stopVoice(); return; }
+    setSpoken(-1);
+    speak(SLIDES[i].say, (wasBlocked) => { setBlocked(wasBlocked); setSpoken(i); });
+    return () => stopVoice();
+  }, [i, open, voice, paused]);
+  useEffect(() => () => stopVoice(), []);
+  const toggleVoice = () => {
+    if (!voiceAvailable()) return;
+    if (voice && !blocked) { setVoice(false); setVoiceOn(false); return; }
+    setBlocked(false); setVoiceOn(true);
+    if (voice) { speak(SLIDES[i].say, (b) => { setBlocked(b); setSpoken(i); }); } else setVoice(true);
+  };
   const go = (n, user = true) => { if (user) { setAuto(false); setPaused(false); } if (n >= SLIDES.length) return close(); if (n < 0) return; setDir(n > i ? 1 : -1); setI(n); };
   useEffect(() => { left.current = null; }, [i]);
   useEffect(() => {
     if (!open || !auto || paused || i >= SLIDES.length - 1) return;
-    const ms = left.current ?? (SLIDES[i].ms || AUTO_MS);
+    if (voice && spoken !== i) return; // aspetto che la voce finisca la scheda
+    const ms = voice ? Math.max(900, (SLIDES[i].ms || AUTO_MS) - (performance.now() - slideStart.current))
+      : left.current ?? (SLIDES[i].ms || AUTO_MS);
     started.current = performance.now();
     timer.current = setTimeout(() => go(i + 1, false), ms);
     return () => {
       clearTimeout(timer.current);
       left.current = Math.max(0, ms - (performance.now() - started.current));
     };
-  }, [i, open, auto, paused]);
+  }, [i, open, auto, paused, voice, spoken]);
   if (!open) return null;
   const S = SLIDES[i], Scene = S.scene, last = i === SLIDES.length - 1;
   return (
     <div className="fixed inset-0 z-[80] bg-[#FAFAF9] flex flex-col" role="dialog" aria-modal="true" aria-label="Guida di HueFit"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div className="flex items-center justify-between px-4 h-14">
-        <span className="text-xs font-semibold text-gray-400">{i + 1} di {SLIDES.length}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-gray-400">{i + 1} di {SLIDES.length}</span>
+          {voiceAvailable() && (
+            <button type="button" onClick={toggleVoice} aria-pressed={voice && !blocked}
+              aria-label={voice && !blocked ? "Spegni la voce" : "Accendi la voce"}
+              className={`flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-sm font-semibold ${voice && !blocked ? "text-gray-700 hover:bg-gray-100" : "bg-gray-900 text-white"}`}>
+              {voice && !blocked ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              {blocked && voice ? "Tocca per ascoltare" : voice ? "Voce" : "Voce spenta"}
+            </button>
+          )}
+        </div>
         {!last && <button type="button" onClick={close} className="min-h-[44px] px-3 rounded-full text-sm font-semibold text-gray-500 hover:bg-gray-100">Salta</button>}
       </div>
       <AnimatePresence mode="wait" custom={dir}>
@@ -344,7 +376,7 @@ export default function Onboarding() {
         </div>
         {auto && !last && (
           <><div className="h-1 bg-gray-100"><div key={i} className="h-full bg-gray-900 origin-left"
-            style={{ animation: `huefit-guide-bar ${(SLIDES[i].ms || AUTO_MS) / 1000}s linear forwards`, animationPlayState: paused ? "paused" : "running" }} /></div>
+            style={{ animation: `huefit-guide-bar ${Math.max(SLIDES[i].ms || AUTO_MS, voice && !blocked ? SLIDES[i].say.length * 70 + 900 : 0) / 1000}s linear forwards`, animationPlayState: paused ? "paused" : "running" }} /></div>
           <style>{"@keyframes huefit-guide-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}"}</style></>
         )}
       </div>

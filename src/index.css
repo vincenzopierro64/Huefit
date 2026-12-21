@@ -77,11 +77,8 @@
 
 
 
-@media (prefers-color-scheme: dark) {
-  body {
-    @apply dark;
-  }
-}
+/* HueFit ha solo il tema chiaro: col telefono in modalità scura il testo dei campi diventava bianco su bianco */
+:root { color-scheme: light; }
 
 @layer base {
   * {
