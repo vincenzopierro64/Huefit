@@ -4,7 +4,7 @@ import { ALL_COLORS } from "./colorEngine";
 // ─────────────────────────────────────────────────────────────
 // Avatar illustrato in SVG: gratuito, istantaneo, offline.
 // Ogni capo usa esattamente il colore (HEX) scelto dall'utente;
-// i capi bicolore sono divisi a metà verticalmente.
+// nei capi di due o tre colori il secondo va su maniche, tesa o parte bassa, il terzo sui dettagli.
 // ─────────────────────────────────────────────────────────────
 
 const SKIN = "#EAE4DD";
@@ -35,17 +35,17 @@ function isLight(hex) {
   return 0.299 * r + 0.587 * g + 0.114 * b > 200;
 }
 
-// Restituisce { fill, stroke } per un capo, creando un gradiente netto se bicolore
+// Restituisce { fill, stroke } per un capo, con un taglio obliquo se ha più colori
 function usePaint(uid) {
-  return (name, key1, key2) => {
+  return (name, key1, key2, key3) => {
     const c1 = hexOf(key1);
-    const c2 = hexOf(key2);
+    const c2 = hexOf(key2), c3 = c2 ? hexOf(key3) : null;
     if (!c1) return null;
     const stroke = isLight(c1) ? shade(c1, -0.28) : shade(c1, -0.22);
     if (c2) {
-      return { fill: `url(#${uid}-${name})`, stroke, grad: { id: `${uid}-${name}`, c1, c2 } };
+      return { fill: `url(#${uid}-${name})`, stroke, c1, c2, c3: c3 || c2, grad: { id: `${uid}-${name}`, c1, c2, c3 } };
     }
-    return { fill: c1, stroke };
+    return { fill: c1, stroke, c1, c2: c1, c3: c1 };
   };
 }
 
@@ -53,9 +53,11 @@ function Gradients({ list }) {
   return (
     <defs>
       {list.filter(Boolean).map((g) => (
-        <linearGradient key={g.id} id={g.id} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0.5" stopColor={g.c1} />
-          <stop offset="0.5" stopColor={g.c2} />
+        <linearGradient key={g.id} id={g.id} x1="0" y1="0" x2="0.3" y2="1">
+          <stop offset={g.c3 ? 0.6 : 0.65} stopColor={g.c1} />
+          <stop offset={g.c3 ? 0.6 : 0.65} stopColor={g.c2} />
+          <stop offset={g.c3 ? 0.9 : 1} stopColor={g.c2} />
+          <stop offset={g.c3 ? 0.9 : 1} stopColor={g.c3 || g.c2} />
         </linearGradient>
       ))}
       <radialGradient id="avatar-floor" cx="0.5" cy="0.5" r="0.5">
@@ -129,14 +131,15 @@ function Shoes({ paint, style, female, heels, openToe }) {
 
 function Hat({ paint, style }) {
   if (!paint) return null;
-  const { fill, stroke } = paint;
+  const { c1: fill, stroke } = paint;
+  const brim = (d) => (paint.c2 !== fill ? paint.c2 : shade(fill, d)); // tesa, visiera e risvolto
   const s = style && style !== "none" ? style : "fedora";
   switch (s) {
     case "baseball":
       return (
         <g>
           <path d="M118,52 Q120,20 150,18 Q180,20 182,52 Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
-          <path d="M150,50 Q186,46 212,56 Q200,62 150,56 Z" fill={shade(fill, -0.12)} stroke={stroke} strokeWidth="1.5" />
+          <path d="M150,50 Q186,46 212,56 Q200,62 150,56 Z" fill={brim(-0.12)} stroke={stroke} strokeWidth="1.5" />
           <circle cx="150" cy="19" r="3" fill={stroke} />
         </g>
       );
@@ -144,7 +147,7 @@ function Hat({ paint, style }) {
       return (
         <g>
           <path d="M118,54 Q118,14 150,12 Q182,14 182,54 Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
-          <rect x="115" y="44" width="70" height="14" rx="6" fill={shade(fill, -0.1)} stroke={stroke} strokeWidth="1.5" />
+          <rect x="115" y="44" width="70" height="14" rx="6" fill={brim(-0.1)} stroke={stroke} strokeWidth="1.5" />
         </g>
       );
     case "beret":
@@ -158,14 +161,14 @@ function Hat({ paint, style }) {
       return (
         <g>
           <path d="M122,48 Q122,16 150,16 Q178,16 178,48 Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
-          <path d="M112,58 L122,46 L178,46 L188,58 Q150,64 112,58 Z" fill={shade(fill, -0.1)} stroke={stroke} strokeWidth="1.5" />
+          <path d="M112,58 L122,46 L178,46 L188,58 Q150,64 112,58 Z" fill={brim(-0.1)} stroke={stroke} strokeWidth="1.5" />
         </g>
       );
     case "cowboy":
       return (
         <g>
           <path d="M124,44 Q122,14 136,16 Q150,24 164,16 Q178,14 176,44 Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
-          <path d="M96,40 Q110,54 150,52 Q190,54 204,40 Q200,58 150,60 Q100,58 96,40 Z" fill={shade(fill, -0.1)} stroke={stroke} strokeWidth="1.5" />
+          <path d="M96,40 Q110,54 150,52 Q190,54 204,40 Q200,58 150,60 Q100,58 96,40 Z" fill={brim(-0.1)} stroke={stroke} strokeWidth="1.5" />
         </g>
       );
     default: // fedora
@@ -173,8 +176,8 @@ function Hat({ paint, style }) {
         <g>
           <path d="M124,46 Q122,16 150,14 Q178,16 176,46 Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
           <path d="M140,18 Q150,26 160,18" stroke={stroke} strokeWidth="1.5" fill="none" />
-          <rect x="123" y="38" width="54" height="7" fill={shade(fill, -0.3)} />
-          <ellipse cx="150" cy="47" rx="44" ry="7" fill={shade(fill, -0.08)} stroke={stroke} strokeWidth="1.5" />
+          <rect x="123" y="38" width="54" height="7" fill={paint.c3 !== fill ? paint.c3 : shade(fill, -0.3)} />
+          <ellipse cx="150" cy="47" rx="44" ry="7" fill={brim(-0.08)} stroke={stroke} strokeWidth="1.5" />
         </g>
       );
   }
@@ -198,21 +201,21 @@ export default function OutfitAvatar2D({ outfit = {}, options = {}, gender, isDr
   const isSkirt = isFemale && !isDressMode && bottomType === "gonna";
 
   const p = useMemo(() => ({
-    top: paint("top", outfit.top_color, outfit.top_color2),
-    pants: paint("pants", outfit.pants_color, outfit.pants_color2),
-    shoes: paint("shoes", outfit.shoes_color, outfit.shoes_color2),
-    socks: paint("socks", outfit.socks_color, outfit.socks_color2),
-    belt: paint("belt", outfit.belt_color, outfit.belt_color2),
-    jacket: paint("jacket", outfit.jacket_color, outfit.jacket_color2),
-    hat: paint("hat", outfit.hat_color, outfit.hat_color2),
-    tie: paint("tie", outfit.tie_color, outfit.tie_color2),
+    top: paint("top", outfit.top_color, outfit.top_color2, outfit.top_color3),
+    pants: paint("pants", outfit.pants_color, outfit.pants_color2, outfit.pants_color3),
+    shoes: paint("shoes", outfit.shoes_color, outfit.shoes_color2, outfit.shoes_color3),
+    socks: paint("socks", outfit.socks_color, outfit.socks_color2, outfit.socks_color3),
+    belt: paint("belt", outfit.belt_color, outfit.belt_color2, outfit.belt_color3),
+    jacket: paint("jacket", outfit.jacket_color, outfit.jacket_color2, outfit.jacket_color3),
+    hat: paint("hat", outfit.hat_color, outfit.hat_color2, outfit.hat_color3),
+    tie: paint("tie", outfit.tie_color, outfit.tie_color2, outfit.tie_color3),
     collant: paint("collant", outfit.collant_color, null),
-    borsa: paint("borsa", outfit.borsa_color, outfit.borsa_color2),
+    borsa: paint("borsa", outfit.borsa_color, outfit.borsa_color2, outfit.borsa_color3),
     gioielli: paint("gioielli", outfit.gioielli_color, null),
   }), [outfit, uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const grads = Object.values(p).map((x) => x?.grad);
-  const top = p.top || { fill: "#F3F4F6", stroke: "#D1D5DB" };
+  const top = p.top || { fill: "#F3F4F6", stroke: "#D1D5DB", c1: "#F3F4F6", c2: "#F3F4F6", c3: "#F3F4F6" };
   const showSleevesOfTop = !isDressMode && topSleeves !== "sleeveless";
   const showTie = !isFemale && !!p.tie && topType === "shirt";
   const shortPants = !isFemale ? pantsLength === "short" : (!isSkirt && pantsLength === "short");
@@ -264,7 +267,7 @@ export default function OutfitAvatar2D({ outfit = {}, options = {}, gender, isDr
             <path d="M110,254 L190,254 Q200,330 210,404 Q150,416 90,404 Q100,330 110,254 Z" fill={p.pants.fill} stroke={p.pants.stroke} strokeWidth="1.5" />
           )}
           {isDressMode && (
-            <path d="M110,250 L190,250 Q204,330 216,418 Q150,432 84,418 Q96,330 110,250 Z" fill={top.fill} stroke={top.stroke} strokeWidth="1.5" />
+            <path d="M110,250 L190,250 Q204,330 216,418 Q150,432 84,418 Q96,330 110,250 Z" fill={top.c1} stroke={top.stroke} strokeWidth="1.5" />
           )}
 
           {/* Braccia */}
@@ -284,7 +287,7 @@ export default function OutfitAvatar2D({ outfit = {}, options = {}, gender, isDr
               {[topSleeves === "long" ? SLEEVE_LONG_L : SLEEVE_SHORT_L, topSleeves === "long" ? SLEEVE_LONG_R : SLEEVE_SHORT_R].map((d, i) => (
                 <g key={i}>
                   <path d={d} stroke={top.stroke} strokeWidth="27" fill="none" strokeLinecap="round" />
-                  <path d={d} stroke={top.fill} strokeWidth="25" fill="none" strokeLinecap="round" />
+                  <path d={d} stroke={top.c2} strokeWidth="25" fill="none" strokeLinecap="round" />
                 </g>
               ))}
             </g>
@@ -293,7 +296,7 @@ export default function OutfitAvatar2D({ outfit = {}, options = {}, gender, isDr
           {/* Busto (top o corpetto del vestito) */}
           <path
             d={isDressMode || topSleeves === "sleeveless" ? "M114,114 Q150,124 186,114 L198,126 Q206,196 192,262 L108,262 Q94,196 102,126 Z" : TORSO}
-            fill={top.fill} stroke={top.stroke} strokeWidth="1.5" strokeLinejoin="round"
+            fill={isDressMode ? top.c2 : top.c1} stroke={top.stroke} strokeWidth="1.5" strokeLinejoin="round"
           />
 
           {/* Dettagli top */}
@@ -301,8 +304,8 @@ export default function OutfitAvatar2D({ outfit = {}, options = {}, gender, isDr
             <g>
               <path d="M150,124 L150,256" stroke={top.stroke} strokeWidth="1.2" />
               {[146, 172, 198, 224].map((y) => <circle key={y} cx="153" cy={y} r="1.8" fill={top.stroke} />)}
-              <path d="M136,108 L150,128 L140,132 L130,114 Z" fill={top.fill} stroke={top.stroke} strokeWidth="1.2" />
-              <path d="M164,108 L150,128 L160,132 L170,114 Z" fill={top.fill} stroke={top.stroke} strokeWidth="1.2" />
+              <path d="M136,108 L150,128 L140,132 L130,114 Z" fill={top.c3} stroke={top.stroke} strokeWidth="1.2" />
+              <path d="M164,108 L150,128 L160,132 L170,114 Z" fill={top.c3} stroke={top.stroke} strokeWidth="1.2" />
             </g>
           )}
           {!isDressMode && topType === "tshirt" && (
@@ -332,20 +335,20 @@ export default function OutfitAvatar2D({ outfit = {}, options = {}, gender, isDr
               {[SLEEVE_LONG_L, SLEEVE_LONG_R].map((d, i) => (
                 <g key={i}>
                   <path d={d} stroke={p.jacket.stroke} strokeWidth="31" fill="none" strokeLinecap="round" />
-                  <path d={d} stroke={p.jacket.fill} strokeWidth="29" fill="none" strokeLinecap="round" />
+                  <path d={d} stroke={p.jacket.c2} strokeWidth="29" fill="none" strokeLinecap="round" />
                 </g>
               ))}
               {jacketOpen ? (
                 <>
-                  <path d="M132,110 L104,112 L95,124 Q90,210 102,304 L130,304 Q126,200 132,110 Z" fill={p.jacket.fill} stroke={p.jacket.stroke} strokeWidth="1.5" />
-                  <path d="M168,110 L196,112 L205,124 Q210,210 198,304 L170,304 Q174,200 168,110 Z" fill={p.jacket.fill} stroke={p.jacket.stroke} strokeWidth="1.5" />
+                  <path d="M132,110 L104,112 L95,124 Q90,210 102,304 L130,304 Q126,200 132,110 Z" fill={p.jacket.c1} stroke={p.jacket.stroke} strokeWidth="1.5" />
+                  <path d="M168,110 L196,112 L205,124 Q210,210 198,304 L170,304 Q174,200 168,110 Z" fill={p.jacket.c1} stroke={p.jacket.stroke} strokeWidth="1.5" />
                   <path d="M132,110 L122,150 L130,170" stroke={p.jacket.stroke} strokeWidth="1.5" fill="none" />
                   <path d="M168,110 L178,150 L170,170" stroke={p.jacket.stroke} strokeWidth="1.5" fill="none" />
                 </>
               ) : (
                 <>
-                  <path d="M150,206 L128,110 L104,112 L95,124 Q90,210 102,304 L151,304 Z" fill={p.jacket.fill} stroke={p.jacket.stroke} strokeWidth="1.5" strokeLinejoin="round" />
-                  <path d="M150,206 L172,110 L196,112 L205,124 Q210,210 198,304 L149,304 Z" fill={p.jacket.fill} stroke={p.jacket.stroke} strokeWidth="1.5" strokeLinejoin="round" />
+                  <path d="M150,206 L128,110 L104,112 L95,124 Q90,210 102,304 L151,304 Z" fill={p.jacket.c1} stroke={p.jacket.stroke} strokeWidth="1.5" strokeLinejoin="round" />
+                  <path d="M150,206 L172,110 L196,112 L205,124 Q210,210 198,304 L149,304 Z" fill={p.jacket.c1} stroke={p.jacket.stroke} strokeWidth="1.5" strokeLinejoin="round" />
                   <path d="M128,110 L120,150 L140,168 L150,206" stroke={p.jacket.stroke} strokeWidth="1.5" fill="none" />
                   <path d="M172,110 L180,150 L160,168 L150,206" stroke={p.jacket.stroke} strokeWidth="1.5" fill="none" />
                   <circle cx="150" cy="232" r="2.6" fill={p.jacket.stroke} />

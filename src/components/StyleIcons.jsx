@@ -198,7 +198,7 @@ function Cravatta() {
   );
 }
 
-/** Maglietta e camicia affiancate, per "Maglia/Camicia" */
+/** Maglietta e camicia affiancate, per "Maglietta/Camicia" */
 function MagliaCamicia() {
   return (
     <span style={{ display: "inline-flex", alignItems: "flex-end", lineHeight: 1 }} aria-hidden="true">
@@ -208,6 +208,18 @@ function MagliaCamicia() {
   );
 }
 
+// Cappelli: stessa forma che si vede sull'avatar
+const HATS = {
+  baseball: <><path d="M22 74 C22 40 42 24 64 24 C86 24 100 42 100 72 Z" fill="#2F6FD0" /><path d="M64 24 C58 38 56 56 57 74" fill="none" stroke="#1E4F9C" strokeWidth="3" /><path d="M56 72 C78 66 110 70 121 84 C122 89 116 91 110 89 C94 83 76 82 54 84 Z" fill="#1E4F9C" /><path d="M22 74 H70 V84 H26 C23 84 22 80 22 74 Z" fill="#2559AE" /><circle cx="64" cy="23" r="4.5" fill="#1E4F9C" /></>,
+  fedora: <><path d="M34 76 C34 50 36 30 48 28 C56 27 60 35 64 35 C68 35 72 27 80 28 C92 30 94 50 94 76 Z" fill="#8A6A48" /><path d="M33 64 H95 L96 78 H32 Z" fill="#33251A" /><path d="M6 78 C22 72 40 77 64 77 C88 77 106 72 122 78 C116 92 92 96 64 96 C36 96 12 92 6 78 Z" fill="#735539" /></>,
+  beanie: <><path d="M26 78 C24 42 42 20 64 20 C86 20 104 42 102 78 Z" fill="#D9483B" /><path d="M46 28 C40 42 38 58 38 76 M64 21 V76 M82 28 C88 42 90 58 90 76" fill="none" stroke="#B5352A" strokeWidth="4" /><rect x="19" y="72" width="90" height="30" rx="11" fill="#B5352A" /><path d="M35 77 V97 M50 77 V97 M64 77 V97 M78 77 V97 M93 77 V97" stroke="#94271E" strokeWidth="4" strokeLinecap="round" /></>,
+  beret: <><path d="M66 26 L70 14" stroke="#1C1C24" strokeWidth="5" strokeLinecap="round" /><path d="M12 62 C6 38 38 22 70 25 C104 28 126 50 118 72 C114 84 96 82 88 80 L34 74 C22 74 14 70 12 62 Z" fill="#34343F" /><path d="M32 70 C52 78 72 82 92 80 L90 92 C70 94 50 90 34 82 Z" fill="#1C1C24" /></>,
+  bucket: <><path d="M36 66 C37 42 40 28 50 26 C58 24 70 24 78 26 C88 28 91 42 92 66 Z" fill="#8D9B5A" /><path d="M36 62 H92 L118 96 C100 106 28 106 10 96 Z" fill="#74824A" /><path d="M30 76 C50 82 78 82 98 76 M22 87 C46 95 82 95 106 87" fill="none" stroke="#5D6939" strokeWidth="2.6" /></>,
+  cowboy: <><path d="M36 76 C36 48 38 24 50 22 C57 21 60 31 64 31 C68 31 71 21 78 22 C90 24 92 48 92 76 Z" fill="#B07A45" /><path d="M35 64 H93 L94 77 H34 Z" fill="#5A3A1E" /><path d="M4 46 C12 66 34 78 64 78 C94 78 116 66 124 46 C126 76 100 98 64 98 C28 98 2 76 4 46 Z" fill="#966335" /></>,
+};
+const HAT_LABELS = { baseball: "Cappellino", fedora: "Fedora", beanie: "Berretto di lana", beret: "Basco", bucket: "Pescatore", cowboy: "Cowboy" };
+export const hatOptions = () => Object.keys(HATS).map((key) => ({ key, label: HAT_LABELS[key], icon: <svg viewBox="0 6 128 112" width="1.3em" height="1.14em" aria-hidden="true">{HATS[key]}</svg> }));
+
 const PIECE_ICON = { top: MagliaCamicia, jacket: Giubbotto, belt: Cintura, tie: Cravatta };
 const PIECE_EMOJI = { shoes: "👟", hat: "🧢" };
 
@@ -216,7 +228,7 @@ export function pieceIcon(key, emoji) {
   const C = PIECE_ICON[key];
   return C ? <C /> : PIECE_EMOJI[key] || emoji;
 }
-/** Opzione per i selettori a partire da un'etichetta tipo "👕 Maglia/Camicia" */
+/** Opzione per i selettori a partire da un'etichetta tipo "👕 Maglietta/Camicia" */
 export function pieceOption(key, label) {
   const m = /^(\S+)\s+(.+)$/.exec(label);
   return { key, label: m ? m[2] : label, icon: pieceIcon(key, m ? m[1] : null) };

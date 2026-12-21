@@ -267,6 +267,96 @@ export function normalize(ctx, outfit, locked = []) {
   return cur;
 }
 
+// ─────────────────────────────────────────────────────────────
+// Risultato dell'abbinamento veloce: contano SOLO i capi scelti dall'utente.
+// Un capo non ancora scelto non ha colore e non restringe gli altri.
+// ─────────────────────────────────────────────────────────────
+
+/** Toglie dai capi scelti quelli che non esistono più o non sono più coerenti (es. dopo aver cambiato tipo di scarpe): tornano "da scegliere" */
+export function settle(ctx, chosen, locked = []) {
+  const out = {};
+  const order = [...locked, ...ORDER.filter((p) => !locked.includes(p))].filter((p) => p in chosen && applies(p, ctx));
+  for (const p of order) {
+    if (chosen[p] === null) { if (!isRequired(p, ctx)) out[p] = null; continue; }
+    if (locked.includes(p) || strictOptions(p, ctx, out).includes(chosen[p])) out[p] = chosen[p];
+  }
+  return out;
+}
+
+// Regole d'insieme. La regola delle calze (continuano pantalone o scarpe) o riprendono la maglia) si può giudicare solo quando ci sono tutti:
+// se ne manca uno si rimanda, e canComplete() garantisce che esista ancora un colore adatto per quel capo.
+const wholeOK = (ctx, view) => {
+  if (!outfitOK(ctx, "top", view)) return false;
+  return !view.socks || !view.top || !view.bottom || !view.shoes || outfitOK(ctx, "socks", view);
+};
+
+// Memoria dei calcoli già fatti: a parità di occasione, orario e tipi di capo, i colori ammessi e le coppie non cambiano
+// (i capi multicolore, ctx.multi, si controllano a parte)
+const MEMO = new WeakMap(), BY_KEY = new Map();
+function memo(ctx) {
+  let m = MEMO.get(ctx);
+  if (!m) {
+    const { multi, ...base } = ctx, key = JSON.stringify(Object.entries(base).sort());
+    if (!BY_KEY.has(key)) BY_KEY.set(key, { cand: {}, pair: new Map() });
+    MEMO.set(ctx, (m = BY_KEY.get(key)));
+  }
+  return m;
+}
+const cand = (piece, ctx) => { const m = memo(ctx); return (m.cand[piece] ||= candidates(piece, ctx)); };
+function pairFits(ctx, a, ca, b, cb) {
+  const { pair: P } = memo(ctx), k = `${a}|${ca}|${b}|${cb}`;
+  let v = P.get(k);
+  if (v === undefined) P.set(k, (v = compatible(ctx, a, ca, b, cb)));
+  return v && multiOK(ctx, a, ca, b, cb);
+}
+
+/** Colori di un pezzo coerenti con TUTTI i capi già scelti, senza ripieghi */
+export function strictOptions(piece, ctx, chosen) {
+  const others = Object.entries(chosen).filter(([p, c]) => p !== piece && c && applies(p, ctx));
+  const all = Object.fromEntries(others);
+  return cand(piece, ctx).filter((c) => others.every(([p, oc]) => pairFits(ctx, piece, c, p, oc)) && wholeOK(ctx, { ...all, [piece]: c }));
+}
+
+/** Con i capi scelti si può ancora completare l'outfit con tutti i capi obbligatori? */
+export function canComplete(ctx, chosen) {
+  const have = Object.entries(chosen).filter(([p, c]) => c && applies(p, ctx));
+  // per ogni capo mancante, i colori che stanno bene con quelli scelti: si parte dal capo con meno possibilità
+  const doms = ORDER.filter((p) => isRequired(p, ctx) && !chosen[p])
+    .map((p) => [p, cand(p, ctx).filter((c) => have.every(([q, oc]) => pairFits(ctx, p, c, q, oc)))]);
+  const go = (left, cur) => {
+    if (!left.length) return true;
+    if (left.some(([, l]) => !l.length)) return false;
+    const [[p, list], ...rest] = [...left].sort((a, b) => a[1].length - b[1].length);
+    return list.some((c) => {
+      const next = { ...cur, [p]: c };
+      return wholeOK(ctx, next) && go(rest.map(([q, l]) => [q, l.filter((x) => pairFits(ctx, q, x, p, c))]), next);
+    });
+  };
+  return go(doms, Object.fromEntries(have));
+}
+
+/** Colori da proporre: coerenti con i capi scelti e che non portano a un vicolo cieco per quelli ancora da scegliere */
+export function openOptions(piece, ctx, chosen) {
+  const rest = { ...chosen }; delete rest[piece];
+  const list = strictOptions(piece, ctx, rest);
+  const safe = list.filter((c) => canComplete(ctx, { ...rest, [piece]: c }));
+  // un capo facoltativo che impedirebbe di trovare quelli obbligatori non si propone
+  if (safe.length || !isRequired(piece, ctx)) return safe;
+  return list.length ? list : options(piece, ctx, rest, Object.keys(rest));
+}
+
+/** Riempie i capi obbligatori mancanti con i colori consigliati, senza toccare quelli scelti */
+export function complete(ctx, chosen) {
+  const cur = { ...chosen };
+  for (const p of ORDER) {
+    if (!isRequired(p, ctx) || cur[p]) continue;
+    const opts = openOptions(p, ctx, cur);
+    // calzini: tono su tono col pantalone quando si può
+    cur[p] = (p === "socks" && opts.includes(cur.bottom) ? cur.bottom : opts[0]) ?? null;
+  }
+  return cur;
+}
+
 /** Colori del secondo capo di partenza, dato il primo */
 export function secondStartOptions(ctx, g1, c1, g2) {
   return options(g2, ctx, { [g1]: c1 }, [g1]);

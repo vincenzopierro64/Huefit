@@ -65,7 +65,7 @@ function SceneFlow1() {
     { t: "Sei uomo o donna?", o: ["♂ Uomo", "♀ Donna"], pick: [0] },
     { t: "Quando indosserai l'outfit?", o: ["☀️ Giorno", "🌙 Sera", "🌅 Versatile"], pick: [0] },
     { t: "Per quale occasione?", o: ["🎩 Formale", "💼 Business", "👕 Casual"], pick: [2] },
-    { t: "Scegli 2 capi da cui partire", o: ["👔 Maglia/Camicia", "👖 Pantalone", "👞 Scarpe", "🧥 Giacca"], pick: [0, 1] },
+    { t: "Scegli 2 capi da cui partire", o: ["👔 Maglietta/Camicia", "👖 Pantalone", "👞 Scarpe", "🧥 Giacca"], pick: [0, 1] },
   ][screen];
   const tapped = (k) => screen < 3 ? n === screen * 2 + 1 && k === S.pick[0] : (n === 7 && k === 0) || (n === 8 && k === 1);
   const sel = (k) => screen < 3 ? n >= screen * 2 + 1 && S.pick.includes(k) : (n >= 7 && k === 0) || (n >= 8 && k === 1);
@@ -101,12 +101,12 @@ function SceneFlow2() {
       ))}
     </div>
   );
-  const result = [["👔 Maglia/Camicia", "bianco", "tua"], ["👖 Pantalone", "blu_navy", "tua"], ["🪢 Cintura", "marrone", "app"], ["🧦 Calzini", "blu_navy", "app"], ["👞 Scarpe", "marrone", "app"]];
+  const result = [["👔 Maglietta/Camicia", "bianco", "tua"], ["👖 Pantalone", "blu_navy", "tua"], ["🪢 Cintura", "marrone", "app"], ["🧦 Calzini", "blu_navy", "app"], ["👞 Scarpe", "marrone", "app"]];
   return (
     <Phone done={screen === 0 ? (n >= 1 ? 5 : 4) : screen === 1 ? (n >= 3 ? 6 : 5) : 6} current={screen === 2 ? -1 : 4 + screen}>
       <AnimatePresence mode="wait">
         <motion.div key={screen} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={{ duration: 0.25 }}>
-          {screen === 0 && <><p className="text-sm font-bold text-gray-900 text-center mb-3">Maglia/Camicia: che colore?</p>{grid(shirt, "bianco", null, n >= 1, n === 1)}</>}
+          {screen === 0 && <><p className="text-sm font-bold text-gray-900 text-center mb-3">Maglietta/Camicia: che colore?</p>{grid(shirt, "bianco", null, n >= 1, n === 1)}</>}
           {screen === 1 && <><p className="text-sm font-bold text-gray-900 text-center">Pantalone</p><p className="text-[11px] text-gray-500 text-center mb-3">solo i colori abbinabili a <b>Bianco</b></p>{grid(pants, "blu_navy", okP, n >= 3, n === 3)}</>}
           {screen === 2 && (
             <div>
@@ -116,7 +116,7 @@ function SceneFlow2() {
                   className="flex items-center gap-2 py-1">
                   <span className="w-6 h-6 rounded-full border border-gray-200" style={{ background: hex(c) }} />
                   <span className="flex-1 text-[11px] font-semibold text-gray-800">{name} · {ALL_COLORS[c]?.label}</span>
-                  <span className={`text-[9px] px-1.5 py-0.5 rounded ${who === "tua" ? "bg-gray-900 text-white" : "bg-emerald-50 text-emerald-700"}`}>{who === "tua" ? "scelto da te" : "proposto"}</span>
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded ${who === "tua" ? "bg-gray-900 text-white" : "bg-emerald-50 text-emerald-700"}`}>{who === "tua" ? "scelto da te" : "Consigliato"}</span>
                 </motion.div>
               ))}
             </div>
@@ -179,7 +179,7 @@ function SceneAddWardrobe() {
           {screen === 0 && <>
             <p className="text-[11px] font-medium text-gray-500">Tipo di capo</p>
             <div className="grid grid-cols-3 gap-1.5">
-              {["👕 Maglia/Camicia", "👖 Pantalone", "👟 Scarpe"].map((o, k) => <Opt key={o} small label={o} on={k === 1 && n >= 1} tap={k === 1 && n === 1} />)}
+              {["👕 Maglietta/Camicia", "👖 Pantalone", "👟 Scarpe"].map((o, k) => <Opt key={o} small label={o} on={k === 1 && n >= 1} tap={k === 1 && n === 1} />)}
             </div>
           </>}
           {screen === 1 && <>
@@ -265,7 +265,7 @@ const MODE2 = { num: "Modalità 2", nome: "Ti suggerisco l'outfit", cls: "bg-whi
 const SLIDES = [
   { scene: SceneWelcome, title: "Benvenuto in HueFit", text: "Abbina i colori come un sarto, in due modi: scegli tu, oppure scelgo io dal tuo guardaroba." },
   { scene: SceneFlow1, ms: FLOW_MS, mode: MODE1, title: "Rispondi a 4 domande", text: "Uomo o donna, quando, per quale occasione e da quali 2 capi parti." },
-  { scene: SceneFlow2, ms: FLOW_MS, mode: MODE1, title: "Scegli i colori, il resto lo propongo io", text: "Per il secondo capo vedi solo i colori giusti. Cintura, calzini e scarpe li aggiungo io." },
+  { scene: SceneFlow2, ms: FLOW_MS, mode: MODE1, title: "Scegli i colori, capo per capo", text: "Vedi solo i colori giusti. Cintura, calzini e scarpe li scegli tu, oppure li completo io." },
   { scene: SceneRefine, ms: FLOW_MS, mode: MODE1, title: "Rifinisci e guardalo sull'avatar", text: "Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano." },
   { scene: SceneAddWardrobe, ms: FLOW_MS, mode: MODE2, title: "Aggiungi i capi in pochi tocchi", text: "Scegli tipo, stagioni e vestibilità, poi tocca tutti i colori che hai: ogni colore diventa un capo." },
   { scene: SceneSuggest, mode: MODE2, title: "Scegli l'occasione, al resto penso io", text: "Ti propongo outfit corretti dal tuo guardaroba. Capo da lavare? «Non disponibile» e lo cambio." },

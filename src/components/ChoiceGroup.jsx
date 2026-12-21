@@ -12,7 +12,7 @@ export function splitIcon(text) {
   const m = /^(\S+)\s+(.+)$/.exec(text);
   return m && !/\p{L}/u.test(m[1]) ? [m[1], m[2]] : [null, text];
 }
-// nei riquadri un nome come "Maglia/Camicia" può andare a capo dopo la barra
+// nei riquadri un nome come "Maglietta/Camicia" può andare a capo dopo la barra
 const wrapName = (name) => name.replace(/\//g, "/\u200b");
 // icona: o quella passata (anche un disegno), o l'emoji all'inizio dell'etichetta
 const iconOf = (o) => (o.icon !== undefined ? [o.icon, o.label] : splitIcon(o.label));

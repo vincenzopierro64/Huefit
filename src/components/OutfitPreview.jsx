@@ -24,7 +24,7 @@ function PreviewSwatch({ colorKey, colorKey2, colorKey3, label, compact }) {
         />
       )}
       <div className="min-w-0">
-        <p className="text-[10px] text-gray-400 font-medium uppercase tracking-wider leading-tight">{label}</p>
+        <p className="text-[10px] text-gray-400 font-medium uppercase tracking-wider leading-tight">{label.replace("/", "/\u200b")}</p>
         <p className={cn(compact ? "text-xs leading-tight" : "text-sm truncate", "font-semibold text-gray-800")}>
           {color.label}
           {color2 && <span className="text-gray-500 font-normal"> + {color2.label}{color3 ? ` + ${color3.label}` : ""}</span>}

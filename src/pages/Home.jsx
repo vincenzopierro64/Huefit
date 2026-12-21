@@ -2,7 +2,7 @@ import Logo from "@/components/Logo";
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowLeft, RotateCcw, Heart, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowLeft, RotateCcw, Heart, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import StepIndicator from "@/components/StepIndicator";
@@ -16,20 +16,21 @@ import { openGuide } from "@/components/Onboarding";
 import AccessoryResult, { MultiDot } from "@/components/AccessoryResult";
 import OutfitPreview from "@/components/OutfitPreview";
 import OutfitAvatar from "@/components/OutfitAvatar";
-import AvatarOptions from "@/components/AvatarOptions";
+import PieceTiles from "@/components/PieceTiles";
 import ColorTypeSelector, { extraColors } from "@/components/ColorTypeSelector";
 import OutfitExplanation from "@/components/OutfitExplanation";
-import { appliedRules, fixFits, fitRule, FITS, shoeTypes, shoeStyleOf, fitReason } from "@/engine/style";
+import { appliedRules, fixFits, fitRule, FITS, shoeTypes, shoeStyleOf, fitReason, SHOE_LABELS } from "@/engine/style";
 import FitPicker from "@/components/FitPicker";
 import ChoiceGroup from "@/components/ChoiceGroup";
 import { sortColors } from "@/engine/style";
 import GenderSelector from "@/components/GenderSelector";
-import { GenderIcon, GENDER_COLOR, pieceIcon } from "@/components/StyleIcons";
+import { GenderIcon, GENDER_COLOR, pieceIcon, shoeOption, hatOptions } from "@/components/StyleIcons";
 import TimeSlotSelector from "@/components/TimeSlotSelector";
 import WomanGarmentType from "@/components/WomanGarmentType";
 import { ALL_COLORS, getCompatibleSecondColors } from "@/components/colorEngine";
 import {
-  applies, candidates, options, normalize, isRequired, secondStartOptions, pieceLabel, accentOptions,
+  applies, candidates, isRequired, secondStartOptions, pieceLabel, accentOptions,
+  settle, complete, strictOptions, openOptions, canComplete,
 } from "@/engine/outfit";
 
 // ─────────────────────────────────────────────────────────────
@@ -39,7 +40,7 @@ const STORAGE_KEY = "stileperfetto_wizard_v2";
 import { loadFavorites, saveFavorites } from "@/lib/favorites";
 
 const DEFAULT_AVATAR = {
-  topType: "shirt", topSleeves: "long", jacketOpen: false, hatStyle: "fedora",
+  topType: "tshirt", topSleeves: "short", jacketOpen: false, hatStyle: "fedora",
   pantsLength: "long", shoesStyle: "closed", heelType: "flat", heelOpen: "closed", bottomType: "pants",
   topFit: "regolare", bottomFit: "regolare", jacketFit: "regolare",
 };
@@ -56,6 +57,7 @@ const INITIAL = {
   outfit: {},       // pezzo -> colore principale
   second: {},       // pezzo -> secondo colore (bicolore/tricolore)
   third: {},        // pezzo -> terzo colore (tricolore)
+  autofill: false,  // true = i capi obbligatori non scelti mostrano il colore consigliato (senza vincolare gli altri)
   avatar: DEFAULT_AVATAR,
   saved: false,
 };
@@ -72,7 +74,7 @@ function stepsFor(s) {
 }
 
 function reducer(s, a) {
-  const clearColors = { outfit: {}, second: {}, third: {}, colorType: {}, userSet: {}, saved: false };
+  const clearColors = { outfit: {}, second: {}, third: {}, colorType: {}, userSet: {}, autofill: false, saved: false };
   switch (a.type) {
     case "hydrate": return { ...INITIAL, ...a.state, avatar: { ...DEFAULT_AVATAR, ...(a.state.avatar || {}) } };
     case "goto": return { ...s, step: a.step };
@@ -107,15 +109,22 @@ function reducer(s, a) {
       const third = { ...(s.third || {}), [a.piece]: a.type === "tertiary" ? a.value : null };
       // i colori del primo capo condizionano il secondo: se cambiano, il secondo capo si risceglie
       const outfit = a.piece === s.start[0] ? { [a.piece]: s.outfit[a.piece] } : s.outfit;
-      return { ...s, second, third, outfit, saved: false };
+      return { ...s, second, third, outfit, userSet: { ...(s.userSet || {}), [a.piece]: true }, saved: false };
     }
     case "multiMode": {   // pagina del risultato: tinta unita / bicolore / tricolore senza toccare il resto
       const second = { ...s.second }, third = { ...(s.third || {}) };
       if (a.value === "solid") { second[a.piece] = null; third[a.piece] = null; }
       if (a.value === "bicolor") third[a.piece] = null;
-      return { ...s, colorType: { ...s.colorType, [a.piece]: a.value }, second, third, saved: false };
+      return { ...s, colorType: { ...s.colorType, [a.piece]: a.value }, second, third, saved: false,
+        // un colore consigliato che l'utente personalizza diventa una sua scelta
+        userSet: s.outfit[a.piece] ? { ...(s.userSet || {}), [a.piece]: true } : s.userSet };
     }
-    case "outfit": return { ...s, outfit: a.value };
+    case "outfit": {
+      // capi tornati "da scegliere": si azzerano anche i loro colori secondari
+      const keep = (m) => Object.fromEntries(Object.entries(m || {}).filter(([p]) => a.keep.includes(p)));
+      return { ...s, outfit: a.value, userSet: keep(s.userSet), second: keep(s.second), third: keep(s.third) };
+    }
+    case "autofill": return { ...s, autofill: a.value, saved: false };
     case "avatar": return { ...s, avatar: a.value, saved: false };
     case "saved": return { ...s, saved: true };
     case "reset": return { ...INITIAL };
@@ -263,39 +272,43 @@ export default function Home() {
     try { window.scrollTo({ top: 0 }); } catch { /* ignore */ }
   }
 
-  // ── Outfit coerente nel risultato: ogni scelta aggiorna le altre liste ──
-  const normalized = useMemo(() => {
-    if (s.step !== "result") return s.outfit;
-    const pref = { ...s.outfit };
-    const chosen = s.userSet || {};
-    // Preferenze classiche finché l'utente non sceglie diversamente:
-    // calzini tono su tono col pantalone, cintura uguale alle scarpe nel formale.
-    if (applies("socks", ctx) && !chosen.socks && pref.bottom) pref.socks = pref.bottom;
-    if (ctx.occasion === "formale" && pref.belt && pref.shoes && pref.belt !== pref.shoes) pref.belt = pref.shoes;
-    return normalize(ctx, pref, locked);
-  },
+  // ── Outfit nel risultato: contano solo i capi scelti dall'utente; gli altri restano "da scegliere" ──
+  const chosen = useMemo(() => (s.step !== "result" ? s.outfit
+    : settle(ctx, Object.fromEntries(Object.entries(s.outfit).filter(([p]) => locked.includes(p) || (s.userSet || {})[p])), locked)),
     [s.step, ctx, s.outfit, s.userSet, locked.join()] // eslint-disable-line react-hooks/exhaustive-deps
   );
+  const outfit = useMemo(() => (s.step === "result" && s.autofill ? complete(ctx, chosen) : chosen), [s.step, s.autofill, ctx, chosen]);
   useEffect(() => {
-    if (s.step === "result" && JSON.stringify(normalized) !== JSON.stringify(s.outfit)) dispatch({ type: "outfit", value: normalized });
-  }, [normalized, s.step, s.outfit]);
-  const outfit = normalized;
+    if (s.step === "result" && JSON.stringify(outfit) !== JSON.stringify(s.outfit)) dispatch({ type: "outfit", value: outfit, keep: Object.keys(chosen) });
+  }, [outfit, chosen, s.step, s.outfit]);
+  // Capo aperto nella fisarmonica del risultato
+  const [openPiece, setOpenPiece] = useState(null);
+  useEffect(() => { setOpenPiece(null); }, [s.step, s.mode]);
+  useEffect(() => {
+    if (!openPiece) return;
+    const t = setTimeout(() => {   // aprendo un capo più in basso la pagina si sposta: lo riporto in vista
+      const y = document.querySelector(`[aria-controls="capo-${openPiece}"]`)?.getBoundingClientRect().top;
+      if (y != null && (y < 72 || y > window.innerHeight * 0.45)) window.scrollBy({ top: y - 84, behavior: "smooth" });
+    }, 260);
+    return () => clearTimeout(t);
+  }, [openPiece]);
   const fitHas = useMemo(() => ({ top: !!outfit.top && !isDress, bottom: !!outfit.bottom && !isDress, jacket: !!outfit.jacket }), [outfit.top, outfit.bottom, outfit.jacket, isDress]);
   // Vestibilità sistemate secondo la regola delle proporzioni
   const avFull = useMemo(() => ({ ...av, ...fixFits(av, s.occasion, s.gender, fitHas) }), [av, s.occasion, s.gender, fitHas]);
   const FIT_OF = { top: "topFit", bottom: "bottomFit", jacket: "jacketFit" };
-  const fitPicker = (piece, center = false) => {
+  const setAv = (patch) => dispatch({ type: "avatar", value: { ...s.avatar, ...patch } });
+  // la maglietta parte con le maniche corte, la camicia con le lunghe
+  const topTypePick = () => (
+    <ChoiceGroup label="Tipo di top" value={avFull.topType}
+      onChange={(k) => setAv({ topType: k, topSleeves: k === "tshirt" ? "short" : "long" })}
+      options={[{ key: "tshirt", label: "👕 Maglietta" }, { key: "shirt", label: "👔 Camicia" }]} />
+  );
+  const fitPicker = (piece, center = false, withType = true) => {
     const field = FIT_OF[piece];
     if (!field || isDress) return null;
     const skirt = piece === "bottom" && bottomIsSkirt;
     // per "Maglietta / Camicia" si sceglie subito il tipo, prima della vestibilità
-    const typePick = piece === "top" && !avLocks.topType && (
-      <div className="mb-3 text-left">
-        <ChoiceGroup label="Tipo di top" value={avFull.topType}
-          onChange={(k) => dispatch({ type: "avatar", value: { ...s.avatar, topType: k } })}
-          options={[{ key: "shirt", label: "👔 Camicia" }, { key: "tshirt", label: "👕 T-shirt" }]} />
-      </div>
-    );
+    const typePick = piece === "top" && withType && !avLocks.topType && <div className="mb-3 text-left">{topTypePick()}</div>;
     return (
       <>{typePick}<FitPicker
         center={center}
@@ -390,6 +403,95 @@ export default function Home() {
     }
     return out;
   }, [outfit]);
+
+  // ── Risultato: riquadri dei capi e pannelli della fisarmonica ──
+  const resultPieces = useMemo(() => (s.step !== "result" ? [] : RESULT_ORDER.filter((p) => applies(p, ctx) && !locked.includes(p)
+    && (isRequired(p, ctx) || outfit[p] || strictOptions(p, ctx, chosen).length))), [s.step, ctx, chosen, outfit, locked.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const missing = resultPieces.filter((p) => isRequired(p, ctx) && !outfit[p]);
+  const isSuggested = (p) => !!outfit[p] && !locked.includes(p) && !(p in chosen);
+  const tileOf = (p) => ({
+    key: p,
+    label: p === "top" && (outfit.top || avLocks.topType) ? (avFull.topType === "tshirt" ? "Maglietta" : "Camicia") : p === "dress" ? "Vestito" : pieceLabel(p, ctx),
+    icon: p === "bottom" && bottomIsSkirt ? "👗" : p === "top" ? (avFull.topType === "tshirt" ? "👕" : "👔") : p === "hat" && outfit.hat ? hatOptions().find((h) => h.key === avFull.hatStyle)?.icon || ICONS.hat
+      : p === "shoes" ? shoeOption(avFull.shoeType, SHOE_LABELS).icon : ICONS[p],
+    colors: outfit[p] ? [outfit[p], sec(p), ter(p)].filter(Boolean) : [],
+    none: outfit[p] === null, suggested: isSuggested(p),
+    status: outfit[p] === null ? NONE_LABELS[p] : isRequired(p, ctx) ? "Da scegliere" : "Facoltativo",
+  });
+  // prima dei colori: il tipo di capo (per le scarpe decide anche quali colori esistono)
+  const typeOptions = (p) => {
+    if (p === "top") return avLocks.topType ? null : topTypePick();
+    if (p === "shoes") return shoeChoices.length > 1 && <ChoiceGroup label="Tipo di scarpe" value={avFull.shoeType} onChange={(v) => setAv({ shoeType: v })} options={shoeChoices.map((k) => shoeOption(k, SHOE_LABELS))} />;
+    if (p === "hat") return outfit.hat !== null && <ChoiceGroup label="Stile cappello" value={avFull.hatStyle} onChange={(v) => setAv({ hatStyle: v })} options={hatOptions()} />;
+    if (p === "bottom") return female && !locked.includes("bottom") && <ChoiceGroup label="Parte inferiore" value={avFull.bottomType} onChange={(v) => setAv({ bottomType: v })}
+      options={[{ key: "pants", label: "👖 Pantalone" }, { key: "gonna", label: "👗 Gonna" }]} />;
+    return null;
+  };
+  // dopo il colore: come lo indossi
+  const wearOptions = (p) => outfit[p] && (
+    <>
+      {p === "top" && !avLocks.topSleeves && <ChoiceGroup label="Maniche" value={avFull.topSleeves} onChange={(v) => setAv({ topSleeves: v })}
+        options={[{ key: "long", label: "Lunghe" }, { key: "short", label: "Corte" }, { key: "sleeveless", label: "Canotta" }]} />}
+      {p === "jacket" && <ChoiceGroup label="Giacca" value={avFull.jacketOpen ? "open" : "closed"} onChange={(v) => setAv({ jacketOpen: v === "open" })}
+        options={[{ key: "closed", label: "Chiusa" }, { key: "open", label: "Aperta" }]} />}
+      {p === "bottom" && !bottomIsSkirt && !avLocks.pantsLength && <ChoiceGroup label="Pantalone" value={avFull.pantsLength} onChange={(v) => setAv({ pantsLength: v })}
+        options={[{ key: "long", label: "Lungo" }, { key: "short", label: "Corto" }]} />}
+      {p === "shoes" && avFull.shoeType === "decollete" && <ChoiceGroup label="Punta scarpa" value={avFull.heelOpen} onChange={(v) => setAv({ heelOpen: v })}
+        options={[{ key: "closed", label: "Chiusa" }, { key: "open", label: "Aperta" }]} />}
+      {fitPicker(p, false, false)}
+    </>
+  );
+  // capo di partenza: il colore si cambia tornando al suo passo, perché tutto il resto dipende da lui
+  const basePanel = (p) => (
+    <>
+      {typeOptions(p)}
+      <button type="button" onClick={() => goTo(isDress ? "dress" : p === g1 ? "color1" : "color2")}
+        className="w-full flex items-center gap-3 p-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-left">
+        <MultiDot colors={[outfit[p], sec(p), ter(p)]} className="w-9 h-9 shadow-sm" />
+        <span className="flex-1 min-w-0 font-semibold text-gray-800">{[outfit[p], sec(p), ter(p)].filter(Boolean).map((c) => ALL_COLORS[c]?.label).join(" + ")}</span>
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-700 pr-1"><Pencil className="w-3.5 h-3.5" /> Cambia</span>
+      </button>
+      {wearOptions(p)}
+    </>
+  );
+  const piecePanel = (p) => {
+    const rest = Object.fromEntries(Object.entries(chosen).filter(([k]) => k !== p));
+    const others = Object.keys(rest).filter((k) => rest[k]);
+    const bicolor = !NO_BICOLOR.has(p);
+    // secondo e terzo colore: anche loro non devono chiudere la strada ai capi ancora da scegliere
+    const accents = (idx) => {
+      if (!bicolor || !outfit[p] || (idx === 1 && !s.second[p])) return [];
+      const list = accentOptions(p, idx, ctx, { ...rest, [p]: outfit[p] }, others);
+      const safe = list.filter((c) => canComplete({ ...ctx, multi: { ...ctx.multi, [p]: idx ? [s.second[p], c] : [c] } }, { ...rest, [p]: outfit[p] }));
+      return safe.length ? safe : list;
+    };
+    const n = extraColors(s.colorType[p] || "solid");
+    return (
+      <>
+        {typeOptions(p)}
+        <AccessoryResult
+          key={p}
+          label={pieceLabel(p, ctx)}
+          colors={openOptions(p, ctx, chosen)}
+          selectedColor={outfit[p]} suggested={isSuggested(p)}
+          basis={others.map((k) => `${tileOf(k).label} ${ALL_COLORS[rest[k]]?.label}`).join(", ")}
+          onSelect={(c) => dispatch({ type: "primary", piece: p, value: c })}
+          optional={!isRequired(p, ctx)}
+          noneLabel={NONE_LABELS[p]}
+          allowBicolor={bicolor}
+          colorMode={s.colorType[p] || "solid"}
+          onColorMode={(m) => dispatch({ type: "multiMode", piece: p, value: m })}
+          selectedSecondary={bicolor ? sec(p) : null}
+          onSelectSecondary={(c) => dispatch({ type: "secondary", piece: p, value: c })}
+          secondOptions={n >= 1 ? accents(0) : []}
+          selectedThird={bicolor ? ter(p) : null}
+          onSelectThird={(c) => dispatch({ type: "tertiary", piece: p, value: c })}
+          thirdOptions={n >= 2 ? accents(1) : []}
+        />
+        {wearOptions(p)}
+      </>
+    );
+  };
 
   function saveFavorite() {
     try {
@@ -617,72 +719,29 @@ export default function Home() {
               <div className="space-y-6">
                 <div className="text-center">
                   <h2 className="text-xl font-bold text-gray-900">Ecco il tuo outfit! 🎨</h2>
-                  <p className="text-sm text-gray-500 mt-1">Scegli i colori tra quelli consigliati: ogni scelta aggiorna le opzioni degli altri capi.</p>
+                  <p className="text-sm text-gray-500 mt-1">Tocca un capo per sceglierne il colore, nell'ordine che vuoi: solo le tue scelte aggiornano gli altri capi.</p>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+                <section>
                   <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">I tuoi capi di partenza</h4>
-                  <div className="flex flex-wrap gap-x-6 gap-y-5">
-                    {locked.map((p) => {
-                      const c1 = ALL_COLORS[outfit[p]]; const c2 = ALL_COLORS[s.second[p]]; const c3 = c2 && ALL_COLORS[(s.third || {})[p]];
-                      return (
-                        <div key={p} className={`flex gap-2.5 ${FIT_OF[p] && !isDress ? "items-start w-full" : "items-center"}`}>
-                          <MultiDot colors={[outfit[p], s.second[p], (s.third || {})[p]]} className="w-10 h-10 shadow-sm" />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[10px] text-gray-400 uppercase tracking-wider">{p === "dress" ? "Vestito" : pieceLabel(p, ctx)}</p>
-                            <p className="font-bold text-gray-800">{c1?.label}{c2 && <span className="text-gray-500 font-normal"> + {c2.label}{c3 ? ` + ${c3.label}` : ""}</span>}</p>
-                            {FIT_OF[p] && <div className="mt-2 -ml-12 w-[calc(100%+3rem)] sm:ml-0 sm:w-full">{fitPicker(p)}</div>}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                  <PieceTiles items={locked.map(tileOf)} open={openPiece} onOpen={setOpenPiece} renderPanel={basePanel} />
+                </section>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-                  {RESULT_ORDER.filter((p) => applies(p, ctx) && !locked.includes(p)).map((p) => {
-                    const rest = Object.fromEntries(Object.entries(outfit).filter(([k]) => k !== p));
-                    const opts = options(p, ctx, rest, locked);
-                    if (!opts.length && !isRequired(p, ctx)) return null;
-                    const bicolor = !NO_BICOLOR.has(p);
-                    const others = Object.keys(outfit).filter((k) => k !== p && outfit[k]);
-                    return (
-                      <AccessoryResult
-                        key={p + (outfit[p] || "")}
-                        label={pieceLabel(p, ctx)}
-                        icon={p === "bottom" && bottomIsSkirt ? "👗" : ICONS[p]}
-                        colors={opts}
-                        selectedColor={outfit[p] ?? null}
-                        onSelect={(c) => dispatch({ type: "primary", piece: p, value: c })}
-                        optional={!isRequired(p, ctx)}
-                        noneLabel={NONE_LABELS[p]}
-                        allowBicolor={bicolor}
-                        extra={fitPicker(p)}
-                        colorMode={s.colorType[p] || (s.second[p] ? ((s.third || {})[p] ? "tricolor" : "bicolor") : "solid")}
-                        onColorMode={(m) => dispatch({ type: "multiMode", piece: p, value: m })}
-                        selectedSecondary={bicolor ? s.second[p] || null : null}
-                        onSelectSecondary={(c) => dispatch({ type: "secondary", piece: p, value: c })}
-                        secondOptions={bicolor && outfit[p] ? accentOptions(p, 0, ctx, outfit, others) : []}
-                        selectedThird={bicolor ? (s.third || {})[p] || null : null}
-                        onSelectThird={(c) => dispatch({ type: "tertiary", piece: p, value: c })}
-                        thirdOptions={bicolor && outfit[p] && s.second[p] ? accentOptions(p, 1, ctx, outfit, others) : []}
-                      />
-                    );
-                  })}
-                </div>
-
-                <AvatarOptions
-                  options={avFull}
-                  locks={avLocks}
-                  shoeChoices={shoeChoices}
-                  onChange={(v) => dispatch({ type: "avatar", value: v })}
-                  gender={s.gender}
-                  isDressMode={isDress}
-                  hasJacket={!!outfit.jacket}
-                  hasPants={!!outfit.bottom}
-                  hasHat={!!outfit.hat}
-                  lockBottom={locked.includes("bottom")}
-                />
+                <section>
+                  <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Completa l'outfit</h4>
+                  <PieceTiles items={resultPieces.map(tileOf)} open={openPiece} onOpen={setOpenPiece} renderPanel={piecePanel} />
+                  {(missing.length > 0 || s.autofill) && (
+                    <div className="mt-3 rounded-2xl bg-gray-100 p-3 flex items-center gap-3">
+                      <p className="flex-1 min-w-0 text-xs text-gray-600">
+                        {s.autofill ? "I colori consigliati si adattano da soli alle tue scelte." : `Da scegliere: ${missing.map((p) => tileOf(p).label).join(", ")}`}
+                      </p>
+                      <button type="button" onClick={() => dispatch({ type: "autofill", value: !s.autofill })}
+                        className="shrink-0 min-h-[44px] px-4 rounded-full border border-gray-300 bg-white text-xs font-semibold text-gray-900 active:scale-95 transition-transform">
+                        {s.autofill ? "Togli i consigliati" : "✨ Completa tu"}
+                      </button>
+                    </div>
+                  )}
+                </section>
 
                 <OutfitAvatar outfit={preview} options={avFull} gender={s.gender} isDressMode={isDress}
                   aside={<OutfitPreview compact outfit={preview} isDressMode={isDress} isFemale={female}

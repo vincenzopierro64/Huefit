@@ -6,7 +6,8 @@ import { ALL_COLORS } from "./colorEngine";
 
 // ─────────────────────────────────────────────────────────────
 // Manichino 3D procedurale (three.js): gratuito, offline, istantaneo.
-// Ogni capo usa esattamente il colore HEX scelto; i bicolore sono divisi a metà.
+// Ogni capo usa esattamente il colore HEX scelto. I capi di due o tre colori hanno un taglio
+// sartoriale proprio (maniche, revers, risvolti, punta…): vedi "Blocchi di colore".
 // ─────────────────────────────────────────────────────────────
 
 const SKIN = "#F4F2EE"; // manichino bianco lucido, come nel catalogo
@@ -22,6 +23,113 @@ export function hasWebGL() {
   }
 }
 
+// ─────────────────────────────────────────────────────────────
+// Blocchi di colore dei capi bicolore e tricolore.
+// Ogni capo ha un "taglio": f dice dove va il secondo colore, g dove va il terzo (valori alti = prima).
+// La soglia si calcola sulla superficie vera del capo, così le parti rispettano le percentuali
+// dell'app: 65/35 per il bicolore, 60/30/10 per il tricolore. tF/tG fissano la soglia a mano.
+// part: 0 corpo del capo, 1 maniche/tesa/manico, 2 colletto/nodo/fascia
+// ─────────────────────────────────────────────────────────────
+const ax = Math.abs;
+const CUTS = {
+  plain: { f: (x, y) => y, g: (x, y) => -y },
+  // raglan: spalle e maniche nel secondo colore, scollo e polsini nel terzo
+  top: { f: (x, y, z, part) => (part === 2 ? 9 : y + 1.6 * ax(x)), g: (x, y, z, part, end) => (part === 2 ? 9 : part === 1 ? end + 0.2 - y : y - 0.8 * ax(x) - 2.35) },
+  // sotto la giacca si vede solo lo scollo: carré sul petto, colletto e abbottonatura
+  topCovered: { f: (x, y, z, part) => (part === 2 ? 9 : y - 0.5 * ax(x)), tF: 2.27, g: (x, y, z, part) => (part === 2 ? 9 : part === 0 && z > 0 ? 0.03 - ax(x) : -1), tG: 0 },
+  // giubbotto college: maniche nel secondo colore, revers, collo e polsini nel terzo
+  jacket: { f: (x, y, z, part) => part, tF: 0.5, g: lapel(false) },
+  jacketOpen: { f: (x, y, z, part) => part, tF: 0.5, g: lapel(true) },
+  // gamba con taglio obliquo, risvolto nel terzo colore
+  pants: { f: (x, y) => 0.55 * ax(x) - y, g: (x, y) => -y },
+  // gonna a portafoglio: taglio in diagonale, fascia in vita (o bordo, se la vita è coperta)
+  skirt: { f: (x, y) => 0.6 * x - y, g: (x, y) => y },
+  skirtCovered: { f: (x, y) => 0.6 * x - y, g: (x, y) => -y },
+  // vestito: corpetto con punta in vita e fusciacca
+  dress: { f: (x, y) => y - 0.45 * ax(x), g: (x, y, z, part, end, tF) => -ax(y - 0.45 * ax(x) - tF) },
+  // scarpa "spectator": punta e tallone, allacciatura nel terzo colore
+  shoes: { f: (x, y, z) => ax(z - 0.1), g: (x, y) => y - 1.2 * ax(ax(x) - 0.185) },
+  belt: { f: (x) => ax(x), g: (x, y, z) => (z > 0 ? -ax(ax(x) - 0.13) : -9) },
+  tie: { f: (x, y, z, part) => (part === 2 ? -9 : 0.8 * x - y), g: (x, y, z, part) => (part === 2 ? 1 : 0), tG: 0.5 },
+  bag: { f: (x, y, z, part) => (part === 1 ? -9 : y - 0.6 * ax(x + 0.64)), g: (x, y, z, part) => part, tG: 0.5 },
+  // cappello: calotta, tesa (o visiera, o risvolto) e fascia
+  hat: { f: (x, y, z, part) => (part === 1 ? 1 : 0), tF: 0.5, g: (x, y, z, part) => (part === 2 ? 1 : 0), tG: 0.5 },
+};
+// revers che si stringono verso il bottone, collo e polsini
+function lapel(open) {
+  return (x, y, z, part, end) => {
+    if (part === 1) return end + 0.1 - y;
+    const edge = open ? 0.19 : Math.max(0, 0.04 + (y - 1.98) * 0.36);
+    return Math.max(y - 2.46, z > 0 ? 0.1 - (ax(x) - edge) - Math.max(0, 1.98 - y) * (open ? 0.12 : 0.5) : -1);
+  };
+}
+
+function colorBlocks(m, c2, c3, cut) {
+  const u = { uC2: { value: new THREE.Color(c2) }, uC3: { value: new THREE.Color(c3 || c2) }, uF: { value: 0 }, uG: { value: 1e6 } };
+  m.userData.zone = { cut, u, three: !!c3 };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = "attribute float aF; attribute float aG; varying float vF; varying float vG;\n"
+      + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vF = aF; vG = aG;");
+    sh.fragmentShader = "uniform vec3 uC2; uniform vec3 uC3; uniform float uF; uniform float uG; varying float vF; varying float vG;\n"
+      + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+        float wF = max(fwidth(vF), 1e-5), wG = max(fwidth(vG), 1e-5);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uC2, smoothstep(uF - wF * 0.6, uF + wF * 0.6, vF));
+        diffuseColor.rgb = mix(diffuseColor.rgb, uC3, smoothstep(uG - wG * 0.6, uG + wG * 0.6, vG));`);
+  };
+  m.customProgramCacheKey = () => "huefit-blocks";
+}
+
+// Soglia oltre la quale sta la quota richiesta della superficie
+function threshold(samples, key, area) {
+  const list = [...samples].sort((p, q) => q[key] - p[key]);
+  let sum = 0;
+  for (const p of list) { sum += p.w; if (sum >= area) return p[key]; }
+  return -1e6;
+}
+// Calcola f e g su ogni vertice e le soglie che danno le percentuali giuste
+function applyColorBlocks(root) {
+  root.updateMatrixWorld(true);
+  const byMat = new Map();
+  root.traverse((o) => { if (o.isMesh && o.material.userData.zone) byMat.set(o.material, [...(byMat.get(o.material) || []), o]); });
+  for (const [m, meshes] of byMat) {
+    const { cut, u, three } = m.userData.zone;
+    const samples = [], data = [];
+    for (const o of meshes) {
+      const P = o.geometry.attributes.position, part = o.userData.part || 0, pts = [];
+      for (let i = 0; i < P.count; i++) pts.push(new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld));
+      const end = pts.reduce((t, p) => Math.min(t, p.y), 9);
+      data.push({ o, pts, part, end });
+      const ix = o.geometry.index, n = ix ? ix.count : P.count, at = (i) => pts[ix ? ix.getX(i) : i];
+      for (let i = 0; i < n; i += 3) {
+        const a = at(i), ab = at(i + 1).clone().sub(a), ac = at(i + 2).clone().sub(a), area = ab.clone().cross(ac).length() / 2;
+        if (!area) continue;
+        const k = Math.min(20, Math.max(1, Math.ceil(Math.sqrt(area / 0.0008))));
+        for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) {
+          let s = (r + 0.5) / k, t = (c + 0.5) / k; if (s + t > 1) { s = 1 - s; t = 1 - t; }
+          const p = a.clone().addScaledVector(ab, s).addScaledVector(ac, t);
+          samples.push({ p, part, end, w: area / (k * k) });
+        }
+      }
+    }
+    const tot = samples.reduce((t, q) => t + q.w, 0);
+    const F = (p, part, end) => cut.f(p.x, p.y, p.z, part, end), G = (p, part, end) => cut.g(p.x, p.y, p.z, part, end, u.uF.value);
+    for (const q of samples) q.f = F(q.p, q.part, q.end);
+    u.uF.value = cut.tF ?? threshold(samples, "f", tot * 0.35);
+    if (three) {
+      for (const q of samples) q.g = G(q.p, q.part, q.end);
+      u.uG.value = cut.tG ?? threshold(samples, "g", tot * 0.1);
+      // il secondo colore copre il 30% di ciò che resta fuori dal terzo
+      if (cut.tF == null && cut !== CUTS.dress) u.uF.value = threshold(samples.filter((q) => q.g < u.uG.value), "f", tot * 0.3);
+    }
+    const tF0 = u.uF.value;
+    for (const { o, pts, part, end } of data) {
+      o.geometry.setAttribute("aF", new THREE.Float32BufferAttribute(pts.map((p) => F(p, part, end)), 1));
+      o.geometry.setAttribute("aG", new THREE.Float32BufferAttribute(pts.map((p) => cut.g(p.x, p.y, p.z, part, end, tF0)), 1));
+    }
+  }
+}
+
 function makeMaterial(c1, c2, opts = {}) {
   const kind = opts.kind || "fabric";
   const base = {
@@ -33,20 +141,9 @@ function makeMaterial(c1, c2, opts = {}) {
   if (kind === "plastic") Object.assign(base, { clearcoat: 0.7, clearcoatRoughness: 0.25 });
   if (kind === "leather") Object.assign(base, { clearcoat: 0.3, clearcoatRoughness: 0.45 });
   if (opts.opacity != null) Object.assign(base, { transparent: true, opacity: opts.opacity });
-  if (c2) {
-    // regola 60-30-10: il dominante copre più superficie (bicolore 65/35, tricolore 60/30/10)
-    const parts = opts.c3 ? [[c1, 6], [c2, 3], [opts.c3, 1]] : [[c1, 13], [c2, 7]];
-    const cv = document.createElement("canvas");
-    cv.width = parts.reduce((t, [, w]) => t + w, 0); cv.height = 1;
-    const g = cv.getContext("2d");
-    let x = 0;
-    for (const [c, w] of parts) { g.fillStyle = c; g.fillRect(x, 0, w, 1); x += w; }
-    const tex = new THREE.CanvasTexture(cv);
-    tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return new THREE.MeshPhysicalMaterial({ ...base, map: tex });
-  }
-  return new THREE.MeshPhysicalMaterial({ ...base, color: new THREE.Color(c1) });
+  const m = new THREE.MeshPhysicalMaterial({ ...base, color: new THREE.Color(c1) });
+  if (c2) colorBlocks(m, c2, opts.c3 || null, opts.cut || CUTS.plain);
+  return m;
 }
 
 // Cilindro tra due punti (arti, maniche, gambe)
@@ -69,9 +166,21 @@ function ball(group, p, r, mat, scale) {
   group.add(m);
   return m;
 }
+// Infittisce un profilo (servono vertici vicini perché i tagli di colore siano netti)
+function dense(profile, step = 0.06) {
+  const out = [profile[0]];
+  for (let i = 1; i < profile.length; i++) {
+    const a = profile[i - 1], b = profile[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+    for (let k = 1; k <= n; k++) out.push(a.map((v, j) => v + ((b[j] - v) * k) / n));
+  }
+  return out;
+}
+// Segna di che parte del capo si tratta (vedi "Blocchi di colore")
+const part = (mesh, n) => { mesh.userData.part = n; return mesh; };
+
 // Solido di rivoluzione schiacciato in profondità (busto, gonna, vestito, giacca)
 function lathe(group, profile, mat, { scaleZ = 0.7, phiStart = 0, phiLength = Math.PI * 2 } = {}) {
-  const pts = profile.map(([r, y]) => new THREE.Vector2(r, y));
+  const pts = dense(profile).map(([r, y]) => new THREE.Vector2(r, y));
   const geo = new THREE.LatheGeometry(pts, 64, phiStart, phiLength);
   const m = new THREE.Mesh(geo, mat);
   m.scale.z = scaleZ;
@@ -96,12 +205,13 @@ function capsule(group, a, b, r, mat) {
 // Braccio/manica: due capsule dello stesso raggio (nessuno scalino al gomito)
 function armCaps(group, s, r, mat, upto = 1) {
   const { sh, el, wr } = armPath(s);
-  if (upto <= 0.5) { capsule(group, sh, sh.clone().lerp(el, upto * 2), r, mat); return; }
-  capsule(group, sh, el, r, mat);
-  capsule(group, el, el.clone().lerp(wr, (upto - 0.5) * 2), r, mat);
+  if (upto <= 0.5) { part(capsule(group, sh, sh.clone().lerp(el, upto * 2), r, mat), 1); return; }
+  part(capsule(group, sh, el, r, mat), 1);
+  part(capsule(group, el, el.clone().lerp(wr, (upto - 0.5) * 2), r, mat), 1);
 }
 // Lathe con apertura frontale variabile per anello (scollo a V vero, revers della giacca)
-function openLathe(group, profile, mat, scaleZ = 0.84, seg = 64) {
+function openLathe(group, coarse, mat, scaleZ = 0.84, seg = 64) {
+  const profile = dense(coarse);
   const pos = [], idx = [];
   profile.forEach(([r, y, gap]) => {
     for (let j = 0; j <= seg; j++) {
@@ -119,6 +229,44 @@ function openLathe(group, profile, mat, scaleZ = 0.84, seg = 64) {
   geo.setIndex(idx); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, mat);
   m.scale.z = scaleZ; m.castShadow = true; group.add(m); return m;
+}
+
+// Superficie di un cappello: profilo [raggio, altezza] girato attorno alla testa, con deformazione facoltativa
+function shell(coarse, warp = null, seg = 96) {
+  const profile = dense(coarse, 0.04), pos = [], idx = [];
+  for (const [r, y] of profile) for (let j = 0; j <= seg; j++) {
+    const phi = (j / seg) * Math.PI * 2, x = Math.sin(phi) * r, z = Math.cos(phi) * r;
+    pos.push(...(warp ? warp(x, y, z, phi, r) : [x, y, z]));
+  }
+  for (let i = 0; i < profile.length - 1; i++) for (let j = 0; j < seg; j++) {
+    const a = i * (seg + 1) + j, b = a + seg + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  return surface(pos, idx);
+}
+function surface(pos, idx) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  return geo;
+}
+// Piega centrale e "pizzico" davanti della calotta (fedora, cowboy)
+const crease = (depth) => (x, y, z) => {
+  const up = Math.max(0, Math.min(1, (y - 3.05) / 0.35));
+  return [x * (1 - 0.3 * up * Math.max(0, z) / 0.4), y - depth * up * up * Math.exp(-((x / 0.13) ** 2)), z];
+};
+// Visiera del cappellino: mezzaluna che sporge in avanti dalla fronte, appena curva verso il basso ai lati
+function visor() {
+  const pos = [], idx = [], A = 40, R = 10, W = 1.0;
+  for (let i = 0; i <= R; i++) for (let j = 0; j <= A; j++) {
+    const q = -1 + (2 * j) / A, phi = W * q, t = i / R, len = 0.5 * Math.sqrt(Math.max(0, 1 - q * q));
+    pos.push(Math.sin(phi) * 0.58, 2.79 - 0.05 * q * q - 0.16 * t * (len / 0.5) - 0.04 * t * q * q, Math.cos(phi) * 0.58 + t * len);
+  }
+  for (let i = 0; i < R; i++) for (let j = 0; j < A; j++) {
+    const a = i * (A + 1) + j, b = a + A + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  return surface(pos, idx);
 }
 
 function buildFigure(outfit, options, gender, isDressMode) {
@@ -141,15 +289,15 @@ function buildFigure(outfit, options, gender, isDressMode) {
 
   const body = makeMaterial(BODY, null, { kind: "plastic", roughness: 0.5 });
   const mat = (k1, k2, o = {}, k3) => { const c1 = hexOf(k1); return c1 ? makeMaterial(c1, hexOf(k2), { ...o, c3: k2 ? hexOf(k3) : null }) : null; };
-  const top = mat(outfit.top_color, outfit.top_color2, {}, outfit.top_color3) || makeMaterial("#ECECEA");
-  const pants = mat(outfit.pants_color, outfit.pants_color2, {}, outfit.pants_color3);
-  const shoes = mat(outfit.shoes_color, outfit.shoes_color2, { kind: "leather" }, outfit.shoes_color3);
+  const top = mat(outfit.top_color, outfit.top_color2, { cut: isDressMode ? CUTS.dress : outfit.jacket_color ? CUTS.topCovered : CUTS.top }, outfit.top_color3) || makeMaterial("#ECECEA");
+  const pants = mat(outfit.pants_color, outfit.pants_color2, { cut: skirt ? (outfit.jacket_color || topFit === "oversize" ? CUTS.skirtCovered : CUTS.skirt) : CUTS.pants }, outfit.pants_color3);
+  const shoes = mat(outfit.shoes_color, outfit.shoes_color2, { kind: "leather", cut: CUTS.shoes }, outfit.shoes_color3);
   const socks = !female ? mat(outfit.socks_color, outfit.socks_color2, {}, outfit.socks_color3) : null;
-  const belt = mat(outfit.belt_color, outfit.belt_color2, { kind: "leather" }, outfit.belt_color3);
-  const jacket = mat(outfit.jacket_color, outfit.jacket_color2, { side: THREE.DoubleSide }, outfit.jacket_color3);
-  const hat = mat(outfit.hat_color, outfit.hat_color2, {}, outfit.hat_color3);
-  const tie = !female ? mat(outfit.tie_color, outfit.tie_color2, { kind: "silk", roughness: 0.4 }, outfit.tie_color3) : null;
-  const bag = female ? mat(outfit.borsa_color, outfit.borsa_color2, { kind: "leather" }) : null;
+  const belt = mat(outfit.belt_color, outfit.belt_color2, { kind: "leather", cut: CUTS.belt }, outfit.belt_color3);
+  const jacket = mat(outfit.jacket_color, outfit.jacket_color2, { side: THREE.DoubleSide, cut: jacketOpen ? CUTS.jacketOpen : CUTS.jacket }, outfit.jacket_color3);
+  const hat = mat(outfit.hat_color, outfit.hat_color2, { side: THREE.DoubleSide, cut: CUTS.hat }, outfit.hat_color3);
+  const tie = !female ? mat(outfit.tie_color, outfit.tie_color2, { kind: "silk", roughness: 0.4, cut: CUTS.tie }, outfit.tie_color3) : null;
+  const bag = female ? mat(outfit.borsa_color, outfit.borsa_color2, { kind: "leather", cut: CUTS.bag }, outfit.borsa_color3) : null;
   const jewel = female ? mat(outfit.gioielli_color, null, { kind: "metal", roughness: 0.2, metalness: 0.9 }) : null;
   const collantHex = female ? hexOf(outfit.collant_color) : null;
   const legMat = collantHex
@@ -257,7 +405,7 @@ function buildFigure(outfit, options, gender, isDressMode) {
     if (topSleeves !== "sleeveless") for (const s of [-1, 1]) armCaps(g, s, SLV_R, top, topSleeves === "long" ? 0.94 : (topFit === "oversize" ? 0.48 : 0.4));
     // colletto: piccolo, aderente al collo (resta dentro il collo della giacca)
     const collar = new THREE.Mesh(new THREE.TorusGeometry(0.135, topType === "shirt" ? 0.038 : 0.022, 12, 40), top);
-    collar.position.set(0, 2.55, 0.01); collar.rotation.x = Math.PI / 2 - 0.12; collar.scale.set(1, 0.85, 1); g.add(collar);
+    collar.position.set(0, 2.55, 0.01); collar.rotation.x = Math.PI / 2 - 0.12; collar.scale.set(1, 0.85, 1); g.add(part(collar, 2));
     if (topType === "shirt" && !tie) {
       const bm = darker(outfit.top_color, 0.72);
       for (const y of [2.32, 2.14, 1.96]) ball(g, V(0, y, 0.302), 0.015, bm);
@@ -267,12 +415,12 @@ function buildFigure(outfit, options, gender, isDressMode) {
   // ── Cravatta ──
   if (tie && topType === "shirt" && !isDressMode) {
     const band = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.028, 10, 40), tie);
-    band.position.set(0, 2.555, 0.01); band.rotation.x = Math.PI / 2 - 0.12; band.scale.set(1, 0.85, 1); g.add(band);
+    band.position.set(0, 2.555, 0.01); band.rotation.x = Math.PI / 2 - 0.12; band.scale.set(1, 0.85, 1); g.add(part(band, 2));
     const sh = new THREE.Shape();
     sh.moveTo(-0.035, 0); sh.lineTo(0.035, 0); sh.lineTo(0.08, -0.44); sh.lineTo(0, -0.54); sh.lineTo(-0.08, -0.44); sh.closePath();
     const t = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2 }), tie);
     t.position.set(0, 2.42, 0.305); t.castShadow = true; g.add(t); // lama appoggiata sul petto
-    const knot = ball(g, V(0, 2.465, 0.255), 0.05, tie, [1, 1.1, 0.7]); knot.rotation.x = -0.5; // nodo
+    const knot = ball(g, V(0, 2.465, 0.255), 0.05, tie, [1, 1.1, 0.7]); knot.rotation.x = -0.5; part(knot, 2); // nodo
   }
 
   // ── Cintura ──
@@ -302,7 +450,7 @@ function buildFigure(outfit, options, gender, isDressMode) {
     const bx = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.25, 0.12), bag);
     bx.position.set(-0.64, 1.02, 0.04); bx.castShadow = true; g.add(bx);
     const h = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.017, 8, 24, Math.PI), bag);
-    h.position.set(-0.64, 1.14, 0.04); g.add(h);
+    h.position.set(-0.64, 1.14, 0.04); g.add(part(h, 1));
   }
 
   // ── Gioielli ──
@@ -319,30 +467,45 @@ function buildFigure(outfit, options, gender, isDressMode) {
     const k = HEAD_R / 0.55;
     hg.scale.setScalar(k); hg.position.y = HEAD_Y - 2.62 * k; g.add(hg);
     const style = hatStyle && hatStyle !== "none" ? hatStyle : "fedora";
-    const add = (geo, pos, rot, scale) => { const m = new THREE.Mesh(geo, hat); m.position.set(...pos); if (rot) m.rotation.set(...rot); if (scale) m.scale.set(...scale); m.castShadow = true; hg.add(m); return m; };
-    const dark = darker(outfit.hat_color, 0.55);
-    if (style === "baseball") {
-      add(new THREE.SphereGeometry(0.565, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), [0, 2.74, 0], null, [1, 0.8, 1]);
-      add(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 40, 1, false, -Math.PI / 2, Math.PI), [0, 2.75, 0.32], [0.1, 0, 0], [1, 1, 1.15]);
-    } else if (style === "beanie") {
-      add(new THREE.SphereGeometry(0.57, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), [0, 2.78, 0], null, [1, 0.95, 1]);
-      add(new THREE.TorusGeometry(0.56, 0.07, 12, 48), [0, 2.82, 0], [Math.PI / 2, 0, 0]);
-    } else if (style === "beret") {
-      add(new THREE.SphereGeometry(0.58, 40, 20), [0.06, 3.06, 0], [0, 0, -0.2], [1, 0.28, 1]);
-    } else if (style === "bucket") {
-      add(new THREE.CylinderGeometry(0.42, 0.52, 0.32, 40), [0, 3.12, 0]);
-      add(new THREE.CylinderGeometry(0.52, 0.75, 0.14, 40, 1, true), [0, 2.92, 0]).material.side = THREE.DoubleSide;
-    } else if (style === "cowboy") {
-      add(new THREE.CylinderGeometry(0.36, 0.46, 0.4, 40), [0, 3.22, 0]);
-      add(new THREE.CylinderGeometry(0.92, 0.92, 0.03, 48), [0, 3.02, 0]);
-      add(new THREE.TorusGeometry(0.92, 0.05, 10, 56), [0, 3.06, 0], [Math.PI / 2, 0, 0]);
-    } else {
-      add(new THREE.CylinderGeometry(0.4, 0.47, 0.38, 40), [0, 3.17, 0]);
-      add(new THREE.CylinderGeometry(0.85, 0.85, 0.03, 48), [0, 2.98, 0]);
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.472, 0.472, 0.09, 40), dark); band.position.set(0, 3.03, 0); hg.add(band);
+    const three = !!(outfit.hat_color2 && outfit.hat_color3);
+    const band = three ? hat : darker(outfit.hat_color, 0.55); // fascia: terzo colore, oppure un tono più scuro
+    const add = (geo, m = hat, n = 0) => { const o = part(new THREE.Mesh(geo, m), n); hg.add(o); return o; };
+    if (style === "baseball") {           // cappellino: calotta tonda, visiera curva in avanti, bottone
+      add(shell([[0, 3.215], [0.16, 3.19], [0.31, 3.12], [0.44, 3.01], [0.53, 2.88], [0.572, 2.78], [0.576, 2.74]]));
+      add(visor(), hat, 1);
+      add(new THREE.SphereGeometry(0.04, 20, 12), band, 2).position.set(0, 3.22, 0);
+    } else if (style === "beanie") {      // berretto di lana: segue la testa, risvolto a coste, senza tesa
+      const knit = (x, y, z, phi) => { const w = 1 + 0.012 * Math.cos(phi * 44); return [x * w, y, z * w]; };
+      add(shell([[0, 3.32], [0.12, 3.31], [0.26, 3.26], [0.4, 3.15], [0.51, 3.0], [0.565, 2.84], [0.575, 2.72]], knit, 264));
+      add(shell([[0.575, 2.86], [0.612, 2.85], [0.622, 2.8], [0.622, 2.66], [0.612, 2.61], [0.57, 2.6]], knit, 264), hat, 1);
+      if (three) add(new THREE.SphereGeometry(0.12, 28, 20), hat, 2).position.set(0, 3.38, 0);
+    } else if (style === "beret") {       // basco: disco morbido che cade di lato, fascia sulla fronte, picciolo
+      const tilt = (x, y, z) => [x + (y - 2.86) * 0.3 + 0.02, y - x * 0.2, z];
+      add(shell([[0, 3.25], [0.3, 3.24], [0.52, 3.19], [0.67, 3.1], [0.7, 3.02], [0.64, 2.95], [0.54, 2.9]], tilt));
+      add(shell([[0.545, 2.92], [0.553, 2.86], [0.555, 2.8]], tilt), hat, 1);
+      const stem = add(new THREE.CylinderGeometry(0.018, 0.024, 0.09, 12), band, 2); stem.position.set(0.13, 3.27, 0); stem.rotation.z = -0.2;
+    } else if (style === "bucket") {      // cappello da pescatore: calotta morbida e tesa che scende
+      add(shell([[0, 3.25], [0.34, 3.245], [0.44, 3.21], [0.48, 3.14], [0.565, 2.86]]));
+      add(shell([[0.56, 2.88], [0.62, 2.8], [0.8, 2.6], [0.795, 2.585]]), hat, 1);
+      if (three) add(shell([[0.572, 2.87], [0.553, 2.94]]), hat, 2);
+    } else if (style === "cowboy") {      // calotta alta con la piega, tesa larga rialzata ai lati
+      add(shell([[0, 3.5], [0.2, 3.5], [0.34, 3.47], [0.4, 3.38], [0.44, 3.2], [0.52, 2.84]], crease(0.17)));
+      add(shell([[0.5, 2.84], [0.66, 2.83], [0.84, 2.84], [1.0, 2.86], [1.0, 2.845]], (x, y, z, phi, r) => {
+        const t = Math.max(0, (r - 0.5) / 0.5), sd = Math.sin(phi) ** 2;
+        return [x * (1 - 0.12 * t * sd), y + 0.36 * t * t * sd - 0.07 * t * (1 - sd), z];
+      }), hat, 1);
+      add(shell([[0.527, 2.85], [0.508, 2.94]]), band, 2);
+    } else {                              // fedora: calotta pizzicata, tesa media abbassata davanti, fascia
+      add(shell([[0, 3.42], [0.22, 3.42], [0.36, 3.39], [0.42, 3.31], [0.46, 3.12], [0.525, 2.84]], crease(0.14)));
+      add(shell([[0.5, 2.84], [0.62, 2.835], [0.8, 2.84], [0.8, 2.825]], (x, y, z, phi, r) => {
+        const t = Math.max(0, (r - 0.5) / 0.3);
+        return [x, y + t * (0.09 * Math.sin(phi) ** 2 - 0.09 * Math.cos(phi)), z];
+      }), hat, 1);
+      add(shell([[0.532, 2.85], [0.503, 2.97]]), band, 2);
     }
   }
 
+  applyColorBlocks(g);
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }

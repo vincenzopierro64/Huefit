@@ -47,7 +47,7 @@ function OutfitCard({ outfit, onDelete }) {
   const colors = colorsOf(outfit);
   const LABEL = {
     hat: "Cappello", jacket: "Giacca", dress: "Vestito", tie: "Cravatta", belt: "Cintura",
-    top: outfit.top_type === "tshirt" ? "T-shirt" : outfit.top_type === "shirt" ? "Camicia" : "Maglia/Camicia",
+    top: outfit.top_type === "tshirt" ? "Maglietta" : outfit.top_type === "shirt" ? "Camicia" : "Maglietta/Camicia",
     bottom: isFemale && outfit.bottom === "gonna" ? "Gonna" : "Pantalone",
     socks: "Calzini", collant: "Collant", shoes: "Scarpe", bag: "Borsa", jewels: "Gioielli",
   };

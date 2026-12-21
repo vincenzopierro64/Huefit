@@ -13,7 +13,7 @@ export const SEASONS = [
 
 // Tipi di capo del guardaroba (per genere)
 export const PIECES = [
-  { key: "top", label: "👕 Maglia/Camicia", short: "Top" },
+  { key: "top", label: "👕 Maglietta/Camicia", short: "Top" },
   { key: "bottom", label: "👖 Pantalone/Gonna", short: "Sotto" },
   { key: "jacket", label: "🧥 Giacca/Giubbotto", short: "Giacca" },
   { key: "shoes", label: "👞 Scarpe", short: "Scarpe" },

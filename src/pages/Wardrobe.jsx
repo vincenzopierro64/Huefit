@@ -20,7 +20,7 @@ const NON_GARMENT = ["oro", "argento", "oro_rosa", "perle", "nudo", "nero_velato
 
 /** Nome leggibile di un capo del guardaroba */
 export function itemName(it) {
-  if (it.piece === "top") return it.sub === "tshirt" ? "T-shirt" : "Camicia";
+  if (it.piece === "top") return it.sub === "tshirt" ? "Maglietta" : "Camicia";
   if (it.piece === "bottom") return it.sub === "gonna" ? "Gonna" : "Pantalone";
   if (it.piece === "shoes") return (SHOE_LABELS[it.sub] || "Scarpe").replace(/^\S+\s/, "");
   return PIECES.find((p) => p.key === it.piece)?.short || it.piece;
@@ -80,10 +80,10 @@ function Editor({ gender, initial, onClose }) {
       </div>
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-5">
         <ChoiceGroup label="Tipo di capo" value={it.piece} options={piecesFor(gender).map((p) => pieceOption(p.key, p.key === "bottom" && gender === "uomo" ? "👖 Pantalone" : p.label))}
-          onChange={(k) => { setPicked([]); set({ piece: k, sub: k === "top" ? "shirt" : k === "bottom" ? "pants" : k === "shoes" ? null : undefined, colors: [], fit: "regolare" }); }} />
+          onChange={(k) => { setPicked([]); set({ piece: k, sub: k === "top" ? "tshirt" : k === "bottom" ? "pants" : k === "shoes" ? null : undefined, colors: [], fit: "regolare" }); }} />
         {it.piece === "top" && (
           <ChoiceGroup label="Tipo di top" value={it.sub} onChange={(k) => set({ sub: k })}
-            options={[{ key: "shirt", label: "👔 Camicia" }, { key: "tshirt", label: "👕 T-shirt" }]} />
+            options={[{ key: "tshirt", label: "👕 Maglietta" }, { key: "shirt", label: "👔 Camicia" }]} />
         )}
         {it.piece === "bottom" && gender === "donna" && (
           <ChoiceGroup label="Tipo" value={it.sub} onChange={(k) => set({ sub: k })}

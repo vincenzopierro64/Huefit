@@ -1,12 +1,13 @@
 {
   "name": "stileperfetto",
   "private": true,
-  "version": "8.4.0",
+  "version": "8.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test:flow": "esbuild tests/flow.test.mjs --bundle --platform=node --format=esm --alias:@=./src --loader:.jsx=jsx --outfile=tests/.flow.bundle.mjs --log-level=warning && node tests/.flow.bundle.mjs",
     "test": "esbuild tests/engine.test.mjs --bundle --platform=node --format=esm --alias:@=./src --loader:.jsx=jsx --outfile=tests/.engine.bundle.mjs --log-level=warning && node tests/.engine.bundle.mjs"
   },
   "dependencies": {
