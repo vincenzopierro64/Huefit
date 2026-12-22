@@ -24,7 +24,7 @@ export default function PieceTiles({ items, open, onOpen, renderPanel, onDone })
             <button type="button" aria-expanded={on} aria-controls={`capo-${it.key}`} onClick={() => onOpen(on ? null : it.key)}
               className={`relative min-w-0 min-h-[108px] flex flex-col items-center justify-start gap-1 px-1 pt-3 pb-5 rounded-2xl border bg-white transition-all active:scale-95 ${
                 on ? TILE_ON : has || it.none ? "border-gray-300" : "border-dashed border-gray-300"}`}>
-              <span className="text-2xl leading-none inline-flex items-center h-7" aria-hidden="true">{icoNode(it.icon)}</span>
+              <span className="text-2xl leading-none inline-flex items-center h-9" aria-hidden="true">{icoNode(it.icon)}</span>
               <span className="w-full text-center text-xs font-bold text-gray-900 leading-tight">{it.label}</span>
               <span className={`w-full flex items-center justify-center gap-1 text-[11px] leading-tight ${it.suggested ? "text-emerald-700" : has ? "text-gray-700" : "text-gray-500"}`}>
                 {has && <MultiDot colors={it.colors} className="w-3.5 h-3.5" />}

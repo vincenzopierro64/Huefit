@@ -33,7 +33,7 @@ export default function TimeSlotSelector({ value, onChange }) {
               : "border-gray-200 bg-white text-gray-700 hover:border-gray-400"
           }`}
         >
-          <span className="text-3xl inline-flex"><Ico e={ts.emoji} /></span>
+          <span className="text-3xl inline-flex"><Ico e={ts.emoji} size="1.4em" /></span>
           <div>
             <p className="font-bold text-base">{ts.label}</p>
             <p className={`text-sm ${value === ts.key ? "text-gray-300" : "text-gray-500"}`}>{ts.desc}</p>

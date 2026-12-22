@@ -67,7 +67,7 @@ export default function GarmentChoice({ selected, onSelect, female = false, bott
                   : "border-gray-200 bg-white hover:border-gray-300"
               )}
             >
-              <span className="text-4xl inline-flex h-10 items-center">{pieceIcon(g.key === "pants" ? "bottom" : g.key, g.emoji)}</span>
+              <span className="text-3xl inline-flex h-12 items-center">{pieceIcon(g.key === "pants" ? "bottom" : g.key, g.emoji)}</span>
               <div className="text-center">
                 <p className="font-bold text-gray-900 text-sm">{g.label}</p>
                 <p className="text-xs text-gray-500 mt-0.5">{g.desc}</p>

@@ -45,7 +45,7 @@ export default function OccasionCard({ type, selected, onClick }) {
         )}
       />
       <div className="relative z-10 flex items-start gap-4">
-        <span className="text-3xl inline-flex"><Ico e={data.icon} onDark /></span>
+        <span className="text-3xl inline-flex"><Ico e={data.icon} onDark size="1.4em" /></span>
         <div>
           <h3 className="text-lg font-bold text-snow mb-1">{data.title}</h3>
           <p className="text-sm text-snow/70">{data.description}</p>

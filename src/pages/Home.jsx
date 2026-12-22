@@ -285,6 +285,17 @@ export default function Home() {
   // Capo aperto nella fisarmonica del risultato
   const [openPiece, setOpenPiece] = useState(null);
   const completeRef = useRef(null); // "Completa l'outfit": ci si torna dopo "Fatto" se restano capi da scegliere
+  // Dopo "Fatto" il pannello si chiude con un'animazione: aspetto che finisca, poi scorro con la posizione calcolata
+  // (sul telefono lo scorrimento "morbido" verso un elemento si interrompe se la pagina cambia altezza mentre scorre).
+  const backToComplete = () => {
+    const go = (smooth) => { const el = completeRef.current; if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 80;
+      if (Math.abs(window.scrollY - top) > 4) window.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" }); };
+    let touched = false; const stop = () => { touched = true; };
+    window.addEventListener("touchstart", stop, { once: true, passive: true }); window.addEventListener("wheel", stop, { once: true, passive: true });
+    setTimeout(() => go(true), 320);
+    setTimeout(() => { if (!touched) go(false); window.removeEventListener("touchstart", stop); window.removeEventListener("wheel", stop); }, 1100);
+  };
   useEffect(() => { setOpenPiece(null); }, [s.step, s.mode]);
   useEffect(() => {
     if (!openPiece) return;
@@ -623,14 +634,14 @@ export default function Home() {
                 dispatch({ type: "mode", value: "manual" });
               }}
               className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-ink-900 dark:border-ink-600 bg-ink-900 text-snow shadow-lg active:scale-[0.98] transition-transform">
-              <span className="text-4xl inline-flex"><Ico e="⚡" /></span>
+              <span className="text-4xl inline-flex"><Ico e="⚡" size="1.4em" /></span>
               <span className="text-lg font-bold">Abbinamento veloce</span>
               <span className="text-sm text-ink-300">Scegli i colori del tuo outfit e ti dico cosa sta bene insieme, capo per capo.</span>
               <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-snow/10 px-3 py-1 text-xs font-semibold"><Ico e="⏱️" /> 1 minuto</span>
             </button>
             <Link to="/Suggest"
               className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 hover:border-gray-400 active:scale-[0.98] transition-all">
-              <span className="text-4xl inline-flex"><Ico e="🪄" /></span>
+              <span className="text-4xl inline-flex"><Ico e="🪄" size="1.4em" /></span>
               <span className="text-lg font-bold">Crea il tuo guardaroba e ti suggerisco l'outfit</span>
               <span className="text-sm text-gray-500">Inserisci una volta i capi che hai: poi scegli occasione e stagione e io abbino i tuoi vestiti.</span>
               <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600"><Ico e="⏱️" /> 5-10 minuti la prima volta, poi un tocco</span>
@@ -642,7 +653,7 @@ export default function Home() {
               <span><span className="block text-sm font-bold text-gray-800 leading-tight">Il tuo guardaroba</span><span className="block text-xs text-gray-500">Aggiungi i tuoi capi</span></span>
             </Link>
             <button type="button" onClick={openGuide} className="flex flex-col items-center text-center gap-1 px-2 py-4 rounded-2xl border border-gray-200 bg-white hover:border-gray-400 active:scale-[0.98] transition-all">
-              <span className="text-[34px] leading-10" aria-hidden="true"><Ico e="▶️" /></span>
+              <span className="text-[34px] leading-10" aria-hidden="true"><Ico e="▶️" size="1.4em" /></span>
               <span><span className="block text-sm font-bold text-gray-800 leading-tight">Come funziona HueFit?</span><span className="block text-xs text-gray-500">Guida in 1 minuto</span></span>
             </button>
           </div>
@@ -732,7 +743,7 @@ export default function Home() {
                 <section>
                   <h4 ref={completeRef} className="scroll-mt-20 text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Completa l'outfit</h4>
                   <PieceTiles items={resultPieces.map(tileOf)} open={openPiece} onOpen={setOpenPiece} renderPanel={piecePanel}
-                    onDone={() => { if (missing.length > 0) setTimeout(() => completeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} />
+                    onDone={() => { if (missing.length > 0) backToComplete(); }} />
                   {(missing.length > 0 || s.autofill) && (
                     <div className="mt-3 rounded-2xl bg-gray-100 p-3 flex items-center gap-3">
                       <p className="flex-1 min-w-0 text-xs text-gray-600">

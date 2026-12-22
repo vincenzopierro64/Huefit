@@ -1,4 +1,4 @@
-import { Ico, icoNode } from "@/components/Ico";
+import { Ico, icoNode, BIG } from "@/components/Ico";
 // Icone disegnate per HueFit, dove le emoji non bastano:
 // simboli di genere (♂ ♀) e scarpe eleganti (mocassino, stivaletto, sandalo).
 // Stessa dimensione delle emoji: 1em, quindi seguono la grandezza del testo intorno.
@@ -124,7 +124,7 @@ export function shoeOption(k, labels) {
 /** Icona di un tipo di scarpa: disegno dove c'è, altrimenti l'emoji dell'etichetta */
 const SHOE_ICO = { stringate: "shoe", mocassini: "loafer", sneakers: "sneaker", stivaletti: "boot", sandali: "sandal", decollete: "heels", ballerine: "ballet" };
 export function shoeIcon(type, emoji) {
-  return SHOE_ICO[type] ? <Ico e={SHOE_ICO[type]} /> : icoNode(emoji);
+  return SHOE_ICO[type] ? <Ico e={SHOE_ICO[type]} size={BIG} /> : icoNode(emoji);
 }
 
 // ── Icone dei capi (stesso stile delle emoji, griglia 128×128) ──
@@ -204,8 +204,8 @@ function Cravatta() {
 function MagliaCamicia() {
   return (
     <span style={{ display: "inline-flex", alignItems: "flex-end", lineHeight: 1 }} aria-hidden="true">
-      <Ico e="tshirt" size=".95em" />
-      <Ico e="shirt" size=".95em" className="-ml-[.2em]" />
+      <Ico e="tshirt" size="1.2em" />
+      <Ico e="shirt" size="1.2em" className="-ml-[.3em]" />
     </span>
   );
 }

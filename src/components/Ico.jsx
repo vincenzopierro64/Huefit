@@ -38,7 +38,7 @@ const I = {
   pants: { c: "#2F5BB8", b: ["<path d='M6.5 3h11l1.5 18h-4.5L12 9.5 9.5 21H5z'/>"], d: ["M6.5 6h11"] },
   skirt: { c: "#E25C8B", b: ["<path d='M7.5 4h9l4 15.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z'/>"], d: ["M7.5 7h9", "M10 10l-1.5 10", "M14 10l1.5 10"] },
   dress: { c: "#9B6CE0", b: ["<path d='M9 2.5v4L7.5 11 4 21h16l-3.5-10L15 6.5v-4z'/>"], d: ["M9 6.5h6", "M7.5 11h9"] },
-  jacket: { c: "#5E7A3A", b: ["<path d='M8 3 3.5 5.5 3 20.5h7.5L12 10l1.5 10.5H21l-.5-15L16 3l-4 5z'/>"], d: ["M8 3l2.5 8", "M16 3l-2.5 8", "M16.5 14h2"] },
+  jacket: { c: "#35558C", b: [["<path d='M6.6 4.6 3.2 6.8 1.9 19.4h3.4l1.6-8.6z'/>", "#28426F"], ["<path d='M17.4 4.6l3.4 2.2 1.3 12.6h-3.4l-1.6-8.6z'/>", "#28426F"], "<path d='M7 4h10l1 16.6h-5.4L12 19l-.6 1.6H6z'/>", ["<path d='M9.6 4h4.8L12 8.6z'/>", "#F4F6FA"], ["<path d='M7.3 4.2 12 8.6l-1.4 4.4-1.7-4.2.9-1.1z'/>", "#4A6CA8"], ["<path d='M16.7 4.2 12 8.6l1.4 4.4 1.7-4.2-.9-1.1z'/>", "#4A6CA8"]], d: [["M12 13.2v5.8", "#1E3358", 1.2], ["M12 14.6h.01", "#E8C46A", 2.2], ["M12 17.4h.01", "#E8C46A", 2.2], ["M14.3 16.2h2.2", "#1E3358", 1.3], ["M7.6 9.4h1.6", "#1E3358", 1.2]] },
   shoe: { c: "#8A5A2E", b: ["<path d='M2.5 9.5v7.5h19v-1.5c0-1.6-1.2-2.6-3-3l-5-1.2L10.5 8z'/>"], d: ["M2.5 14.5h19", "M9 11l1-1", "M11 12l1-1"] },
   sneaker: { c: "#4F8DF5", b: ["<path d='M2.5 15V9.8L5 9l2.5 1.6L10 8.5l3.8 3 4.4 1c2 .5 3.3 1.5 3.3 3V15z'/>", ["<path d='M2.5 15h19v1.3a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2z'/>", "#EEF1F6"]], d: [["M9.2 11.6l1.3-1.2", "#ffffff"], ["M11.4 12.8l1.3-1.2", "#ffffff"]] },
   loafer: { c: "#B5763E", b: ["<path d='M2.5 13.2c0-2 1.6-3.4 4-3.4 3 0 5 1.6 8 2.1l4.4.8c1.6.3 2.6 1.3 2.6 2.7V17h-19z'/>", ["<rect x='2.5' y='16.2' width='19' height='2' rx='.8'/>", "#5A3A1E"]], d: ["M9 11.5c1.5 1 4 1.3 5.5.5"] },
@@ -120,7 +120,7 @@ function svgOf(k, dark) {
 }
 
 /** Icona clay: e = emoji (o nome dell'icona). size di default 1.15em, così segue il testo come un'emoji */
-export function Ico({ e, size = "1.15em", className = "", title, onDark = false }) {
+export function Ico({ e, size = "1.25em", className = "", title, onDark = false }) {
   const k = keyOf(e);
   const dark = useDarkTheme() || onDark;
   if (!k) return e ?? null;
@@ -132,7 +132,8 @@ export function Ico({ e, size = "1.15em", className = "", title, onDark = false 
 }
 
 /** Se x è un'emoji con disegno restituisce l'icona, altrimenti x com'è (testo o disegno) */
-export const icoNode = (x, props) => (typeof x === "string" && !isValidElement(x) && keyOf(x) ? <Ico e={x} {...props} /> : x);
+export const BIG = "1.5em";
+export const icoNode = (x, props) => (typeof x === "string" && !isValidElement(x) && keyOf(x) ? <Ico e={x} size={BIG} {...props} /> : x);
 
 const RE = /(\p{Extended_Pictographic}\uFE0F?)/u;
 /** Testo con emoji dentro: ogni emoji con disegno diventa un'icona */
