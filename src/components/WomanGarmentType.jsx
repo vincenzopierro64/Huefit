@@ -1,3 +1,4 @@
+import { Ico } from "@/components/Ico";
 export default function WomanGarmentType({ value, onChange }) {
   const options = [
     {
@@ -25,7 +26,7 @@ export default function WomanGarmentType({ value, onChange }) {
               : "border-gray-200 bg-white text-gray-700 hover:border-gray-400"
           }`}
         >
-          <span className="text-4xl">{opt.emoji}</span>
+          <span className="text-4xl inline-flex"><Ico e={opt.emoji} /></span>
           <p className="font-bold">{opt.label}</p>
           <p className={`text-xs text-center leading-tight ${value === opt.key ? "text-gray-300" : "text-gray-400"}`}>
             {opt.desc}

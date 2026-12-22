@@ -38,6 +38,7 @@ import {
 // ─────────────────────────────────────────────────────────────
 const STORAGE_KEY = "stileperfetto_wizard_v2";
 import { loadFavorites, saveFavorites } from "@/lib/favorites";
+import { Ico, icoNode } from "@/components/Ico";
 
 const DEFAULT_AVATAR = {
   topType: "tshirt", topSleeves: "short", jacketOpen: false, hatStyle: "fedora",
@@ -351,7 +352,7 @@ export default function Home() {
       : k === "time" ? choice("time", s.timeSlot)
       : k === "occasion" ? choice("occasion", s.occasion)
       : k === "garments" ? (s.start.length ? { summary: isDress ? "Vestito" : s.start.map((p) => SHORT[p] ? SHORT[p](female, av) : pieceLabel(p, ctx)).join("\n"),
-          icon: isDress ? "👗" : s.start.map((p) => <span key={p} className="inline-flex">{p === "bottom" && female && av.bottomType === "gonna" ? "👗" : p === "top" ? (av.topType === "tshirt" ? "👕" : "👔") : ICONS[p]}</span>), color: "#6B7280" } : {})
+          icon: isDress ? "👗" : s.start.map((p) => <span key={p} className="inline-flex">{icoNode(p === "bottom" && female && av.bottomType === "gonna" ? "skirt" : p === "top" ? (av.topType === "tshirt" ? "👕" : "👔") : ICONS[p])}</span>), color: "#6B7280" } : {})
       : k === "color1" ? colorSummary(g1) : k === "color2" ? colorSummary(g2) : k === "dress" ? colorSummary("dress") : {}),
   }));
   function colorStepOptions(step) {
@@ -413,7 +414,7 @@ export default function Home() {
   const tileOf = (p) => ({
     key: p,
     label: p === "top" && (outfit.top || avLocks.topType) ? (avFull.topType === "tshirt" ? "Maglietta" : "Camicia") : p === "dress" ? "Vestito" : pieceLabel(p, ctx),
-    icon: p === "bottom" && bottomIsSkirt ? "👗" : p === "top" ? (avFull.topType === "tshirt" ? "👕" : "👔") : p === "hat" && outfit.hat ? hatOptions().find((h) => h.key === avFull.hatStyle)?.icon || ICONS.hat
+    icon: p === "bottom" && bottomIsSkirt ? "skirt" : p === "top" ? (avFull.topType === "tshirt" ? "👕" : "👔") : p === "hat" && outfit.hat ? hatOptions().find((h) => h.key === avFull.hatStyle)?.icon || ICONS.hat
       : p === "shoes" ? shoeOption(avFull.shoeType, SHOE_LABELS).icon : ICONS[p],
     colors: outfit[p] ? [outfit[p], sec(p), ter(p)].filter(Boolean) : [],
     none: outfit[p] === null, suggested: isSuggested(p),
@@ -584,9 +585,9 @@ export default function Home() {
             <p className="text-ink-300 text-xs leading-snug mt-1">Le regole dei sarti e dei consulenti d'immagine, applicate a ogni capo del tuo outfit.</p>
           </div>
           <ul className="shrink-0 space-y-2 text-sm font-semibold text-snow">
-            <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true">🎨</span>80+ colori</li>
-            <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true">📏</span>20+ regole di stile</li>
-            <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true">🧍</span>Anteprima 3D</li>
+            <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true"><Ico e="🎨" /></span>80+ colori</li>
+            <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true"><Ico e="📏" /></span>20+ regole di stile</li>
+            <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true"><Ico e="🧍" /></span>Anteprima 3D</li>
           </ul>
         </div>
       </div>}
@@ -622,17 +623,17 @@ export default function Home() {
                 dispatch({ type: "mode", value: "manual" });
               }}
               className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-ink-900 dark:border-ink-600 bg-ink-900 text-snow shadow-lg active:scale-[0.98] transition-transform">
-              <span className="text-4xl">⚡</span>
+              <span className="text-4xl inline-flex"><Ico e="⚡" /></span>
               <span className="text-lg font-bold">Abbinamento veloce</span>
               <span className="text-sm text-ink-300">Scegli i colori del tuo outfit e ti dico cosa sta bene insieme, capo per capo.</span>
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-snow/10 px-3 py-1 text-xs font-semibold">⏱️ 1 minuto</span>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-snow/10 px-3 py-1 text-xs font-semibold"><Ico e="⏱️" /> 1 minuto</span>
             </button>
             <Link to="/Suggest"
               className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 hover:border-gray-400 active:scale-[0.98] transition-all">
-              <span className="text-4xl">🪄</span>
+              <span className="text-4xl inline-flex"><Ico e="🪄" /></span>
               <span className="text-lg font-bold">Crea il tuo guardaroba e ti suggerisco l'outfit</span>
               <span className="text-sm text-gray-500">Inserisci una volta i capi che hai: poi scegli occasione e stagione e io abbino i tuoi vestiti.</span>
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">⏱️ 5-10 minuti la prima volta, poi un tocco</span>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600"><Ico e="⏱️" /> 5-10 minuti la prima volta, poi un tocco</span>
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-3 pt-1">
@@ -641,12 +642,12 @@ export default function Home() {
               <span><span className="block text-sm font-bold text-gray-800 leading-tight">Il tuo guardaroba</span><span className="block text-xs text-gray-500">Aggiungi i tuoi capi</span></span>
             </Link>
             <button type="button" onClick={openGuide} className="flex flex-col items-center text-center gap-1 px-2 py-4 rounded-2xl border border-gray-200 bg-white hover:border-gray-400 active:scale-[0.98] transition-all">
-              <span className="text-[34px] leading-10" aria-hidden="true">▶️</span>
+              <span className="text-[34px] leading-10" aria-hidden="true"><Ico e="▶️" /></span>
               <span><span className="block text-sm font-bold text-gray-800 leading-tight">Come funziona HueFit?</span><span className="block text-xs text-gray-500">Guida in 1 minuto</span></span>
             </button>
           </div>
           <Link to="/Account?idea=1" className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 text-base font-bold text-gray-800">
-            <span aria-hidden="true">💡</span> Hai un'idea per migliorare HueFit?
+            <Ico e="💡" /> Hai un'idea per migliorare HueFit?
           </Link>
         </div>
       ) : (<>
@@ -719,7 +720,7 @@ export default function Home() {
             {s.step === "result" && (
               <div className="space-y-6">
                 <div className="text-center">
-                  <h2 className="text-xl font-bold text-gray-900">Ecco il tuo outfit! 🎨</h2>
+                  <h2 className="text-xl font-bold text-gray-900">Ecco il tuo outfit! <Ico e="🎨" /></h2>
                   <p className="text-sm text-gray-500 mt-1">Tocca un capo per sceglierne il colore, nell'ordine che vuoi: solo le tue scelte aggiornano gli altri capi.</p>
                 </div>
 
@@ -739,7 +740,7 @@ export default function Home() {
                       </p>
                       <button type="button" onClick={() => dispatch({ type: "autofill", value: !s.autofill })}
                         className="shrink-0 min-h-[44px] px-4 rounded-full border border-gray-300 bg-white text-xs font-semibold text-gray-900 active:scale-95 transition-transform">
-                        {s.autofill ? "Togli i consigliati" : "✨ Completa tu"}
+                        {s.autofill ? "Togli i consigliati" : <><Ico e="✨" /> Completa tu</>}
                       </button>
                     </div>
                   )}
@@ -762,7 +763,7 @@ export default function Home() {
                 />
 
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
-                  <p className="font-semibold mb-1">💡 Il codice di stile di questo outfit</p>
+                  <p className="font-semibold mb-1"><Ico e="💡" /> Il codice di stile di questo outfit</p>
                   <p className="text-amber-700 mb-3 text-xs">{getFashionRule(s.gender, isDress, s.occasion)} Tocca una regola per leggerla.</p>
                   <ul className="space-y-0.5 mb-3">
                     {[...appliedRules({ ...ctx }, outfit), ...(fitHas.top || fitHas.bottom ? [fitRule(avFull, s.occasion, fitHas)] : [])].map((r) => (

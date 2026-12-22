@@ -16,6 +16,7 @@ import { loadFavorites, saveFavorites } from "@/lib/favorites";
 import { toast } from "sonner";
 import { itemName } from "@/pages/Wardrobe";
 import { todayWeather, weatherAuto, setWeatherAuto } from "@/lib/weather";
+import { Ico, icoNode } from "@/components/Ico";
 
 const KEY = "huefit_suggerimento_v1";
 const loadPrefs = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
@@ -155,7 +156,7 @@ export default function Suggest() {
         ? { label: "Altro suggerimento", icon: RefreshCw, iconLeft: true, onClick: () => { setIdx((i) => i + 1); top.current?.scrollIntoView({ behavior: "smooth" }); } }
         : { label: "Suggeriscimi", icon: Sparkles, iconLeft: true, onClick: run }} />
       <div className="text-center">
-        <h1 className="text-xl font-bold text-gray-900">Ti suggerisco l'outfit 🪄</h1>
+        <h1 className="text-xl font-bold text-gray-900">Ti suggerisco l'outfit <Ico e="🪄" /></h1>
         <p className="text-sm text-gray-500 mt-1">Scelgo tra i {w.items.length} capi del tuo guardaroba solo quelli che stanno bene insieme.</p>
       </div>
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-4">
@@ -171,7 +172,7 @@ export default function Suggest() {
           <ChoiceGroup label="Stagione" value={cfg.season} onChange={(v) => set({ season: v })} options={SEASONS_SUGGEST} />
           {meteo ? (
             <p className="mt-2 flex items-center gap-2 rounded-xl bg-sky-50 border border-sky-100 px-3 py-2 text-xs text-sky-900">
-              <span className="text-lg leading-none" aria-hidden="true">{meteo.icon}</span>
+              <span className="text-lg leading-none" aria-hidden="true">{icoNode(meteo.icon)}</span>
               <span className="flex-1">{`Oggi massima ${meteo.max}° e minima ${meteo.min}°: ${meteo.season === cfg.season ? "stagione scelta in base al meteo" : "hai cambiato la stagione a mano"}`}</span>
             </p>
           ) : (
@@ -195,7 +196,7 @@ export default function Suggest() {
 
       {off.length > 0 && (
         <div className="flex items-center gap-3 bg-gray-100 rounded-2xl px-4 py-3 text-sm text-gray-600">
-          <span className="flex-1">🧺 {off.length === 1 ? "1 capo non disponibile" : `${off.length} capi non disponibili`} (da lavare, da stirare…): non li suggerisco.</span>
+          <span className="flex-1"><Ico e="🧺" /> {off.length === 1 ? "1 capo non disponibile" : `${off.length} capi non disponibili`} (da lavare, da stirare…): non li suggerisco.</span>
           <button type="button" onClick={() => { setAllAvailable(); setRes(null); toast("Tutti i capi sono di nuovo disponibili"); }}
             className="shrink-0 min-h-[40px] px-3 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800">Rendi disponibili</button>
         </div>
@@ -257,7 +258,7 @@ export default function Suggest() {
               bottomLabel={cur.items.bottom?.sub === "gonna" ? "Gonna" : "Pantalone"} topLabel={cur.items.top?.sub === "tshirt" ? "Maglietta" : "Camicia"} />} />
 
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
-            <p className="font-semibold mb-2">💡 Perché funziona</p>
+            <p className="font-semibold mb-2"><Ico e="💡" /> Perché funziona</p>
             <ul className="space-y-0.5">
               {appliedRules(cur.ctx, cur.outfit).map((r) => (
                 <li key={r.id}>

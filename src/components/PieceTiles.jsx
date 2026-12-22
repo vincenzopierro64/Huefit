@@ -4,6 +4,7 @@ import { ChevronDown, X } from "lucide-react";
 import { MultiDot } from "./AccessoryResult";
 import { ALL_COLORS } from "./colorEngine";
 import { TILE_ON } from "./ChoiceGroup";
+import { icoNode } from "@/components/Ico";
 
 /**
  * Capi affiancati, 3 per riga. Toccandone uno si apre sotto la sua riga il pannello per modificarlo;
@@ -23,7 +24,7 @@ export default function PieceTiles({ items, open, onOpen, renderPanel, onDone })
             <button type="button" aria-expanded={on} aria-controls={`capo-${it.key}`} onClick={() => onOpen(on ? null : it.key)}
               className={`relative min-w-0 min-h-[108px] flex flex-col items-center justify-start gap-1 px-1 pt-3 pb-5 rounded-2xl border bg-white transition-all active:scale-95 ${
                 on ? TILE_ON : has || it.none ? "border-gray-300" : "border-dashed border-gray-300"}`}>
-              <span className="text-2xl leading-none inline-flex items-center h-7" aria-hidden="true">{it.icon}</span>
+              <span className="text-2xl leading-none inline-flex items-center h-7" aria-hidden="true">{icoNode(it.icon)}</span>
               <span className="w-full text-center text-xs font-bold text-gray-900 leading-tight">{it.label}</span>
               <span className={`w-full flex items-center justify-center gap-1 text-[11px] leading-tight ${it.suggested ? "text-emerald-700" : has ? "text-gray-700" : "text-gray-500"}`}>
                 {has && <MultiDot colors={it.colors} className="w-3.5 h-3.5" />}
@@ -37,7 +38,7 @@ export default function PieceTiles({ items, open, onOpen, renderPanel, onDone })
                   initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} transition={{ duration: 0.22, ease: "easeOut" }}>
                   <div className="rounded-2xl border-2 border-gray-900 bg-white p-4 space-y-4">
                     <div className="flex items-center gap-2">
-                      <span className="text-xl leading-none" aria-hidden="true">{items[at].icon}</span>
+                      <span className="text-xl leading-none" aria-hidden="true">{icoNode(items[at].icon)}</span>
                       <h4 className="flex-1 font-bold text-gray-900">{items[at].label}</h4>
                       <button type="button" aria-label="Chiudi" onClick={() => onOpen(null)}
                         className="w-11 h-11 -m-2 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100"><X className="w-5 h-5" /></button>

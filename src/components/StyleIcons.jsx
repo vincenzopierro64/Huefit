@@ -1,3 +1,4 @@
+import { Ico, icoNode } from "@/components/Ico";
 // Icone disegnate per HueFit, dove le emoji non bastano:
 // simboli di genere (♂ ♀) e scarpe eleganti (mocassino, stivaletto, sandalo).
 // Stessa dimensione delle emoji: 1em, quindi seguono la grandezza del testo intorno.
@@ -5,7 +6,8 @@
 export const GENDER_COLOR = { uomo: "#38A3F5", donna: "#EC4899" };
 
 export function GenderIcon({ gender, className = "", color }) {
-  const c = color || GENDER_COLOR[gender];
+  if (!color) return <Ico e={gender === "uomo" ? "male" : "female"} size="1em" className={className} />;
+  const c = color;
   return (
     <svg viewBox="0 0 32 32" width="1em" height="1em" className={className} aria-hidden="true" fill="none" stroke={c} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
       {gender === "uomo" ? (
@@ -120,9 +122,9 @@ export function shoeOption(k, labels) {
 }
 
 /** Icona di un tipo di scarpa: disegno dove c'è, altrimenti l'emoji dell'etichetta */
+const SHOE_ICO = { stringate: "shoe", mocassini: "loafer", sneakers: "sneaker", stivaletti: "boot", sandali: "sandal", decollete: "heels", ballerine: "ballet" };
 export function shoeIcon(type, emoji) {
-  const Svg = SHOE_SVG[type];
-  return Svg ? <Svg /> : emoji;
+  return SHOE_ICO[type] ? <Ico e={SHOE_ICO[type]} /> : icoNode(emoji);
 }
 
 // ── Icone dei capi (stesso stile delle emoji, griglia 128×128) ──
@@ -202,8 +204,8 @@ function Cravatta() {
 function MagliaCamicia() {
   return (
     <span style={{ display: "inline-flex", alignItems: "flex-end", lineHeight: 1 }} aria-hidden="true">
-      <span style={{ fontSize: ".8em" }}>👕</span>
-      <span style={{ fontSize: ".8em", marginLeft: "-.18em" }}>👔</span>
+      <Ico e="tshirt" size=".95em" />
+      <Ico e="shirt" size=".95em" className="-ml-[.2em]" />
     </span>
   );
 }
@@ -220,13 +222,13 @@ const HATS = {
 const HAT_LABELS = { baseball: "Cappellino", fedora: "Fedora", beanie: "Berretto di lana", beret: "Basco", bucket: "Pescatore", cowboy: "Cowboy" };
 export const hatOptions = () => Object.keys(HATS).map((key) => ({ key, label: HAT_LABELS[key], icon: <svg viewBox="0 6 128 112" width="1.3em" height="1.14em" aria-hidden="true">{HATS[key]}</svg> }));
 
-const PIECE_ICON = { top: MagliaCamicia, jacket: Giubbotto, belt: Cintura, tie: Cravatta };
-const PIECE_EMOJI = { shoes: "👟", hat: "🧢" };
+const PIECE_ICON = { top: MagliaCamicia };
+const PIECE_EMOJI = { shoes: "sneaker", hat: "cap", jacket: "jacket", belt: "belt", tie: "tie", bottom: null };
 
 /** Icona di un tipo di capo: disegno, emoji nuova o quella di partenza */
 export function pieceIcon(key, emoji) {
   const C = PIECE_ICON[key];
-  return C ? <C /> : PIECE_EMOJI[key] || emoji;
+  return C ? <C /> : icoNode(PIECE_EMOJI[key] || emoji);
 }
 /** Opzione per i selettori a partire da un'etichetta tipo "👕 Maglietta/Camicia" */
 export function pieceOption(key, label) {

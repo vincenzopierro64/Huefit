@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 import { loadFavorites as loadFavs, saveFavorites, FAV_EVT } from "@/lib/favorites";
+import { Ico, icoNode } from "@/components/Ico";
 
 const OCCASION_LABELS = { formale: "Formale", semiformale: "Business", casual: "Casual" };
 const OCCASION_ICONS = { formale: "🎩", semiformale: "💼", casual: "👕" };
@@ -54,7 +55,7 @@ function OutfitCard({ outfit, onDelete }) {
   const ICON = {
     hat: pieceIcon("hat"), jacket: pieceIcon("jacket"), dress: "👗", tie: pieceIcon("tie"), belt: pieceIcon("belt"),
     top: outfit.top_type === "tshirt" ? "👕" : outfit.top_type === "shirt" ? "👔" : pieceIcon("top"),
-    bottom: isFemale && outfit.bottom === "gonna" ? "👗" : "👖", socks: "🧦", collant: "🧦", shoes: pieceIcon("shoes"), bag: "👜", jewels: "💍",
+    bottom: isFemale && outfit.bottom === "gonna" ? "skirt" : "👖", socks: "🧦", collant: "🧦", shoes: pieceIcon("shoes"), bag: "👜", jewels: "💍",
   };
   // solo i capi presenti, dalla testa ai piedi
   const items = ORDER.filter((p) => colors[p]?.length).map((p) => ({ key: p, label: LABEL[p], emoji: ICON[p], keys: colors[p] }));
@@ -83,7 +84,7 @@ function OutfitCard({ outfit, onDelete }) {
       <div className="px-5 py-3 border-b border-gray-50 flex items-center justify-between">
         <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-lg">{OCCASION_ICONS[outfit.occasion] || "👕"}</span>
+          <span className="text-lg inline-flex"><Ico e={OCCASION_ICONS[outfit.occasion] || "👕"} /></span>
           <span className="font-bold text-gray-800 text-sm">
             {OCCASION_LABELS[outfit.occasion] || outfit.occasion}
           </span>
@@ -91,7 +92,7 @@ function OutfitCard({ outfit, onDelete }) {
             <span className="text-xs text-gray-400">· {TIME_LABELS[outfit.time_slot] || ""}</span>
           )}
         </div>
-        {outfit.from === "wardrobe" && <p className="mt-0.5 text-xs text-gray-500">🪄 Dal tuo guardaroba</p>}
+        {outfit.from === "wardrobe" && <p className="mt-0.5 text-xs text-gray-500"><Ico e="🪄" /> Dal tuo guardaroba</p>}
         </div>
         <Button
           variant="ghost"
@@ -106,7 +107,7 @@ function OutfitCard({ outfit, onDelete }) {
       <div className="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
         {items.map((item) => (
           <div key={item.key} className="flex items-center gap-2 min-w-0">
-            <span className="text-base inline-flex shrink-0">{item.emoji}</span>
+            <span className="text-base inline-flex shrink-0">{icoNode(item.emoji)}</span>
             <div className="min-w-0">
               <p className="text-[10px] text-gray-400 uppercase tracking-wider">{item.label}</p>
               <p className="flex items-center gap-1.5 text-xs font-semibold text-gray-700">

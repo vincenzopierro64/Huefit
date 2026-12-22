@@ -8,7 +8,7 @@ const GARMENTS = [
   { key: "jacket", emoji: "🧥", label: "Giacca / Giubbotto", desc: "Strato esterno" },
 ];
 
-const SKIRT = { key: "skirt", emoji: "👗", label: "Gonna", desc: "Parte inferiore" };
+const SKIRT = { key: "skirt", emoji: "skirt", label: "Gonna", desc: "Parte inferiore" };
 
 // "skirt" è un'alternativa al pantalone: internamente usa la logica colori della parte inferiore ("pants")
 export default function GarmentChoice({ selected, onSelect, female = false, bottomType = "pants", onBottomTypeChange }) {

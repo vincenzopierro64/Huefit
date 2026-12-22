@@ -5,6 +5,7 @@ import { ButtonMark, Wordmark } from "./Logo";
 import { ALL_COLORS } from "./colorEngine";
 import { speak, stopVoice, voiceOn, setVoiceOn, voiceAvailable } from "@/lib/voice";
 import OutfitAvatar3D, { hasWebGL } from "./OutfitAvatar3D";
+import { Ico, EmoText } from "@/components/Ico";
 
 export const GUIDE_KEY = "huefit_guida_vista_v1";
 export const guideSeen = () => { try { return localStorage.getItem(GUIDE_KEY) === "1"; } catch { return true; } };
@@ -49,12 +50,12 @@ function Phone({ done, current, children, segs = true }) {
 }
 function Tap({ show }) {
   return <AnimatePresence>{show && <motion.span initial={{ scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }}
-    className="absolute -right-1 -bottom-2 text-xl pointer-events-none drop-shadow" aria-hidden="true">👆</motion.span>}</AnimatePresence>;
+    className="absolute -right-1 -bottom-2 text-xl pointer-events-none drop-shadow" aria-hidden="true"><Ico e="👆" /></motion.span>}</AnimatePresence>;
 }
 function Opt({ label, on, tap, small }) {
   return (
     <div className={`relative rounded-xl border-2 hyphens-auto [overflow-wrap:anywhere] ${small ? "py-1.5 px-2 text-[11px]" : "py-2 px-3 text-xs"} font-semibold transition-colors ${on ? "border-gray-900 bg-gray-900 text-white" : "border-gray-200 bg-white text-gray-700"}`}>
-      {typeof label === "string" ? label.replace(/\//g, "/\u200b") : label}<Tap show={tap} />
+      {typeof label === "string" ? <EmoText>{label.replace(/\//g, "/\u200b")}</EmoText> : label}<Tap show={tap} />
     </div>
   );
 }
@@ -111,12 +112,12 @@ function SceneFlow2() {
           {screen === 1 && <><p className="text-sm font-bold text-gray-900 text-center">Pantalone</p><p className="text-[11px] text-gray-500 text-center mb-3">solo i colori abbinabili a <b>Bianco</b></p>{grid(pants, "blu_navy", okP, n >= 3, n === 3)}</>}
           {screen === 2 && (
             <div>
-              <p className="text-sm font-bold text-gray-900 text-center mb-2">Ecco il tuo outfit! 🎨</p>
+              <p className="text-sm font-bold text-gray-900 text-center mb-2">Ecco il tuo outfit! <Ico e="🎨" /></p>
               {result.map(([name, c, who], k) => (
                 <motion.div key={name} initial={{ opacity: 0, x: 20 }} animate={{ opacity: n >= 4 + Math.max(0, k - 1) ? 1 : 0, x: n >= 4 + Math.max(0, k - 1) ? 0 : 20 }}
                   className="flex items-center gap-2 py-1">
                   <span className="w-6 h-6 rounded-full border border-gray-200" style={{ background: hex(c) }} />
-                  <span className="flex-1 text-[11px] font-semibold text-gray-800">{name} · {ALL_COLORS[c]?.label}</span>
+                  <span className="flex-1 text-[11px] font-semibold text-gray-800"><EmoText>{name}</EmoText> · {ALL_COLORS[c]?.label}</span>
                   <span className={`text-[9px] px-1.5 py-0.5 rounded ${who === "tua" ? "bg-gray-900 text-white" : "bg-emerald-50 text-emerald-700"}`}>{who === "tua" ? "scelto da te" : "Consigliato"}</span>
                 </motion.div>
               ))}
@@ -148,16 +149,16 @@ function SceneRefine() {
             const on = n >= 1 ? k === 2 : k === 1, locked = n >= 1 && k < 2;
             return (
               <div key={f} className={`relative rounded-xl border py-2 text-center text-xs ${on ? "border-gray-900 ring-2 ring-gray-900 font-semibold text-gray-900 bg-white" : "border-gray-200 bg-gray-50 text-gray-600"} ${locked ? "opacity-50" : ""}`}>
-                <span className={locked ? "line-through" : ""}>{locked ? "🔒 " : ""}{f}</span>
+                <span className={locked ? "line-through" : ""}>{locked ? <><Ico e="🔒" />{" "}</> : ""}{f}</span>
               </div>
             );
           })}
         </div>
-        <motion.p animate={{ opacity: n >= 1 ? 1 : 0 }} className="text-[11px] text-amber-700 mt-2">🔒 Sopra una maglia oversize serve una giacca oversize</motion.p>
+        <motion.p animate={{ opacity: n >= 1 ? 1 : 0 }} className="text-[11px] text-amber-700 mt-2"><Ico e="🔒" /> Sopra una maglia oversize serve una giacca oversize</motion.p>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <motion.span animate={{ opacity: n >= 2 ? 1 : 0 }} className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">💡 Perché funziona: 3 regole</motion.span>
-        <motion.span animate={{ scale: n >= 3 ? [1, 1.25, 1] : 1 }} className={`text-[11px] font-semibold rounded-xl px-2.5 py-1.5 border ${n >= 3 ? "bg-rose-50 border-rose-200 text-rose-600" : "bg-white border-gray-200 text-gray-600"}`}>{n >= 3 ? "❤️ Salvato" : "🤍 Salva"}</motion.span>
+        <motion.span animate={{ opacity: n >= 2 ? 1 : 0 }} className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5"><Ico e="💡" /> Perché funziona: 3 regole</motion.span>
+        <motion.span animate={{ scale: n >= 3 ? [1, 1.25, 1] : 1 }} className={`text-[11px] font-semibold rounded-xl px-2.5 py-1.5 border ${n >= 3 ? "bg-rose-50 border-rose-200 text-rose-600" : "bg-white border-gray-200 text-gray-600"}`}><EmoText>{n >= 3 ? "❤️ Salvato" : "🤍 Salva"}</EmoText></motion.span>
       </div>
     </div>
   );
@@ -209,7 +210,7 @@ function SceneAddWardrobe() {
           </>}
           {screen === 3 && <>
             <p className="text-sm font-bold text-gray-900 text-center mb-1">Il tuo guardaroba</p>
-            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">👖 {`Pantaloni · ${picks.length}`}</p>
+            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider"><Ico e="👖" /> {`Pantaloni · ${picks.length}`}</p>
             {picks.map((c, k) => (
               <motion.div key={c} initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.15 + k * 0.25 }}
                 className="flex items-center gap-2 bg-white rounded-xl border border-gray-100 px-2 py-1.5">
@@ -244,7 +245,7 @@ function SceneSuggest() {
         <div className="flex justify-center gap-2 py-8">{Object.values(look).filter(Boolean).slice(0, 5).map((c, k) => <span key={k} className="w-10 h-10 rounded-full border border-gray-200" style={{ background: hex(c) }} />)}</div>
       )}
       <div className="mt-3 flex items-center justify-center gap-2 text-xs">
-        <span className="px-3 py-1.5 rounded-full bg-gray-900 text-white font-semibold">✨ Suggerimento {i + 1}</span>
+        <span className="px-3 py-1.5 rounded-full bg-gray-900 text-white font-semibold"><Ico e="✨" /> Suggerimento {i + 1}</span>
         <motion.span key={i} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 font-semibold">Non disponibile</motion.span>
       </div>
     </div>
@@ -255,8 +256,8 @@ function SceneStart() {
   return (
     <div className="w-full max-w-xs space-y-3">
       <p className="text-sm font-bold text-gray-900">Come vuoi creare il tuo outfit?</p>
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="rounded-2xl bg-gray-900 text-white p-4 flex flex-col items-center gap-0.5 shadow-lg"><span className="text-3xl">⚡</span><span className="text-[10px] text-white/60">Modalità 1</span><span className="text-sm font-bold">Abbinamento veloce</span></motion.div>
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="rounded-2xl bg-white border-2 border-gray-200 p-4 flex flex-col items-center gap-0.5 text-center"><span className="text-3xl">🪄</span><span className="text-[10px] text-gray-400">Modalità 2</span><span className="text-sm font-bold text-gray-800">Crea il tuo guardaroba e ti suggerisco l'outfit</span></motion.div>
+      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="rounded-2xl bg-gray-900 text-white p-4 flex flex-col items-center gap-0.5 shadow-lg"><span className="text-3xl inline-flex"><Ico e="⚡" /></span><span className="text-[10px] text-white/60">Modalità 1</span><span className="text-sm font-bold">Abbinamento veloce</span></motion.div>
+      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.45 }} className="rounded-2xl bg-white border-2 border-gray-200 p-4 flex flex-col items-center gap-0.5 text-center"><span className="text-3xl inline-flex"><Ico e="🪄" /></span><span className="text-[10px] text-gray-400">Modalità 2</span><span className="text-sm font-bold text-gray-800">Crea il tuo guardaroba e ti suggerisco l'outfit</span></motion.div>
     </div>
   );
 }

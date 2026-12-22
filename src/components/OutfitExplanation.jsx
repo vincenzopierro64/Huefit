@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ALL_COLORS, autumnPair, autumnDark } from "@/components/colorEngine";
 import { LANG } from "@/i18n";
 import { EXPLAIN } from "../../i18n/explain.js";
+import { Ico } from "@/components/Ico";
 
 // ─────────────────────────────────────────────────────────────
 // "Perché funziona questo outfit": testo generato con concordanza
@@ -256,7 +257,7 @@ function Card({ text }) {
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
       <div className="px-5 py-4 border-b border-gray-50">
-        <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider">✨ Perché funziona questo outfit</h4>
+        <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider"><Ico e="✨" /> Perché funziona questo outfit</h4>
       </div>
       <div className="px-5 py-5">
         <p className={`text-sm text-gray-700 leading-relaxed ${open ? "" : "line-clamp-3"}`}>{text}</p>

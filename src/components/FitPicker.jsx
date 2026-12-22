@@ -1,4 +1,5 @@
 import { TILE_ON, TILE_OFF } from "@/components/ChoiceGroup";
+import { Ico } from "@/components/Ico";
 // Scelta della vestibilità di un capo: le opzioni non coerenti restano visibili ma disattivate, con il motivo
 const LABELS = {
   default: { aderente: "Aderente", regolare: "Regolare", oversize: "Oversize" },
@@ -59,13 +60,13 @@ export default function FitPicker({ title = "Vestibilità", variant = "default",
               }`}
             >
               <FitIcon kind={kind} fit={key} color={color} dim={!!reason} />
-              <span className="block truncate">{reason ? "🔒 " : ""}{labels[key]}</span>
+              <span className="block truncate">{reason ? <><Ico e="🔒" />{" "}</> : ""}{labels[key]}</span>
             </button>
           );
         })}
       </div>
       {blocked.map(({ key, reason }) => (
-        <p key={key} className="text-[11px] text-amber-700">🔒 {labels[key]}: {reason}</p>
+        <p key={key} className="text-[11px] text-amber-700"><Ico e="🔒" /> {labels[key]}: {reason}</p>
       ))}
     </div>
   );
