@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setMediaPlaybackRequiresUserGesture(false); // la voce della guida parte da sola
         s.setTextZoom(100);
         s.setGeolocationEnabled(true);          // meteo di oggi (posizione approssimativa, chiesta solo al tocco)
 

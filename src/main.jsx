@@ -12,8 +12,10 @@ import "@/index.css";
 import { registerPWA } from "@/pwa";
 import { startCloud } from "@/lib/cloud";
 import { startErrorReports } from "@/lib/report";
+import { startTheme } from "@/lib/theme";
 
 ReactDOM.createRoot(document.getElementById("root")).render(<App />);
 registerPWA();
+startTheme();
 startCloud();
 startErrorReports();

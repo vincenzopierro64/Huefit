@@ -1,5 +1,6 @@
 import { HashRouter as Router, Route, Routes, Navigate, Link } from "react-router-dom";
 import { Toaster } from "sonner";
+import { useDarkTheme } from "@/lib/theme";
 import Layout from "./Layout.jsx";
 import Home from "./pages/Home";
 import Favorites from "./pages/Favorites";
@@ -23,6 +24,7 @@ function PageNotFound() {
 const wrap = (name, el) => <Layout currentPageName={name}>{el}</Layout>;
 
 export default function App() {
+  const dark = useDarkTheme();
   return (
     <Router>
       <Routes>
@@ -34,7 +36,7 @@ export default function App() {
         <Route path="/Account" element={wrap("Account", <Account />)} />
         <Route path="*" element={wrap("", <PageNotFound />)} />
       </Routes>
-      <Toaster position="top-center" richColors closeButton />
+      <Toaster position="top-center" richColors closeButton theme={dark ? "dark" : "light"} />
     </Router>
   );
 }

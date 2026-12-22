@@ -24,7 +24,7 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9]">
+    <div className="min-h-screen bg-page">
       <style>{`
         * { font-family: 'Inter', system-ui, sans-serif; }
       `}</style>

@@ -531,7 +531,11 @@ export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDr
     const el = mountRef.current;
     if (!el) return;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#FFFFFF");
+    // sfondo come la carta che lo contiene, nel tema chiaro e in quello scuro
+    const bg = () => (document.documentElement.classList.contains("dark") ? "#171B22" : "#FFFFFF");
+    scene.background = new THREE.Color(bg());
+    const onTheme = () => { scene.background = new THREE.Color(bg()); };
+    window.addEventListener("huefit-theme", onTheme);
     const camera = new THREE.PerspectiveCamera(30, el.clientWidth / height, 0.1, 100);
     if (view) { camera.position.set(0, 2.0, 7.6); camera.lookAt(0, 1.78, 0); } // per il retro si gira l'omino, così la luce resta la stessa
     else camera.position.set(2.5, 2.35, 8.2); // vista 3/4
@@ -600,6 +604,7 @@ export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDr
     ro.observe(el);
     stateRef.current = { scene, controls, figure: null, draw };
     return () => {
+      window.removeEventListener("huefit-theme", onTheme);
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();

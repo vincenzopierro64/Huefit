@@ -34,6 +34,7 @@ export default function ColorSwatch({ colorKey, selected, onClick, size = "md", 
           "rounded-full transition-all duration-300 flex items-center justify-center",
           !disabled && "shadow-sm hover:shadow-md hover:scale-110",
           isWhiteish && "border border-gray-300",
+          !isWhiteish && "dark:ring-1 dark:ring-snow/25", // i colori scuri restano visibili sullo sfondo scuro
           selected && "ring-2 ring-offset-2 ring-gray-900 scale-110"
         )}
         style={{ backgroundColor: color.hex }}

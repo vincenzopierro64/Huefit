@@ -1,5 +1,5 @@
-// Voce della guida: nell'APK la sintesi vocale del telefono (ponte HueFitTTS in MainActivity),
-// sul web quella del browser. Si spegne e riaccende col pulsante 🔊; la scelta resta salvata.
+// Voce della guida: frasi registrate con una voce neurale (Kokoro) in public/voce/<lingua>-<n>.mp3;
+// per le lingue senza registrazione (tedesco) la sintesi vocale del telefono (ponte HueFitTTS) o del browser. Si spegne e riaccende col pulsante 🔊; la scelta resta salvata.
 import { LANG } from "@/i18n";
 
 const KEY = "huefit_voce";
@@ -9,7 +9,9 @@ export const setVoiceOn = (on) => { try { localStorage.setItem(KEY, on ? "1" : "
 
 const bridge = () => (typeof window !== "undefined" && window.HueFitTTS) || null;
 const web = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null);
-export const voiceAvailable = () => !!(bridge() || web());
+const CLIPS = ["it", "en", "es", "fr", "pt"];
+export const voiceAvailable = () => CLIPS.includes(LANG) || !!(bridge() || web());
+let audio = null;
 
 // la voce più naturale disponibile per la lingua (le voci "Google", "Natural", "Neural" suonano meglio)
 function bestVoice(tag) {
@@ -24,10 +26,20 @@ if (typeof window !== "undefined") {
   window.__huefitTTSDone = (id) => { if (current && String(current.id) === String(id)) { const { cb, blocked } = current; current = null; cb?.(!!blocked); } };
 }
 
-/** Legge il testo; onEnd viene chiamato quando la voce ha finito (o subito se non c'è voce) */
-export function speak(text, onEnd) {
+/** Legge la scheda n (1…7): registrazione se c'è, altrimenti sintesi vocale del testo.
+ *  onEnd(bloccata) arriva quando la voce ha finito; bloccata = il browser non l'ha lasciata partire. */
+export function speak(text, onEnd, n) {
   stopVoice();
   const tag = TAG[LANG] || "en-US", id = ++seq;
+  if (n && CLIPS.includes(LANG)) {
+    current = { id, cb: onEnd };
+    const done = (blocked) => { if (current?.id === id) { if (blocked) current.blocked = true; window.__huefitTTSDone(id); } };
+    audio = new Audio(`voce/${LANG}-${n}.mp3`);
+    audio.onended = () => done(false);
+    audio.onerror = () => done(false);
+    audio.play().catch((e) => done(e?.name === "NotAllowedError"));
+    return;
+  }
   const b = bridge();
   if (b) {
     current = { id, cb: onEnd };
@@ -49,6 +61,7 @@ export function speak(text, onEnd) {
 
 export function stopVoice() {
   current = null;
+  if (audio) { try { audio.pause(); audio.src = ""; } catch { /* */ } audio = null; }
   try { bridge()?.stop(); } catch { /* */ }
   try { web()?.cancel(); } catch { /* */ }
 }

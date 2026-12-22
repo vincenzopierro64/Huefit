@@ -1,3 +1,4 @@
+@import "./theme.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -77,8 +78,6 @@
 
 
 
-/* HueFit ha solo il tema chiaro: col telefono in modalità scura il testo dei campi diventava bianco su bianco */
-:root { color-scheme: light; }
 
 @layer base {
   * {

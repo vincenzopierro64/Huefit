@@ -704,5 +704,10 @@
 "👕 Maglietta/Camicia": "👕 T-shirt/Shirt",
 "👟 Scarpe": "👟 Shoes",
 "👕 Maglietta": "👕 T-shirt",
-"👗 Gonna": "👗 Skirt"
+"👗 Gonna": "👗 Skirt",
+"Tema dell'app": "App theme",
+"Automatico": "Automatic",
+"Chiaro": "Light",
+"Scuro": "Dark",
+"Automatico segue il tema scelto nel telefono.": "Automatic follows the theme set on your phone."
 }

@@ -21,7 +21,7 @@ export function Wordmark({ size = 28, dark = false }) {
   return (
     <span style={{ fontFamily: SERIF, fontWeight: 900, fontSize: size, lineHeight: 1, whiteSpace: "nowrap", letterSpacing: "-0.02em" }} aria-label="HueFit">
       <span style={{ fontFamily: SERIF, fontWeight: 900, background: `linear-gradient(90deg,${R},${Y},${T},${B})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>Hue</span>
-      <span style={{ fontFamily: SERIF, fontWeight: 900, color: dark ? "#ffffff" : "#111111" }}>fit</span>
+      <span className={dark ? "" : "text-gray-900"} style={{ fontFamily: SERIF, fontWeight: 900, ...(dark ? { color: "#ffffff" } : {}) }}>fit</span>
     </span>
   );
 }

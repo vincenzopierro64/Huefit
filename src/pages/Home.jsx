@@ -283,6 +283,7 @@ export default function Home() {
   }, [outfit, chosen, s.step, s.outfit]);
   // Capo aperto nella fisarmonica del risultato
   const [openPiece, setOpenPiece] = useState(null);
+  const completeRef = useRef(null); // "Completa l'outfit": ci si torna dopo "Fatto" se restano capi da scegliere
   useEffect(() => { setOpenPiece(null); }, [s.step, s.mode]);
   useEffect(() => {
     if (!openPiece) return;
@@ -558,7 +559,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9]">
+    <div className="min-h-screen bg-page">
       {askReset && (
         <div className="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center p-4" onClick={() => setAskReset(false)}>
           <div role="dialog" aria-modal="true" aria-labelledby="reset-title" onClick={(e) => e.stopPropagation()}
@@ -576,13 +577,13 @@ export default function Home() {
       )}
       {/* Intestazione grande solo nella prima schermata: nei passi successivi si parte dalla barra di avanzamento */}
       {/* Fascia compatta solo nella prima schermata (il logo è già nell'intestazione): a sinistra cosa fa l'app, a destra tre numeri chiave */}
-      {!s.mode && <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
+      {!s.mode && <div className="bg-gradient-to-br from-ink-900 via-ink-800 to-ink-900 text-snow">
         <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-3">
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-bold leading-snug">Abbina i colori come un sarto</h1>
-            <p className="text-gray-300 text-xs leading-snug mt-1">Le regole dei sarti e dei consulenti d'immagine, applicate a ogni capo del tuo outfit.</p>
+            <p className="text-ink-300 text-xs leading-snug mt-1">Le regole dei sarti e dei consulenti d'immagine, applicate a ogni capo del tuo outfit.</p>
           </div>
-          <ul className="shrink-0 space-y-2 text-sm font-semibold text-white">
+          <ul className="shrink-0 space-y-2 text-sm font-semibold text-snow">
             <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true">🎨</span>80+ colori</li>
             <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true">📏</span>20+ regole di stile</li>
             <li className="flex items-center gap-2"><span className="text-2xl leading-none" aria-hidden="true">🧍</span>Anteprima 3D</li>
@@ -620,11 +621,11 @@ export default function Home() {
                 try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
                 dispatch({ type: "mode", value: "manual" });
               }}
-              className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-900 bg-gray-900 text-white shadow-lg active:scale-[0.98] transition-transform">
+              className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-ink-900 dark:border-ink-600 bg-ink-900 text-snow shadow-lg active:scale-[0.98] transition-transform">
               <span className="text-4xl">⚡</span>
               <span className="text-lg font-bold">Abbinamento veloce</span>
-              <span className="text-sm text-gray-300">Scegli i colori del tuo outfit e ti dico cosa sta bene insieme, capo per capo.</span>
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">⏱️ 1 minuto</span>
+              <span className="text-sm text-ink-300">Scegli i colori del tuo outfit e ti dico cosa sta bene insieme, capo per capo.</span>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-snow/10 px-3 py-1 text-xs font-semibold">⏱️ 1 minuto</span>
             </button>
             <Link to="/Suggest"
               className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 hover:border-gray-400 active:scale-[0.98] transition-all">
@@ -728,8 +729,9 @@ export default function Home() {
                 </section>
 
                 <section>
-                  <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Completa l'outfit</h4>
-                  <PieceTiles items={resultPieces.map(tileOf)} open={openPiece} onOpen={setOpenPiece} renderPanel={piecePanel} />
+                  <h4 ref={completeRef} className="scroll-mt-20 text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Completa l'outfit</h4>
+                  <PieceTiles items={resultPieces.map(tileOf)} open={openPiece} onOpen={setOpenPiece} renderPanel={piecePanel}
+                    onDone={() => { if (missing.length > 0) setTimeout(() => completeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} />
                   {(missing.length > 0 || s.autofill) && (
                     <div className="mt-3 rounded-2xl bg-gray-100 p-3 flex items-center gap-3">
                       <p className="flex-1 min-w-0 text-xs text-gray-600">

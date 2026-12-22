@@ -195,7 +195,7 @@ export default function Favorites() {
 
   return (
     <div
-      className="min-h-screen bg-[#FAFAF9]"
+      className="min-h-screen bg-page"
       ref={scrollRef}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}

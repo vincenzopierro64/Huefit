@@ -1,6 +1,7 @@
 import WardrobeGender from "@/components/WardrobeGender";
 import { LANG } from "@/i18n";
 import LanguagePicker from "@/components/LanguagePicker";
+import ThemePicker from "@/components/ThemePicker";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Cloud, CloudOff, Mail, LogOut, Trash2, Check, ShieldCheck } from "lucide-react";
@@ -44,6 +45,7 @@ export default function Account() {
       <p className="text-sm text-gray-500">Presto potrai salvare guardaroba e preferiti online.</p>
       <WardrobeGender />
       <LanguagePicker />
+      <ThemePicker />
       <BottomBar />
     </CenteredBlock>
   );
@@ -92,6 +94,7 @@ export default function Account() {
         {error && <p className="text-sm text-red-600 text-center">{error}</p>}
         <WardrobeGender />
       <LanguagePicker />
+      <ThemePicker />
         <FeedbackBox email={user.email} />
         <BottomBar />
       </div>
@@ -142,6 +145,7 @@ export default function Account() {
       <Privacy />
       <WardrobeGender />
       <LanguagePicker />
+      <ThemePicker />
       <FeedbackBox />
       <BottomBar action={!sent
         ? { label: busy ? "Invio…" : "Invia codice", icon: Mail, iconLeft: true, onClick: onSend, disabled: busy || !validEmail }

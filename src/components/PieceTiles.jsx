@@ -10,7 +10,7 @@ import { TILE_ON } from "./ChoiceGroup";
  * si chiude ritoccando il riquadro, con la X o con "Fatto". Resta aperto un solo pannello alla volta.
  * items: [{ key, label, icon, colors: [], none, status, suggested }]
  */
-export default function PieceTiles({ items, open, onOpen, renderPanel }) {
+export default function PieceTiles({ items, open, onOpen, renderPanel, onDone }) {
   const COLS = 3;
   const at = items.findIndex((i) => i.key === open);
   const rowEnd = at < 0 ? -1 : Math.min(items.length - 1, Math.floor(at / COLS) * COLS + COLS - 1);
@@ -43,7 +43,7 @@ export default function PieceTiles({ items, open, onOpen, renderPanel }) {
                         className="w-11 h-11 -m-2 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100"><X className="w-5 h-5" /></button>
                     </div>
                     {renderPanel(open)}
-                    <button type="button" onClick={() => onOpen(null)}
+                    <button type="button" onClick={() => { onOpen(null); onDone?.(); }}
                       className="w-full min-h-[44px] rounded-full bg-gray-900 text-white text-sm font-semibold active:scale-[0.98] transition-transform">Fatto</button>
                   </div>
                 </motion.div>

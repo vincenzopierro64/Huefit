@@ -35,7 +35,7 @@ const useSteps = (times) => {
 const SEGS = [["Uomo", "#38A3F5"], ["Giorno", "#f59e0b"], ["Casual", "#14b8a6"], ["Capi", "#6b7280"], ["Bianco", "#e5e7eb"], ["Navy", "#1f2a44"]];
 function Phone({ done, current, children, segs = true }) {
   return (
-    <div className="w-[248px] rounded-[30px] border-[5px] border-gray-900 bg-[#FAFAF9] shadow-xl overflow-hidden text-left">
+    <div className="w-[248px] rounded-[30px] border-[5px] border-gray-900 bg-page shadow-xl overflow-hidden text-left">
       <div className="h-5 flex justify-center items-center"><span className="w-14 h-1.5 rounded-full bg-gray-900" /></div>
       {segs && <div className="px-3 pb-1 flex gap-1">
         {SEGS.map(([, c], k) => (
@@ -297,7 +297,7 @@ export default function Onboarding() {
   useEffect(() => {
     if (!open || !voice || paused) { stopVoice(); return; }
     setSpoken(-1);
-    speak(SLIDES[i].say, (wasBlocked) => { setBlocked(wasBlocked); setSpoken(i); });
+    speak(SLIDES[i].say, (wasBlocked) => { setBlocked(wasBlocked); setSpoken(i); }, i + 1);
     return () => stopVoice();
   }, [i, open, voice, paused]);
   useEffect(() => () => stopVoice(), []);
@@ -305,7 +305,7 @@ export default function Onboarding() {
     if (!voiceAvailable()) return;
     if (voice && !blocked) { setVoice(false); setVoiceOn(false); return; }
     setBlocked(false); setVoiceOn(true);
-    if (voice) { speak(SLIDES[i].say, (b) => { setBlocked(b); setSpoken(i); }); } else setVoice(true);
+    if (voice) { speak(SLIDES[i].say, (b) => { setBlocked(b); setSpoken(i); }, i + 1); } else setVoice(true);
   };
   const go = (n, user = true) => { if (user) { setAuto(false); setPaused(false); } if (n >= SLIDES.length) return close(); if (n < 0) return; setDir(n > i ? 1 : -1); setI(n); };
   useEffect(() => { left.current = null; }, [i]);
@@ -324,7 +324,7 @@ export default function Onboarding() {
   if (!open) return null;
   const S = SLIDES[i], Scene = S.scene, last = i === SLIDES.length - 1;
   return (
-    <div className="fixed inset-0 z-[80] bg-[#FAFAF9] flex flex-col" role="dialog" aria-modal="true" aria-label="Guida di HueFit"
+    <div className="fixed inset-0 z-[80] bg-page flex flex-col" role="dialog" aria-modal="true" aria-label="Guida di HueFit"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div className="flex items-center justify-between px-4 h-14">
         <div className="flex items-center gap-2">
