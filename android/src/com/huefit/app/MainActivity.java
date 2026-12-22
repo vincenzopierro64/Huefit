@@ -20,6 +20,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import java.util.ArrayList;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
@@ -40,6 +44,9 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private static final int REQ_LOCATION = 7;
+    private static final int REQ_MIC = 8;
+    private SpeechRecognizer stt;
+    private String sttLang = "it-IT";
     private String geoOrigin;
     private GeolocationPermissions.Callback geoCallback;
 
@@ -73,6 +80,22 @@ public class MainActivity extends Activity {
             @JavascriptInterface
             public void stop() { if (tts != null) tts.stop(); }
         }, "HueFitTTS");
+        // Dettatura dei capi nel guardaroba: riconoscimento vocale del telefono, chiamato come window.HueFitSTT
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public boolean available() { return SpeechRecognizer.isRecognitionAvailable(MainActivity.this); }
+            @JavascriptInterface
+            public void start(final String lang) {
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    sttLang = lang;
+                    if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                    } else startListening();
+                } });
+            }
+            @JavascriptInterface
+            public void stop() { runOnUiThread(new Runnable() { @Override public void run() { if (stt != null) stt.stopListening(); } }); }
+        }, "HueFitSTT");
         webView.setBackgroundColor(Color.parseColor("#FAFAF9"));
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -208,6 +231,46 @@ public class MainActivity extends Activity {
         return "application/octet-stream";
     }
 
+    private void sttJs(final String fn, final String arg) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            if (webView != null) webView.evaluateJavascript("window." + fn + "&&window." + fn + "(" + org.json.JSONObject.quote(arg) + ")", null);
+        } });
+    }
+
+    private void startListening() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { sttJs("__huefitSTTError", "unavailable"); return; }
+        if (stt == null) {
+            stt = SpeechRecognizer.createSpeechRecognizer(this);
+            stt.setRecognitionListener(new RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle b) { sttJs("__huefitSTTState", "listening"); }
+                @Override public void onBeginningOfSpeech() { }
+                @Override public void onRmsChanged(float v) { }
+                @Override public void onBufferReceived(byte[] b) { }
+                @Override public void onEndOfSpeech() { sttJs("__huefitSTTState", "processing"); }
+                @Override public void onError(int e) {
+                    sttJs("__huefitSTTError", e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "nomatch"
+                        : e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "denied" : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "network" : "error");
+                }
+                @Override public void onResults(Bundle b) {
+                    ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    sttJs("__huefitSTTResult", r != null && !r.isEmpty() ? r.get(0) : "");
+                }
+                @Override public void onPartialResults(Bundle b) {
+                    ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (r != null && !r.isEmpty()) sttJs("__huefitSTTPartial", r.get(0));
+                }
+                @Override public void onEvent(int t, Bundle b) { }
+            });
+        }
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, sttLang);
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra("android.speech.extra.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS", 2000L);
+        stt.startListening(i);
+    }
+
     private void ttsDone(final String id) {
         runOnUiThread(new Runnable() {
             @Override public void run() {
@@ -219,11 +282,17 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (tts != null) { tts.stop(); tts.shutdown(); }
+        if (stt != null) { stt.destroy(); stt = null; }
         super.onDestroy();
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode == REQ_MIC) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startListening();
+            else sttJs("__huefitSTTError", "denied");
+            return;
+        }
         if (requestCode != REQ_LOCATION || geoCallback == null) return;
         boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
         geoCallback.invoke(geoOrigin, ok, false);

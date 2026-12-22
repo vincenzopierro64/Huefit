@@ -1,6 +1,8 @@
 import ColorFamilies from "@/components/ColorFamilies";
 import { useMemo, useState } from "react";
-import { Plus, Trash2, Pencil, Check } from "lucide-react";
+import { Plus, Trash2, Pencil, Check, Mic, Square, Loader2 } from "lucide-react";
+import { canListen, listen, parseGarment } from "@/lib/garmentSpeech";
+import { useEffect, useRef } from "react";
 import BottomBar from "@/components/BottomBar";
 import WardrobeIcon from "@/components/WardrobeIcon";
 import CloudBanner from "@/components/CloudBanner";
@@ -40,6 +42,46 @@ function colorsFor(piece, gender, sub) {
   return sortColors(cleanGarmentColors(Object.keys(ALL_COLORS)).filter((c) => !NON_GARMENT.includes(c)));
 }
 
+const ERR = {
+  denied: "Per dettare serve il permesso del microfono: puoi darlo dalle impostazioni del telefono.",
+  nomatch: "Non ho sentito niente: tocca di nuovo il microfono e parla dopo il segnale.",
+  network: "Il riconoscimento vocale non è raggiungibile: controlla la connessione.",
+  unavailable: "Il riconoscimento vocale non è disponibile su questo telefono.",
+  error: "Non sono riuscito ad ascoltare: riprova.",
+};
+
+/** Dettatura: "camicia celeste, regolare, inverno" → compila i campi del modulo */
+function VoiceAdd({ onHeard }) {
+  const [state, setState] = useState("idle"); // idle | listening | processing
+  const [partial, setPartial] = useState("");
+  const stopRef = useRef(null);
+  useEffect(() => () => stopRef.current?.(), []);
+  const start = () => {
+    if (state !== "idle") { stopRef.current?.(); return; }
+    setPartial(""); setState("listening");
+    stopRef.current = listen({
+      onState: (st) => setState(st),
+      onPartial: (t) => setPartial(t),
+      onResult: (t) => { setState("idle"); setPartial(""); onHeard(t); },
+      onError: (e) => { setState("idle"); setPartial(""); toast.error(ERR[e] || ERR.error); },
+    });
+  };
+  const on = state !== "idle";
+  return (
+    <button type="button" onClick={start} aria-pressed={on}
+      className={`w-full flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors ${on ? "border-rose-300 bg-rose-50" : "border-sky-200 bg-sky-50"}`}>
+      <span className={`relative w-14 h-14 shrink-0 rounded-full flex items-center justify-center text-snow shadow-md ${on ? "bg-rose-500" : "bg-fixblue-700"}`}>
+        {on && <span className="absolute inset-0 rounded-full bg-rose-400 animate-ping opacity-60" />}
+        {state === "processing" ? <Loader2 className="relative w-6 h-6 animate-spin" /> : on ? <Square className="relative w-5 h-5" fill="currentColor" /> : <Mic className="relative w-7 h-7" />}
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-base font-bold text-gray-900">{on ? (state === "processing" ? "Un attimo…" : "Ti ascolto…") : "Dettalo a voce"}</span>
+        <span className="block text-xs text-gray-600 leading-snug">{partial ? `«${partial}»` : on ? "Di' il capo, il colore, la vestibilità e la stagione" : "Es. «Camicia celeste, regolare, inverno»"}</span>
+      </span>
+    </button>
+  );
+}
+
 function Editor({ gender, initial, onClose }) {
   const [it, setIt] = useState(initial);
   const [many, setMany] = useState(false); // più capi insieme: ogni colore scelto diventa un capo
@@ -70,6 +112,32 @@ function Editor({ gender, initial, onClose }) {
     document.getElementById("wardrobe-colors")?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
   const del = () => { removeItem(it.id); toast("Capo eliminato"); onClose(); };
+  const [heard, setHeard] = useState(null); // { text, parts[], missing[] }
+  const onHeard = (text) => {
+    const allowed = piecesFor(gender).map((p) => p.key);
+    const r = parseGarment(text, gender, allowed);
+    const piece = r.piece || it.piece;
+    if (!piece && !r.colors) { setHeard({ text, parts: [], missing: ["tipo di capo", "colore"] }); return; }
+    const sub = r.piece ? (r.sub ?? (piece === "top" ? "tshirt" : piece === "bottom" ? "pants" : piece === "shoes" ? null : undefined)) : it.sub;
+    const okList = piece ? colorsFor(piece, gender, sub) : [];
+    const cols = (r.colors || []).filter((c) => okList.includes(c));
+    const refused = (r.colors || []).filter((c) => !okList.includes(c));
+    const patch = { ...(r.piece ? { piece, sub, fit: "regolare", colors: [] } : {}) };
+    if (r.fit && ["top", "bottom", "jacket"].includes(piece)) patch.fit = r.fit;
+    if (r.seasons) patch.seasons = r.seasons;
+    if (cols.length) { patch.colors = cols; patch.mode = cols.length === 3 ? "tricolor" : cols.length === 2 ? "bicolor" : "solid"; }
+    setMany(false); setPicked([]); set(patch);
+    const parts = [];
+    if (r.piece) parts.push(piece === "shoes" && sub ? (SHOE_LABELS[sub] || "").replace(/^\S+\s/, "") : itemName({ piece, sub }));
+    if (cols.length) parts.push(cols.map((c) => ALL_COLORS[c]?.label).join(" + "));
+    if (patch.fit && r.fit) parts.push(FIT_LABEL[patch.fit]);
+    if (r.seasons) parts.push(r.seasons.length === 3 ? "Tutto l'anno" : r.seasons.map((k) => SEASONS.find((x) => x.key === k)?.label.replace(/^\S+\s/, "")).join(", "));
+    const missing = [];
+    if (!piece) missing.push("tipo di capo");
+    if (piece === "shoes" && !sub) missing.push("tipo di scarpe");
+    if (!cols.length) missing.push("colore");
+    setHeard({ text, parts, missing, refused: refused.map((c) => ALL_COLORS[c]?.label) });
+  };
   const actionLabel = it.id ? "Salva" : multi ? (picked.length > 1 ? `Aggiungi ${picked.length} capi` : picked.length === 1 ? "Aggiungi 1 capo" : "Aggiungi capi") : "Aggiungi";
 
   return (
@@ -79,6 +147,21 @@ function Editor({ gender, initial, onClose }) {
         {added > 0 && <p className="text-sm text-emerald-700 font-medium mt-1">✓ {added === 1 ? "1 capo aggiunto" : `${added} capi aggiunti`} · continua o tocca Fine</p>}
       </div>
       <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-5">
+        {!it.id && canListen() && (
+          <div className="space-y-2">
+            <VoiceAdd onHeard={onHeard} />
+            {heard && (
+              <div className="rounded-xl bg-gray-50 border border-gray-200 p-3 text-sm space-y-1">
+                <p className="text-xs text-gray-500">Ho sentito:{" "}<span className="italic">«{heard.text}»</span></p>
+                {heard.parts.length > 0 && <p className="font-semibold text-gray-900">Ho capito: {heard.parts.join(" · ")}</p>}
+                {heard.refused?.length > 0 && <p className="text-xs text-amber-700">Colore non disponibile per questo capo: {heard.refused.join(", ")}</p>}
+                {heard.missing.length > 0
+                  ? <p className="text-xs text-amber-700">Manca: {heard.missing.join(", ")}. Puoi dirlo di nuovo o sceglierlo qui sotto.</p>
+                  : <p className="text-xs text-emerald-700">Controlla qui sotto e tocca Aggiungi.</p>}
+              </div>
+            )}
+          </div>
+        )}
         <ChoiceGroup label="Tipo di capo" value={it.piece} options={piecesFor(gender).map((p) => pieceOption(p.key, p.key === "bottom" && gender === "uomo" ? "👖 Pantalone" : p.label))}
           onChange={(k) => { setPicked([]); set({ piece: k, sub: k === "top" ? "tshirt" : k === "bottom" ? "pants" : k === "shoes" ? null : undefined, colors: [], fit: "regolare" }); }} />
         {it.piece === "top" && (
