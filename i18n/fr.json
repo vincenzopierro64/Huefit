@@ -123,7 +123,6 @@
 "Scegli i colori, il resto lo propongo io": "Choisissez les couleurs, je propose le reste",
 "Per il secondo capo vedi solo i colori giusti. Cintura, calzini e scarpe li aggiungo io.": "Pour le deuxième vêtement, vous ne voyez que les bonnes couleurs. J'ajoute ceinture, chaussettes et chaussures.",
 "Rifinisci e guardalo sull'avatar": "Peaufinez et regardez-la sur l'avatar",
-"Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano.": "Changez coupes et couleurs : le bonhomme s'habille aussitôt. Les choix incohérents sont bloqués.",
 "Oppure: ti suggerisco io l'outfit": "Ou bien : je vous suggère la tenue",
 "Inserisci una volta i capi che hai: tipo, colori e stagioni.": "Ajoutez une fois les vêtements que vous avez : type, couleurs et saisons.",
 "Scegli l'occasione, al resto penso io": "Choisissez l'occasion, je m'occupe du reste",
@@ -690,7 +689,6 @@
 "Benvenuto in HueFit! Qui impari ad abbinare i colori dei vestiti come un vero sarto. Puoi farlo in due modi: scegli tu i capi, oppure li scelgo io dal tuo guardaroba.": "Bienvenue dans HueFit ! Ici, vous apprenez à associer les couleurs de vos vêtements comme un vrai tailleur. Deux façons de faire : vous choisissez les pièces, ou je les choisis dans votre garde-robe.",
 "Prima modalità: l'abbinamento veloce. Rispondi a quattro domande semplici: se sei uomo o donna, in che momento della giornata, per quale occasione, e da quali due capi vuoi partire.": "Premier mode : l'association rapide. Répondez à quatre questions simples : homme ou femme, à quel moment de la journée, pour quelle occasion, et à partir de quelles deux pièces.",
 "Poi scegli i colori, un capo alla volta. Ti mostro solo i colori che stanno bene con quelli già scelti. Cintura, calzini e scarpe puoi sceglierli tu, oppure li completo io.": "Ensuite, choisissez les couleurs, une pièce à la fois. Je ne vous montre que les couleurs qui vont avec celles déjà choisies. Ceinture, chaussettes et chaussures : vous les choisissez, ou je les complète.",
-"Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'omino si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché.": "Pour finir, peaufinez la tenue : changez la coupe ou une couleur, et le petit personnage s'habille aussitôt. Si un choix ne respecte pas les règles de style, je le bloque et je vous explique pourquoi.",
 "Seconda modalità: il tuo guardaroba. Aggiungi i capi che hai in pochi tocchi. Scegli il tipo, le stagioni e la vestibilità, poi tocca tutti i colori che possiedi: ogni colore diventa un capo.": "Deuxième mode : votre garde-robe. Ajoutez vos vêtements en quelques gestes. Choisissez le type, les saisons et la coupe, puis touchez toutes les couleurs que vous avez : chaque couleur devient une pièce.",
 "Poi scegli l'occasione, e al resto penso io: ti propongo outfit corretti con i tuoi vestiti. Se un capo è da lavare, tocca «Non disponibile» e lo cambio subito.": "Choisissez ensuite l'occasion, et je m'occupe du reste : je vous propose des tenues correctes avec vos vêtements. Une pièce est au lavage ? Touchez « Indisponible » et je la remplace aussitôt.",
 "Ecco fatto! Scegli la modalità che preferisci. Se ti serve, ritrovi questa guida in «Come funziona HueFit?».": "Et voilà ! Choisissez le mode que vous préférez. Si besoin, vous retrouverez ce guide dans « Comment fonctionne HueFit ? ».",
@@ -709,5 +707,7 @@
 "Automatico": "Automatique",
 "Chiaro": "Clair",
 "Scuro": "Sombre",
-"Automatico segue il tema scelto nel telefono.": "Automatique suit le thème choisi sur le téléphone."
+"Automatico segue il tema scelto nel telefono.": "Automatique suit le thème choisi sur le téléphone.",
+"Cambia vestibilità e colori: l'avatar si veste subito. Le scelte incoerenti si bloccano.": "Changez coupes et couleurs : l'avatar s'habille aussitôt. Les choix incohérents sont bloqués.",
+"Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'avatar si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché.": "Pour finir, peaufinez la tenue : changez la coupe ou une couleur, et l'avatar s'habille aussitôt. Si un choix ne respecte pas les règles de style, je le bloque et je vous explique pourquoi."
 }

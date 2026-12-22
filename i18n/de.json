@@ -123,7 +123,6 @@
 "Scegli i colori, il resto lo propongo io": "Wähle die Farben, den Rest schlage ich vor",
 "Per il secondo capo vedi solo i colori giusti. Cintura, calzini e scarpe li aggiungo io.": "Für das zweite Teil siehst du nur passende Farben. Gürtel, Socken und Schuhe ergänze ich.",
 "Rifinisci e guardalo sull'avatar": "Verfeinere es und sieh es am Avatar",
-"Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano.": "Ändere Passform und Farben: Die Figur zieht sich sofort um. Unpassendes wird gesperrt.",
 "Oppure: ti suggerisco io l'outfit": "Oder: Ich schlage dir das Outfit vor",
 "Inserisci una volta i capi che hai: tipo, colori e stagioni.": "Trage einmal deine Kleidung ein: Art, Farben und Jahreszeiten.",
 "Scegli l'occasione, al resto penso io": "Wähle den Anlass, um den Rest kümmere ich mich",
@@ -690,7 +689,6 @@
 "Benvenuto in HueFit! Qui impari ad abbinare i colori dei vestiti come un vero sarto. Puoi farlo in due modi: scegli tu i capi, oppure li scelgo io dal tuo guardaroba.": "Willkommen bei HueFit! Hier lernst du, die Farben deiner Kleidung wie ein echter Schneider zu kombinieren. Das geht auf zwei Arten: Du wählst die Teile selbst, oder ich wähle sie aus deinem Kleiderschrank.",
 "Prima modalità: l'abbinamento veloce. Rispondi a quattro domande semplici: se sei uomo o donna, in che momento della giornata, per quale occasione, e da quali due capi vuoi partire.": "Erster Modus: schnell kombinieren. Beantworte vier einfache Fragen: Mann oder Frau, zu welcher Tageszeit, für welchen Anlass und mit welchen zwei Teilen du anfangen willst.",
 "Poi scegli i colori, un capo alla volta. Ti mostro solo i colori che stanno bene con quelli già scelti. Cintura, calzini e scarpe puoi sceglierli tu, oppure li completo io.": "Dann wählst du die Farben, Teil für Teil. Ich zeige dir nur die Farben, die zu den bereits gewählten passen. Gürtel, Socken und Schuhe wählst du selbst, oder ich ergänze sie.",
-"Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'omino si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché.": "Zum Schluss verfeinerst du das Outfit: Ändere Passform oder Farbe, und das Männchen zieht sich sofort um. Verstößt eine Wahl gegen die Stilregeln, sperre ich sie und erkläre dir, warum.",
 "Seconda modalità: il tuo guardaroba. Aggiungi i capi che hai in pochi tocchi. Scegli il tipo, le stagioni e la vestibilità, poi tocca tutti i colori che possiedi: ogni colore diventa un capo.": "Zweiter Modus: dein Kleiderschrank. Füge deine Kleidung mit wenigen Tipps hinzu. Wähle Art, Jahreszeiten und Passform, dann tippe auf alle Farben, die du hast: Jede Farbe wird zu einem Teil.",
 "Poi scegli l'occasione, e al resto penso io: ti propongo outfit corretti con i tuoi vestiti. Se un capo è da lavare, tocca «Non disponibile» e lo cambio subito.": "Dann wählst du den Anlass, um den Rest kümmere ich mich: Ich schlage dir passende Outfits aus deiner Kleidung vor. Ist ein Teil in der Wäsche, tippe auf „Nicht verfügbar“ und ich tausche es sofort aus.",
 "Ecco fatto! Scegli la modalità che preferisci. Se ti serve, ritrovi questa guida in «Come funziona HueFit?».": "Fertig! Wähle den Modus, den du bevorzugst. Diese Anleitung findest du jederzeit unter „Wie funktioniert HueFit?“.",
@@ -709,5 +707,7 @@
 "Automatico": "Automatisch",
 "Chiaro": "Hell",
 "Scuro": "Dunkel",
-"Automatico segue il tema scelto nel telefono.": "Automatisch folgt dem Design deines Handys."
+"Automatico segue il tema scelto nel telefono.": "Automatisch folgt dem Design deines Handys.",
+"Cambia vestibilità e colori: l'avatar si veste subito. Le scelte incoerenti si bloccano.": "Ändere Passform und Farben: Der Avatar zieht sich sofort um. Unpassendes wird gesperrt.",
+"Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'avatar si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché.": "Zum Schluss verfeinerst du das Outfit: Ändere Passform oder Farbe, und der Avatar zieht sich sofort um. Verstößt eine Wahl gegen die Stilregeln, sperre ich sie und erkläre dir, warum."
 }

@@ -123,7 +123,6 @@
 "Scegli i colori, il resto lo propongo io": "Escolha as cores, o resto proponho eu",
 "Per il secondo capo vedi solo i colori giusti. Cintura, calzini e scarpe li aggiungo io.": "Para a segunda peça só vê as cores certas. Cinto, meias e sapatos adiciono eu.",
 "Rifinisci e guardalo sull'avatar": "Afine e veja no avatar",
-"Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano.": "Mude cortes e cores: o boneco veste-se logo. As escolhas incoerentes ficam bloqueadas.",
 "Oppure: ti suggerisco io l'outfit": "Ou então: eu sugiro o visual",
 "Inserisci una volta i capi che hai: tipo, colori e stagioni.": "Adicione uma vez as peças que tem: tipo, cores e estações.",
 "Scegli l'occasione, al resto penso io": "Escolha a ocasião, eu trato do resto",
@@ -690,7 +689,6 @@
 "Benvenuto in HueFit! Qui impari ad abbinare i colori dei vestiti come un vero sarto. Puoi farlo in due modi: scegli tu i capi, oppure li scelgo io dal tuo guardaroba.": "Bem-vindo ao HueFit! Aqui aprende a combinar as cores da roupa como um verdadeiro alfaiate. Pode fazê-lo de duas formas: escolhe as peças, ou escolho eu a partir do seu guarda-roupa.",
 "Prima modalità: l'abbinamento veloce. Rispondi a quattro domande semplici: se sei uomo o donna, in che momento della giornata, per quale occasione, e da quali due capi vuoi partire.": "Primeiro modo: a combinação rápida. Responda a quatro perguntas simples: se é homem ou mulher, em que momento do dia, para que ocasião, e a partir de que duas peças quer começar.",
 "Poi scegli i colori, un capo alla volta. Ti mostro solo i colori che stanno bene con quelli già scelti. Cintura, calzini e scarpe puoi sceglierli tu, oppure li completo io.": "Depois escolhe as cores, uma peça de cada vez. Só lhe mostro as cores que combinam com as já escolhidas. Cinto, meias e sapatos pode escolhê-los, ou completo-os eu.",
-"Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'omino si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché.": "No fim, aperfeiçoe o visual: mude o corte ou uma cor e o boneco veste-se logo. Se uma escolha não respeitar as regras de estilo, bloqueio-a e explico porquê.",
 "Seconda modalità: il tuo guardaroba. Aggiungi i capi che hai in pochi tocchi. Scegli il tipo, le stagioni e la vestibilità, poi tocca tutti i colori che possiedi: ogni colore diventa un capo.": "Segundo modo: o seu guarda-roupa. Adicione a roupa que tem em poucos toques. Escolha o tipo, as estações e o corte, depois toque em todas as cores que tem: cada cor torna-se uma peça.",
 "Poi scegli l'occasione, e al resto penso io: ti propongo outfit corretti con i tuoi vestiti. Se un capo è da lavare, tocca «Non disponibile» e lo cambio subito.": "Depois escolhe a ocasião e eu trato do resto: proponho visuais corretos com a sua roupa. Se uma peça estiver para lavar, toque em «Indisponível» e troco-a logo.",
 "Ecco fatto! Scegli la modalità che preferisci. Se ti serve, ritrovi questa guida in «Come funziona HueFit?».": "Pronto! Escolha o modo que preferir. Se precisar, encontra este guia em «Como funciona o HueFit?».",
@@ -709,5 +707,7 @@
 "Automatico": "Automático",
 "Chiaro": "Claro",
 "Scuro": "Escuro",
-"Automatico segue il tema scelto nel telefono.": "Automático segue o tema escolhido no telemóvel."
+"Automatico segue il tema scelto nel telefono.": "Automático segue o tema escolhido no telemóvel.",
+"Cambia vestibilità e colori: l'avatar si veste subito. Le scelte incoerenti si bloccano.": "Mude cortes e cores: o avatar veste-se logo. As escolhas incoerentes ficam bloqueadas.",
+"Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'avatar si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché.": "No fim, aperfeiçoe o visual: mude o corte ou uma cor e o avatar veste-se logo. Se uma escolha não respeitar as regras de estilo, bloqueio-a e explico porquê."
 }

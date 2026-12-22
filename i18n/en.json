@@ -123,7 +123,6 @@
 "Scegli i colori, il resto lo propongo io": "Pick the colors, I'll suggest the rest",
 "Per il secondo capo vedi solo i colori giusti. Cintura, calzini e scarpe li aggiungo io.": "For the second garment you only see the right colors. I add belt, socks and shoes.",
 "Rifinisci e guardalo sull'avatar": "Fine-tune it and see it on the avatar",
-"Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano.": "Change fits and colors: the figure dresses up instantly. Clashing choices are locked.",
 "Oppure: ti suggerisco io l'outfit": "Or: I suggest the outfit for you",
 "Inserisci una volta i capi che hai: tipo, colori e stagioni.": "Add the garments you own once: type, colors and seasons.",
 "Scegli l'occasione, al resto penso io": "Pick the occasion, I'll take care of the rest",
@@ -690,7 +689,6 @@
 "Benvenuto in HueFit! Qui impari ad abbinare i colori dei vestiti come un vero sarto. Puoi farlo in due modi: scegli tu i capi, oppure li scelgo io dal tuo guardaroba.": "Welcome to HueFit! Here you'll learn to match the colors of your clothes like a real tailor. There are two ways: you choose the pieces, or I pick them from your wardrobe.",
 "Prima modalità: l'abbinamento veloce. Rispondi a quattro domande semplici: se sei uomo o donna, in che momento della giornata, per quale occasione, e da quali due capi vuoi partire.": "Mode one: quick match. Answer four simple questions: whether you're a man or a woman, what time of day it is, the occasion, and which two pieces you want to start from.",
 "Poi scegli i colori, un capo alla volta. Ti mostro solo i colori che stanno bene con quelli già scelti. Cintura, calzini e scarpe puoi sceglierli tu, oppure li completo io.": "Then choose the colors, one piece at a time. I only show you the colors that go with the ones you've already picked. Belt, socks and shoes are up to you, or I can complete them.",
-"Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'omino si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché.": "Finally, fine-tune the outfit: change the fit or a color, and the little figure dresses up right away. If a choice breaks the style rules, I block it and tell you why.",
 "Seconda modalità: il tuo guardaroba. Aggiungi i capi che hai in pochi tocchi. Scegli il tipo, le stagioni e la vestibilità, poi tocca tutti i colori che possiedi: ogni colore diventa un capo.": "Mode two: your wardrobe. Add the clothes you own in just a few taps. Choose the type, the seasons and the fit, then tap every color you have: each color becomes a piece.",
 "Poi scegli l'occasione, e al resto penso io: ti propongo outfit corretti con i tuoi vestiti. Se un capo è da lavare, tocca «Non disponibile» e lo cambio subito.": "Then choose the occasion, and I'll handle the rest: I suggest correct outfits using your clothes. If a piece is in the wash, tap \"Not available\" and I'll swap it right away.",
 "Ecco fatto! Scegli la modalità che preferisci. Se ti serve, ritrovi questa guida in «Come funziona HueFit?».": "That's it! Choose the mode you prefer. If you need it, you'll find this guide again in \"How does HueFit work?\".",
@@ -709,5 +707,7 @@
 "Automatico": "Automatic",
 "Chiaro": "Light",
 "Scuro": "Dark",
-"Automatico segue il tema scelto nel telefono.": "Automatic follows the theme set on your phone."
+"Automatico segue il tema scelto nel telefono.": "Automatic follows the theme set on your phone.",
+"Cambia vestibilità e colori: l'avatar si veste subito. Le scelte incoerenti si bloccano.": "Change fits and colors: the avatar dresses up instantly. Clashing choices are locked.",
+"Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'avatar si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché.": "Finally, fine-tune the outfit: change the fit or a color, and the avatar dresses up right away. If a choice breaks the style rules, I block it and tell you why."
 }

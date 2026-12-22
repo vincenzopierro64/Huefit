@@ -27,7 +27,7 @@ export default function OutfitAvatar({ aside = null, ...props }) {
         )}
       </div>
       {mode === "2d" && webgl ? (
-        // 2D: lo stesso omino del 3D, fermo, visto davanti e dietro; anteprima dei colori sotto
+        // 2D: lo stesso avatar del 3D, fermo, visto davanti e dietro; anteprima dei colori sotto
         <div>
           <Suspense fallback={<div className="h-[340px] rounded-xl bg-gray-100 animate-pulse" />}>
             <div className="grid grid-cols-2 gap-2">

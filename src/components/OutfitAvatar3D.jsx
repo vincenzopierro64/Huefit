@@ -189,7 +189,7 @@ function lathe(group, profile, mat, { scaleZ = 0.7, phiStart = 0, phiLength = Ma
   return m;
 }
 
-// ── Omino 3D stilizzato, slanciato: testa a sfera, corpo snello, gambe lunghe, piedi ovali ──
+// ── Avatar 3D stilizzato, slanciato: testa a sfera, corpo snello, gambe lunghe, piedi ovali ──
 const BODY = "#F6F6F4";
 const HEAD_Y = 2.95, HEAD_R = 0.43;
 const armPath = (s) => ({ sh: V(s * 0.37, 2.3), el: V(s * 0.5, 1.86), wr: V(s * 0.585, 1.44) });
@@ -537,7 +537,7 @@ export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDr
     const onTheme = () => { scene.background = new THREE.Color(bg()); };
     window.addEventListener("huefit-theme", onTheme);
     const camera = new THREE.PerspectiveCamera(30, el.clientWidth / height, 0.1, 100);
-    if (view) { camera.position.set(0, 2.0, 7.6); camera.lookAt(0, 1.78, 0); } // per il retro si gira l'omino, così la luce resta la stessa
+    if (view) { camera.position.set(0, 2.0, 7.6); camera.lookAt(0, 1.78, 0); } // per il retro si gira l'avatar, così la luce resta la stessa
     else camera.position.set(2.5, 2.35, 8.2); // vista 3/4
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

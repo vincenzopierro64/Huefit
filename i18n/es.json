@@ -123,7 +123,6 @@
 "Scegli i colori, il resto lo propongo io": "Elige los colores, el resto lo propongo yo",
 "Per il secondo capo vedi solo i colori giusti. Cintura, calzini e scarpe li aggiungo io.": "Para la segunda prenda solo ves los colores correctos. Cinturón, calcetines y zapatos los añado yo.",
 "Rifinisci e guardalo sull'avatar": "Retócalo y míralo en el avatar",
-"Cambia vestibilità e colori: l'omino si veste subito. Le scelte incoerenti si bloccano.": "Cambia cortes y colores: el muñeco se viste al instante. Las opciones incoherentes se bloquean.",
 "Oppure: ti suggerisco io l'outfit": "O bien: te sugiero yo el outfit",
 "Inserisci una volta i capi che hai: tipo, colori e stagioni.": "Añade una vez las prendas que tienes: tipo, colores y estaciones.",
 "Scegli l'occasione, al resto penso io": "Elige la ocasión, del resto me encargo yo",
@@ -690,7 +689,6 @@
 "Benvenuto in HueFit! Qui impari ad abbinare i colori dei vestiti come un vero sarto. Puoi farlo in due modi: scegli tu i capi, oppure li scelgo io dal tuo guardaroba.": "¡Bienvenido a HueFit! Aquí aprendes a combinar los colores de tu ropa como un verdadero sastre. Puedes hacerlo de dos maneras: eliges tú las prendas, o las elijo yo de tu armario.",
 "Prima modalità: l'abbinamento veloce. Rispondi a quattro domande semplici: se sei uomo o donna, in che momento della giornata, per quale occasione, e da quali due capi vuoi partire.": "Primera modalidad: la combinación rápida. Responde a cuatro preguntas sencillas: si eres hombre o mujer, en qué momento del día, para qué ocasión y de qué dos prendas quieres partir.",
 "Poi scegli i colori, un capo alla volta. Ti mostro solo i colori che stanno bene con quelli già scelti. Cintura, calzini e scarpe puoi sceglierli tu, oppure li completo io.": "Luego eliges los colores, prenda por prenda. Solo te muestro los colores que combinan con los que ya has elegido. Cinturón, calcetines y zapatos puedes elegirlos tú, o los completo yo.",
-"Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'omino si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché.": "Al final, perfecciona el outfit: cambia el corte o un color y el muñeco se viste al instante. Si una elección no respeta las reglas de estilo, la bloqueo y te explico por qué.",
 "Seconda modalità: il tuo guardaroba. Aggiungi i capi che hai in pochi tocchi. Scegli il tipo, le stagioni e la vestibilità, poi tocca tutti i colori che possiedi: ogni colore diventa un capo.": "Segunda modalidad: tu armario. Añade la ropa que tienes en pocos toques. Elige el tipo, las temporadas y el corte, y luego toca todos los colores que tienes: cada color se convierte en una prenda.",
 "Poi scegli l'occasione, e al resto penso io: ti propongo outfit corretti con i tuoi vestiti. Se un capo è da lavare, tocca «Non disponibile» e lo cambio subito.": "Luego eliges la ocasión y yo me encargo del resto: te propongo outfits correctos con tu ropa. Si una prenda está para lavar, toca «No disponible» y la cambio enseguida.",
 "Ecco fatto! Scegli la modalità che preferisci. Se ti serve, ritrovi questa guida in «Come funziona HueFit?».": "¡Listo! Elige la modalidad que prefieras. Si la necesitas, encontrarás esta guía en «¿Cómo funciona HueFit?».",
@@ -709,5 +707,7 @@
 "Automatico": "Automático",
 "Chiaro": "Claro",
 "Scuro": "Oscuro",
-"Automatico segue il tema scelto nel telefono.": "Automático sigue el tema elegido en el teléfono."
+"Automatico segue il tema scelto nel telefono.": "Automático sigue el tema elegido en el teléfono.",
+"Cambia vestibilità e colori: l'avatar si veste subito. Le scelte incoerenti si bloccano.": "Cambia cortes y colores: el avatar se viste al instante. Las opciones incoherentes se bloquean.",
+"Alla fine rifinisci l'outfit: cambia la vestibilità o un colore, e l'avatar si veste subito. Se una scelta non rispetta le regole di stile, la blocco e ti spiego perché.": "Al final, perfecciona el outfit: cambia el corte o un color y el avatar se viste al instante. Si una elección no respeta las reglas de estilo, la bloqueo y te explico por qué."
 }

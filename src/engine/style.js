@@ -399,7 +399,7 @@ export function shoeTypes(gender, occasion) {
     semiformale: ["stringate", "mocassini", "stivaletti"],
   }[occasion] || ["sneakers", "stringate", "mocassini", "stivaletti", "sandali"];
 }
-/** Opzioni "tecniche" derivate dal tipo (usate dall'omino e dal motore) */
+/** Opzioni "tecniche" derivate dal tipo (usate dall'avatar e dal motore) */
 export function shoeStyleOf(type) {
   return {
     shoesStyle: type === "sandali" ? "open" : "closed",
