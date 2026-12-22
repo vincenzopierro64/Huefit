@@ -352,7 +352,7 @@ export default function Home() {
   };
   // Colore e icona di ogni scelta, mostrati sul segmento della barra di avanzamento
   const CHOICE = {
-    gender: { uomo: ["Uomo", <GenderIcon key="u" gender="uomo" />, GENDER_COLOR.uomo], donna: ["Donna", <GenderIcon key="d" gender="donna" />, GENDER_COLOR.donna] },
+    gender: { uomo: ["Uomo", "♂", GENDER_COLOR.uomo], donna: ["Donna", "♀", GENDER_COLOR.donna] },
     time: { giorno: ["Giorno", "☀️", "#F2C14E"], sera: ["Sera", "🌙", "#3730A3"], misto: ["Versatile", "🌅", "linear-gradient(90deg,#F2C14E,#3730A3)"] },
     occasion: { formale: ["Formale", "🎩", "#111827"], semiformale: ["Business", "💼", "#1E3A5F"], casual: ["Casual", "👕", "#2EC4B6"] },
   };
@@ -363,7 +363,7 @@ export default function Home() {
       : k === "time" ? choice("time", s.timeSlot)
       : k === "occasion" ? choice("occasion", s.occasion)
       : k === "garments" ? (s.start.length ? { summary: isDress ? "Vestito" : s.start.map((p) => SHORT[p] ? SHORT[p](female, av) : pieceLabel(p, ctx)).join("\n"),
-          icon: isDress ? "👗" : s.start.map((p) => <span key={p} className="inline-flex">{icoNode(p === "bottom" && female && av.bottomType === "gonna" ? "skirt" : p === "top" ? (av.topType === "tshirt" ? "👕" : "👔") : ICONS[p])}</span>), color: "#6B7280" } : {})
+          icon: isDress ? "👗" : <span className="inline-flex flex-nowrap items-center -space-x-1">{s.start.map((p) => <span key={p} className="inline-flex">{icoNode(p === "bottom" && female && av.bottomType === "gonna" ? "skirt" : p === "top" ? (av.topType === "tshirt" ? "👕" : "👔") : ICONS[p], { size: "1.6em" })}</span>)}</span>, color: "#6B7280" } : {})
       : k === "color1" ? colorSummary(g1) : k === "color2" ? colorSummary(g2) : k === "dress" ? colorSummary("dress") : {}),
   }));
   function colorStepOptions(step) {
@@ -435,7 +435,10 @@ export default function Home() {
   const typeOptions = (p) => {
     if (p === "top") return avLocks.topType ? null : topTypePick();
     if (p === "shoes") return shoeChoices.length > 1 && <ChoiceGroup label="Tipo di scarpe" value={avFull.shoeType} onChange={(v) => setAv({ shoeType: v })} options={shoeChoices.map((k) => shoeOption(k, SHOE_LABELS))} />;
-    if (p === "hat") return outfit.hat !== null && <ChoiceGroup label="Stile cappello" value={avFull.hatStyle} onChange={(v) => setAv({ hatStyle: v })} options={hatOptions()} />;
+    if (p === "hat") return <ChoiceGroup label="Stile cappello" value={outfit.hat === null ? "none" : avFull.hatStyle}
+      onChange={(v) => { if (v === "none") dispatch({ type: "primary", piece: "hat", value: null });
+        else { setAv({ hatStyle: v }); if (outfit.hat === null) dispatch({ type: "primary", piece: "hat", value: undefined }); } }}
+      options={[{ key: "none", label: "Senza cappello", icon: "noHat" }, ...hatOptions()]} />;
     if (p === "bottom") return female && !locked.includes("bottom") && <ChoiceGroup label="Parte inferiore" value={avFull.bottomType} onChange={(v) => setAv({ bottomType: v })}
       options={[{ key: "pants", label: "👖 Pantalone" }, { key: "gonna", label: "👗 Gonna" }]} />;
     return null;
@@ -634,14 +637,14 @@ export default function Home() {
                 dispatch({ type: "mode", value: "manual" });
               }}
               className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-ink-900 dark:border-ink-600 bg-ink-900 text-snow shadow-lg active:scale-[0.98] transition-transform">
-              <span className="text-4xl inline-flex"><Ico e="⚡" size="1.4em" /></span>
+              <span className="text-4xl inline-flex"><Ico e="⚡" size="1.6em" /></span>
               <span className="text-lg font-bold">Abbinamento veloce</span>
               <span className="text-sm text-ink-300">Scegli i colori del tuo outfit e ti dico cosa sta bene insieme, capo per capo.</span>
               <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-snow/10 px-3 py-1 text-xs font-semibold"><Ico e="⏱️" /> 1 minuto</span>
             </button>
             <Link to="/Suggest"
               className="flex flex-col items-center text-center gap-2 p-6 rounded-2xl border-2 border-gray-200 bg-white text-gray-800 hover:border-gray-400 active:scale-[0.98] transition-all">
-              <span className="text-4xl inline-flex"><Ico e="🪄" size="1.4em" /></span>
+              <span className="text-4xl inline-flex"><Ico e="🪄" size="1.6em" /></span>
               <span className="text-lg font-bold">Crea il tuo guardaroba e ti suggerisco l'outfit</span>
               <span className="text-sm text-gray-500">Inserisci una volta i capi che hai: poi scegli occasione e stagione e io abbino i tuoi vestiti.</span>
               <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600"><Ico e="⏱️" /> 5-10 minuti la prima volta, poi un tocco</span>
@@ -653,12 +656,12 @@ export default function Home() {
               <span><span className="block text-sm font-bold text-gray-800 leading-tight">Il tuo guardaroba</span><span className="block text-xs text-gray-500">Aggiungi i tuoi capi</span></span>
             </Link>
             <button type="button" onClick={openGuide} className="flex flex-col items-center text-center gap-1 px-2 py-4 rounded-2xl border border-gray-200 bg-white hover:border-gray-400 active:scale-[0.98] transition-all">
-              <span className="text-[34px] leading-10" aria-hidden="true"><Ico e="▶️" size="1.4em" /></span>
+              <span className="text-[34px] leading-10" aria-hidden="true"><Ico e="▶️" size="1.6em" /></span>
               <span><span className="block text-sm font-bold text-gray-800 leading-tight">Come funziona HueFit?</span><span className="block text-xs text-gray-500">Guida in 1 minuto</span></span>
             </button>
           </div>
-          <Link to="/Account?idea=1" className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 text-base font-bold text-gray-800">
-            <Ico e="💡" /> Hai un'idea per migliorare HueFit?
+          <Link to="/Account?idea=1" className="flex min-h-[64px] items-center justify-center gap-2.5 rounded-2xl border-2 border-amber-200 py-2 bg-amber-50 px-4 text-base font-bold text-gray-800">
+            <Ico e="💡" size="2.4em" /> Hai un'idea per migliorare HueFit?
           </Link>
         </div>
       ) : (<>

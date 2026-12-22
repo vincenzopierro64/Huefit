@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Lightbulb, Send, Loader2, Check } from "lucide-react";
 import { sendFeedback } from "@/lib/report";
+import { Ico } from "@/components/Ico";
 
 /** "Hai un'idea per migliorare HueFit?": proposta libera, email facoltativa */
 export default function FeedbackBox({ email: knownEmail = "" }) {
@@ -27,7 +28,7 @@ export default function FeedbackBox({ email: knownEmail = "" }) {
     <div ref={box} className="bg-white rounded-2xl border border-gray-100 shadow-sm scroll-mt-20">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
         className="w-full min-h-[56px] px-4 flex items-center gap-3 text-left">
-        <Lightbulb className="w-5 h-5 shrink-0 text-amber-500" />
+        <Ico e="💡" size="2.6rem" className="shrink-0" />
         <span className="flex-1"><span className="block font-semibold text-gray-800">Hai un'idea per migliorare HueFit?</span>
           <span className="block text-xs text-gray-500">Proponi una funzione o segnala cosa non ti convince</span></span>
       </button>

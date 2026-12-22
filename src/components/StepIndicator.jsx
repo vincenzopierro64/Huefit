@@ -39,10 +39,10 @@ export default function StepIndicator({ steps, currentStep, onJump }) {
                   aria-label={`${st.label}: ${st.summary.replace("\n", " e ")}. Tocca per modificare`}
                   className="relative mt-1.5 w-full min-h-[50px] flex flex-col items-center justify-center gap-0.5 rounded-lg border border-gray-200 bg-white shadow-sm px-0.5 pt-1.5 pb-1 text-[10.5px] leading-tight text-gray-700 transition active:scale-95 active:bg-gray-100 hover:border-gray-400 disabled:opacity-50">
                   <Pencil className="absolute -top-1.5 -right-1.5 w-4 h-4 p-[3px] rounded-full bg-white border border-gray-200 text-gray-500" aria-hidden="true" />
-                  {st.icon && !st.dots?.length && <span className="text-sm leading-none" aria-hidden="true">{icoNode(st.icon, { size: "1.3em" })}</span>}
+                  {st.icon && !st.dots?.length && <span className="text-sm leading-none" aria-hidden="true">{icoNode(st.icon, { size: "2em" })}</span>}
                   {st.dots?.length > 0 && (
                     <span className="flex gap-0.5">
-                      {st.dots.map((hex, j) => <span key={j} className="w-2.5 h-2.5 rounded-full border border-black/10" style={{ backgroundColor: hex }} />)}
+                      {st.dots.map((hex, j) => <span key={j} className="w-3.5 h-3.5 rounded-full border border-black/10" style={{ backgroundColor: hex }} />)}
                     </span>
                   )}
                   <FitText text={st.summary} />

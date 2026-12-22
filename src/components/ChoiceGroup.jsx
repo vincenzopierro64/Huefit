@@ -49,7 +49,7 @@ export default function ChoiceGroup({ label, options, value, onChange, columns =
             const { key } = o; const [icon, name] = iconOf(o); const on = value.includes(key);
             return (
               <button key={key} type="button" aria-pressed={on} onClick={() => toggle(key)} className={`${TILE_BASE} ${on ? TILE_ON : TILE_OFF}`}>
-                {icon && <span className={`${TILE_ICON} inline-flex items-center justify-center h-9`} aria-hidden="true">{icoNode(icon)}</span>}
+                {icon && <span className={`${TILE_ICON} inline-flex items-center justify-center h-11`} aria-hidden="true">{icoNode(icon)}</span>}
                 <span className="w-full text-center leading-tight">{wrapName(name)}</span>
               </button>
             );
@@ -68,7 +68,7 @@ export default function ChoiceGroup({ label, options, value, onChange, columns =
             const { key } = o; const [icon, name] = iconOf(o); const on = value === key;
             return (
               <button key={key} type="button" aria-pressed={on} onClick={() => onChange(key)} className={`${TILE_BASE} ${on ? TILE_ON : TILE_OFF}`}>
-                {icon && <span className={`${TILE_ICON} inline-flex items-center justify-center h-9`} aria-hidden="true">{icoNode(icon)}</span>}
+                {icon && <span className={`${TILE_ICON} inline-flex items-center justify-center h-11`} aria-hidden="true">{icoNode(icon)}</span>}
                 <span className="w-full text-center leading-tight">{wrapName(name)}</span>
               </button>
             );

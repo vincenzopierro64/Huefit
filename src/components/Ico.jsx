@@ -75,13 +75,14 @@ const I = {
   ring: { c: "#E0B04A", b: [["<path d='M9 4.5h6l1.5 2.5L12 10 7.5 7z'/>", "#8FD3F5"]], d: [["M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12z", "#E0B04A", 2.4]] },
   timer: { c: "#E9EEF5", dc: "#4B5563", b: ["<circle cx='12' cy='13.5' r='7.5'/>", ["<rect x='10' y='2.5' width='4' height='2.6' rx='1'/>", "#9AA3B2"]], d: ["M12 13.5V9.5", "M12 13.5l2.5 1.5", ["M18.2 6.8l1.2-1.2", "#9AA3B2", 1.8]] },
   play: { c: "#EF4F6B", b: ["<circle cx='12' cy='12' r='9.5'/>", ["<path d='M10 8.2v7.6a.6.6 0 0 0 .9.5l6-3.8a.6.6 0 0 0 0-1l-6-3.8a.6.6 0 0 0-.9.5z'/>", "#ffffff"]] },
+  noHat: { c: "#B8C0CC", dark: "#8A94A6", b: ["<path d='M3.5 15c0-5 3.8-8.5 8.5-8.5s8.5 3.5 8.5 8.5z'/>", "<path d='M12 15h9.5a1.8 1.8 0 0 1 0 3.2H12z'/>"], d: [["M4 4l16 16", "#EF4F6B", 2.4]] },
   tap: { c: "#F5B083", b: ["<path d='M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5 1.2c1.5.4 2.5 1.6 2.3 3.2l-.6 4.3A3 3 0 0 1 15.7 21.5H11a3 3 0 0 1-2.4-1.2L5 15.5c-.8-1.1.4-2.6 1.6-2z'/>"] },
 };
 
 // emoji → icona (senza il selettore di variante FE0F)
 const EMOJI = {
   "🗄": "wardrobe", "🏠": "home", "❤": "heart", "🤍": "heartWhite", "👤": "account", "⚡": "bolt", "🪄": "wand", "✨": "sparkles",
-  "♂": "male", "♀": "female", "☀": "sun", "🔆": "sunBright", "🌙": "moon", "🌅": "sunset", "🎩": "bowtie", "💼": "briefcase",
+  "♂": "male", "♀": "female", "☀": "sun", "🔆": "sunBright", "🌙": "moon", "🌅": "sunset", "🎩": "tie", "💼": "briefcase",
   "🧢": "cap", "👕": "tshirt", "👔": "shirt", "👖": "pants", "👗": "dress", "🧥": "jacket", "👞": "shoe", "👟": "sneaker",
   "🥿": "loafer", "🥾": "boot", "🩴": "sandal", "👠": "heels", "🩰": "ballet", "🧦": "socks", "👜": "bag", "🪢": "belt",
   "❄": "snow", "🍂": "leaf", "🏖": "umbrella", "💡": "bulb", "🎨": "palette", "🔒": "lock", "🧍": "person", "📏": "ruler",
@@ -120,7 +121,7 @@ function svgOf(k, dark) {
 }
 
 /** Icona clay: e = emoji (o nome dell'icona). size di default 1.15em, così segue il testo come un'emoji */
-export function Ico({ e, size = "1.25em", className = "", title, onDark = false }) {
+export function Ico({ e, size = "1.4em", className = "", title, onDark = false }) {
   const k = keyOf(e);
   const dark = useDarkTheme() || onDark;
   if (!k) return e ?? null;
@@ -132,7 +133,7 @@ export function Ico({ e, size = "1.25em", className = "", title, onDark = false 
 }
 
 /** Se x è un'emoji con disegno restituisce l'icona, altrimenti x com'è (testo o disegno) */
-export const BIG = "1.5em";
+export const BIG = "1.75em";
 export const icoNode = (x, props) => (typeof x === "string" && !isValidElement(x) && keyOf(x) ? <Ico e={x} size={BIG} {...props} /> : x);
 
 const RE = /(\p{Extended_Pictographic}\uFE0F?)/u;
