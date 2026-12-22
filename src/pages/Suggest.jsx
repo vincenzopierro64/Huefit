@@ -135,7 +135,7 @@ export default function Suggest() {
   const avatarOpts = useMemo(() => {
     if (!cur) return null;
     const it = cur.items, shoeType = it.shoes?.sub || "sneakers";
-    return { topType: it.top?.sub || "shirt", topSleeves: sleeves, jacketOpen: false,
+    return { topType: it.top?.sub || "shirt", topSleeves: sleeves, jacketOpen: true,
       hatStyle: "fedora", pantsLength: "long", shoeType, ...shoeStyleOf(shoeType), heelOpen: "closed", bottomType: it.bottom?.sub === "gonna" ? "gonna" : "pants",
       topFit: it.top?.fit || "regolare", bottomFit: it.bottom?.fit || "regolare", jacketFit: it.jacket?.fit || "regolare" };
   }, [cur, sleeves]);

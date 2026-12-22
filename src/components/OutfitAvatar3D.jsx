@@ -273,7 +273,7 @@ function buildFigure(outfit, options, gender, isDressMode) {
   const g = new THREE.Group();
   const female = gender === "donna";
   const {
-    topType = "shirt", topSleeves = "long", jacketOpen = false, hatStyle = "none",
+    topType = "shirt", topSleeves = "long", jacketOpen = true, hatStyle = "none",
     pantsLength = "long", shoesStyle = "closed", heelType = "flat", heelOpen = "closed", bottomType = "pants",
     topFit = "regolare", bottomFit = "regolare", jacketFit = "regolare", shoeType = "stringate",
   } = options || {};

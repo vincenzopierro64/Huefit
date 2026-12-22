@@ -190,7 +190,7 @@ export default function OutfitAvatar2D({ outfit = {}, options = {}, gender, isDr
   const {
     topType = "shirt",
     topSleeves = "long",
-    jacketOpen = false,
+    jacketOpen = true,
     hatStyle = "none",
     pantsLength = "long",
     shoesStyle = "closed",

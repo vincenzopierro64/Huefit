@@ -9,7 +9,7 @@ import ColorSwatch from "./ColorSwatch";
  * Un colore scelto si richiude in una riga con "Cambia"; resta aperta solo la griglia del colore da scegliere.
  * steps: [{ title, options: [chiavi], value, onPick(c) }]
  */
-export default function ColorSequence({ steps, size = "sm", grouped = false, empty = "Nessun colore possibile con le scelte precedenti." }) {
+export default function ColorSequence({ steps, size = "sm", grouped = true, empty = "Nessun colore possibile con le scelte precedenti." }) {
   const [open, setOpen] = useState(null);
   return (
     <div className="space-y-3">

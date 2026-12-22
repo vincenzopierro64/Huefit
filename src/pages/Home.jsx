@@ -1,4 +1,5 @@
 import Logo from "@/components/Logo";
+import ColorFamilies from "@/components/ColorFamilies";
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -16,7 +17,7 @@ import { openGuide } from "@/components/Onboarding";
 import AccessoryResult, { MultiDot } from "@/components/AccessoryResult";
 import OutfitPreview from "@/components/OutfitPreview";
 import OutfitAvatar from "@/components/OutfitAvatar";
-import PieceTiles from "@/components/PieceTiles";
+import PieceTiles, { scrollToEl } from "@/components/PieceTiles";
 import ColorTypeSelector, { extraColors } from "@/components/ColorTypeSelector";
 import OutfitExplanation from "@/components/OutfitExplanation";
 import { appliedRules, fixFits, fitRule, FITS, shoeTypes, shoeStyleOf, fitReason, SHOE_LABELS } from "@/engine/style";
@@ -41,7 +42,7 @@ import { loadFavorites, saveFavorites } from "@/lib/favorites";
 import { Ico, icoNode } from "@/components/Ico";
 
 const DEFAULT_AVATAR = {
-  topType: "tshirt", topSleeves: "short", jacketOpen: false, hatStyle: "fedora",
+  topType: "tshirt", topSleeves: "short", jacketOpen: true, hatStyle: "fedora",
   pantsLength: "long", shoesStyle: "closed", heelType: "flat", heelOpen: "closed", bottomType: "pants",
   topFit: "regolare", bottomFit: "regolare", jacketFit: "regolare",
 };
@@ -287,15 +288,8 @@ export default function Home() {
   const completeRef = useRef(null); // "Completa l'outfit": ci si torna dopo "Fatto" se restano capi da scegliere
   // Dopo "Fatto" il pannello si chiude con un'animazione: aspetto che finisca, poi scorro con la posizione calcolata
   // (sul telefono lo scorrimento "morbido" verso un elemento si interrompe se la pagina cambia altezza mentre scorre).
-  const backToComplete = () => {
-    const go = (smooth) => { const el = completeRef.current; if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY - 80;
-      if (Math.abs(window.scrollY - top) > 4) window.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" }); };
-    let touched = false; const stop = () => { touched = true; };
-    window.addEventListener("touchstart", stop, { once: true, passive: true }); window.addEventListener("wheel", stop, { once: true, passive: true });
-    setTimeout(() => go(true), 320);
-    setTimeout(() => { if (!touched) go(false); window.removeEventListener("touchstart", stop); window.removeEventListener("wheel", stop); }, 1100);
-  };
+  const backToComplete = () => scrollToEl(() => completeRef.current, 80, 320);
+
   useEffect(() => { setOpenPiece(null); }, [s.step, s.mode]);
   useEffect(() => {
     if (!openPiece) return;
@@ -563,11 +557,7 @@ export default function Home() {
             ...(n >= 2 ? [{ title: "Terzo colore", options: primary && s.second[piece] ? accents(1) : [], value: (s.third || {})[piece], onPick: (c) => dispatch({ type: "tertiary", piece, value: c }) }] : []),
           ]} />
         ) : (
-          <div className="grid grid-cols-5 sm:grid-cols-7 gap-x-1 gap-y-3 justify-items-center">
-            {opts.map((c) => (
-              <ColorSwatch key={c} colorKey={c} selected={primary === c} onClick={() => dispatch({ type: "primary", piece, value: c })} />
-            ))}
-          </div>
+          <ColorFamilies key={piece} list={opts} size="md" isOn={(c) => primary === c} onPick={(c) => dispatch({ type: "primary", piece, value: c })} />
         )}
       </div>
     );
@@ -746,7 +736,7 @@ export default function Home() {
                 <section>
                   <h4 ref={completeRef} className="scroll-mt-20 text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Completa l'outfit</h4>
                   <PieceTiles items={resultPieces.map(tileOf)} open={openPiece} onOpen={setOpenPiece} renderPanel={piecePanel}
-                    onDone={() => { if (missing.length > 0) backToComplete(); }} />
+                    onDone={backToComplete} />
                   {(missing.length > 0 || s.autofill) && (
                     <div className="mt-3 rounded-2xl bg-gray-100 p-3 flex items-center gap-3">
                       <p className="flex-1 min-w-0 text-xs text-gray-600">
