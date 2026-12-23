@@ -27,7 +27,7 @@ export default function ColorSequence({ steps, size = "sm", grouped = true, empt
           </button>
         );
         return (
-          <div key={i}>
+          <div key={i} data-needs-pick={st.value ? undefined : ""}>
             <p className="text-xs font-medium text-gray-600 mb-2">{st.title}</p>
             {st.options.length === 0 ? <p className="text-sm text-gray-400 py-2">{empty}</p> : grouped ? (
               <ColorFamilies list={st.options} size={size} isOn={(c) => st.value === c} onPick={(c) => { st.onPick(c); setOpen(null); }} />

@@ -66,7 +66,7 @@ export default function AccessoryResult({
       ) : (<>
         {colors.length === 0 && <p className="text-sm text-gray-500 mb-3">Nessun colore possibile con il resto dell'outfit.</p>}
         {optional && (
-          <button type="button" aria-pressed={selectedColor === null} onClick={pick(() => onSelect(null), true)}
+          <button type="button" data-pick-done aria-pressed={selectedColor === null} onClick={pick(() => onSelect(null), true)}
             className={`w-full min-h-[56px] mb-2 flex items-center gap-3 px-3 py-2 rounded-2xl border text-left ${selectedColor === null ? "border-gray-900 ring-2 ring-gray-900" : "border-dashed border-gray-300"} bg-white`}>
             <span className="w-10 h-10 rounded-full border-2 border-dashed border-gray-400 bg-gray-50 flex items-center justify-center text-sm font-bold text-gray-500 shrink-0">—</span>
             <span className="flex-1 text-sm font-bold text-gray-900">{noneLabel || "Nessuno"}</span>
