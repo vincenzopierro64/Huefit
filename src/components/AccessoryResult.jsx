@@ -39,8 +39,8 @@ export default function AccessoryResult({
   if (collapsed) return (
     <button type="button" onClick={() => setEditing(true)}
       className="w-full flex items-center gap-3 p-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-left">
-      {selectedColor ? <MultiDot colors={chosen} className="w-9 h-9 shadow-sm" />
-        : <span className="w-9 h-9 rounded-full border-2 border-dashed border-gray-400 bg-gray-50 flex items-center justify-center text-xs font-bold text-gray-500 shrink-0">—</span>}
+      {selectedColor ? <MultiDot colors={chosen} className="w-10 h-10 shadow-sm" />
+        : <span className="w-10 h-10 rounded-full border-2 border-dashed border-gray-400 bg-gray-50 flex items-center justify-center text-xs font-bold text-gray-500 shrink-0">—</span>}
       <span className="flex-1 min-w-0">
         {suggested && <span className="block text-xs text-emerald-700">Consigliato da HueFit</span>}
         <span className="font-semibold text-gray-800">{selectedColor ? chosen.map((c) => ALL_COLORS[c]?.label).join(" + ") : (noneLabel || "Nessuno")}</span>

@@ -789,7 +789,7 @@ export default function Home() {
                       <div className="flex flex-wrap gap-3">
                         {mainTones.map((c) => (
                           <div key={c} className="flex flex-col items-center gap-1">
-                            <div className="w-9 h-9 rounded-full shadow-sm border border-amber-200" style={{ backgroundColor: ALL_COLORS[c]?.hex }} />
+                            <div className="w-10 h-10 rounded-full shadow-sm border border-amber-200" style={{ backgroundColor: ALL_COLORS[c]?.hex }} />
                             <span className="text-[10px] text-amber-700 text-center w-14 leading-tight">{ALL_COLORS[c]?.label}</span>
                           </div>
                         ))}

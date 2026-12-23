@@ -83,8 +83,13 @@ function Family({ f, on, onToggle, isOn, onPick, size }) {
             transition={{ height: { duration: 0.32, ease: EASE }, opacity: { duration: 0.22, ease: "linear" } }} className="overflow-hidden"
             onAnimationComplete={(def) => { if (def?.height === "auto") center(boxRef.current); }}>
             {/* margine interno: l'anello del colore scelto non viene tagliato */}
-            <div className="grid grid-cols-4 sm:grid-cols-6 gap-x-1 gap-y-3 justify-items-center px-3 pt-2 pb-4 border-t border-gray-100">
-              {rest.map((c) => <ColorSwatch key={c} colorKey={c} size={size} selected={isOn(c)} onClick={() => onPick(c)} />)}
+            {/* stessa misura e stessa colonna dei colori rapidi: i cerchi sono tutti uguali e allineati */}
+            <div className="flex flex-wrap gap-y-2.5 px-1 pt-2.5 pb-3 border-t border-gray-100">
+              {rest.map((c) => (
+                <div key={c} className="shrink-0 flex justify-center" style={{ width: SLOT }}>
+                  <ColorSwatch colorKey={c} size="sm" selected={isOn(c)} onClick={() => onPick(c)} />
+                </div>
+              ))}
             </div>
           </motion.div>
         )}

@@ -96,7 +96,7 @@ function SceneFlow2() {
     <div className="grid grid-cols-4 gap-2 justify-items-center">
       {list.map((c) => (
         <span key={c} className="relative">
-          <motion.span className="block w-9 h-9 rounded-full border border-gray-200" style={{ background: hex(c) }}
+          <motion.span className="block w-10 h-10 rounded-full border border-gray-200" style={{ background: hex(c) }}
             animate={{ opacity: faded && !faded.has(c) ? 0.12 : 1, boxShadow: picked && c === target ? "0 0 0 2px #fff, 0 0 0 4px #111827" : "0 0 0 0 #0000" }} />
           <Tap show={tap && c === target} />
         </span>
@@ -198,7 +198,7 @@ function SceneAddWardrobe() {
             <div className="grid grid-cols-4 gap-2 justify-items-center pt-1">
               {cols.map((c) => (
                 <span key={c} className="relative">
-                  <motion.span className="block w-8 h-8 rounded-full border border-gray-200" style={{ background: hex(c) }}
+                  <motion.span className="block w-10 h-10 rounded-full border border-gray-200" style={{ background: hex(c) }}
                     animate={{ boxShadow: picked.includes(c) ? "0 0 0 2px #fff, 0 0 0 4px #111827" : "0 0 0 0 #0000" }} />
                   <Tap show={n >= 6 && n <= 8 && c === picks[n - 6]} />
                 </span>

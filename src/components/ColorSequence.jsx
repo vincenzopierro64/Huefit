@@ -18,7 +18,7 @@ export default function ColorSequence({ steps, size = "sm", grouped = true, empt
         if (st.value && open !== i) return (
           <button key={i} type="button" onClick={() => setOpen(i)}
             className="w-full flex items-center gap-3 p-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-left">
-            <span className="w-9 h-9 rounded-full border border-gray-200 shadow-sm shrink-0" style={{ backgroundColor: ALL_COLORS[st.value]?.hex }} />
+            <span className="w-10 h-10 rounded-full border border-gray-200 shadow-sm shrink-0" style={{ backgroundColor: ALL_COLORS[st.value]?.hex }} />
             <span className="flex-1 min-w-0">
               <span className="block text-xs text-gray-500">{st.title}</span>
               <span className="font-semibold text-gray-800">{ALL_COLORS[st.value]?.label}</span>
