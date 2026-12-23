@@ -76,7 +76,10 @@ function VoiceAdd({ onHeard }) {
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-base font-bold text-gray-900">{on ? (state === "processing" ? "Un attimo…" : "Ti ascolto…") : "Dettalo a voce"}</span>
-        <span className="block text-xs text-gray-600 leading-snug">{partial ? `«${partial}»` : on ? "Di' il capo, il colore, la vestibilità e la stagione" : "Es. «Camicia celeste, regolare, inverno»"}</span>
+        <span className="block text-xs text-gray-600 leading-snug">Di' il capo, il colore, la vestibilità e la stagione</span>
+        {/* l'esempio resta sempre visibile, anche mentre ascolto */}
+        <span className="block text-xs font-semibold text-sky-800 leading-snug mt-0.5">Es. «Camicia celeste, regolare, inverno»</span>
+        {on && partial && <span className="block text-sm text-gray-900 italic leading-snug mt-1">«{partial}»</span>}
       </span>
     </button>
   );
