@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.huefit.app"
-    android:versionCode="86"
-    android:versionName="8.17">
+    android:versionCode="87"
+    android:versionName="8.18">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -17,7 +17,9 @@
     </queries>
     <!-- solo per il meteo di oggi, chiesta al primo tocco su "Scegli in base al meteo di oggi" -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- solo per dettare i capi del guardaroba, chiesta al primo tocco su "Dettalo a voce" -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
 
@@ -45,5 +47,11 @@
                 <data android:scheme="com.stileperfetto.app" android:host="login" />
             </intent-filter>
         </activity>
+        <!-- immagine dell'outfit per il pulsante Condividi: leggibile solo dall'app scelta dall'utente -->
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="com.huefit.app.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

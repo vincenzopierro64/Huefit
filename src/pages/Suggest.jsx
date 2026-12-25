@@ -1,6 +1,6 @@
 import { useMemo, useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, RefreshCw, ChevronDown, ChevronUp, Heart, Check, MapPin, Loader2 } from "lucide-react";
+import { Sparkles, RefreshCw, ChevronDown, ChevronUp, Heart, Check, MapPin, Loader2, Share2 } from "lucide-react";
 import BottomBar from "@/components/BottomBar";
 import WardrobeIcon from "@/components/WardrobeIcon";
 import { ALL_COLORS } from "@/components/colorEngine";
@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { itemName } from "@/pages/Wardrobe";
 import { todayWeather, weatherAuto, setWeatherAuto } from "@/lib/weather";
 import { Ico, icoNode } from "@/components/Ico";
+import ShareOutfit from "@/components/ShareOutfit";
 
 const KEY = "huefit_suggerimento_v1";
 const loadPrefs = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
@@ -140,6 +141,12 @@ export default function Suggest() {
       topFit: it.top?.fit || "regolare", bottomFit: it.bottom?.fit || "regolare", jacketFit: it.jacket?.fit || "regolare" };
   }, [cur, sleeves]);
 
+  const shareData = () => ({
+    title: [OCCASIONS.find((o) => o.key === cfg.occasion), TIMESLOTS.find((o) => o.key === cfg.timeSlot)].map((o) => o?.label.replace(/^\S+\s/, "")).filter(Boolean).join(" · "),
+    pieces: SHOW.filter((p) => cur.items[p]).map((p) => ({ label: itemName(cur.items[p]), colors: cur.items[p].colors })),
+    avatar: { outfit: previewOf(cur.items), options: avatarOpts, gender, isDressMode: !!cur.items.dress },
+  });
+
   if (!gender || w.items.length < 3) return (
     <CenteredBlock>
       <WardrobeIcon className="w-14 h-14 mx-auto text-gray-300" />
@@ -244,6 +251,10 @@ export default function Suggest() {
                 <Check className="w-4 h-4 shrink-0 text-emerald-600" />
                 {done[curKey(cur)]?.worn || Object.values(cur.items).every((x) => x.worn === today()) ? "Indossato oggi" : "Lo indosso oggi"}
               </button>
+              <ShareOutfit getData={shareData}
+                className="col-span-2 min-h-[48px] rounded-xl border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-800 inline-flex items-center justify-center gap-1.5">
+                <Share2 className="w-4 h-4 shrink-0 text-sky-600" /> Condividi l'outfit
+              </ShareOutfit>
             </div>
           </div>
 

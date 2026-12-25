@@ -96,6 +96,26 @@ public class MainActivity extends Activity {
             @JavascriptInterface
             public void stop() { runOnUiThread(new Runnable() { @Override public void run() { if (stt != null) stt.stopListening(); } }); }
         }, "HueFitSTT");
+        // Condivisione dell'immagine di un outfit, chiamata come window.HueFitShare
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public boolean image(final String base64, final String text) {
+                try {
+                    java.io.FileOutputStream out = new java.io.FileOutputStream(ShareProvider.file(MainActivity.this));
+                    try { out.write(android.util.Base64.decode(base64, android.util.Base64.DEFAULT)); } finally { out.close(); }
+                } catch (Exception e) { return false; }
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("image/jpeg");
+                    i.putExtra(Intent.EXTRA_STREAM, ShareProvider.URI);
+                    i.putExtra(Intent.EXTRA_TEXT, text);
+                    i.setClipData(android.content.ClipData.newUri(getContentResolver(), "HueFit", ShareProvider.URI));
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    try { startActivity(Intent.createChooser(i, null)); } catch (Exception ignored) { }
+                } });
+                return true;
+            }
+        }, "HueFitShare");
         webView.setBackgroundColor(Color.parseColor("#FAFAF9"));
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);

@@ -16,6 +16,8 @@ import { toast } from "sonner";
 
 import { loadFavorites as loadFavs, saveFavorites, FAV_EVT } from "@/lib/favorites";
 import { Ico, icoNode } from "@/components/Ico";
+import ShareOutfit from "@/components/ShareOutfit";
+import { shoeStyleOf } from "@/engine/style";
 
 const OCCASION_LABELS = { formale: "Formale", semiformale: "Business", casual: "Casual" };
 const OCCASION_ICONS = { formale: "🎩", semiformale: "💼", casual: "👕" };
@@ -60,6 +62,21 @@ function OutfitCard({ outfit, onDelete }) {
   // solo i capi presenti, dalla testa ai piedi
   const items = ORDER.filter((p) => colors[p]?.length).map((p) => ({ key: p, label: LABEL[p], emoji: ICON[p], keys: colors[p] }));
 
+  // Nei preferiti sono salvati i colori, non maniche e vestibilità: l'avatar usa le più comuni
+  const shareData = () => {
+    const c = (p, i) => colors[p]?.[i] || null, k = (name, p) => ({ [`${name}_color`]: c(p, 0), [`${name}_color2`]: c(p, 1), [`${name}_color3`]: c(p, 2) });
+    const shoeType = outfit.occasion === "casual" ? "sneakers" : isFemale ? "decollete" : "stringate";
+    return {
+      title: [OCCASION_LABELS[outfit.occasion], TIME_LABELS[outfit.time_slot]].filter(Boolean).join(" · "),
+      pieces: items.map((x) => ({ label: x.label, colors: x.keys })),
+      avatar: { gender: outfit.gender, isDressMode: !!outfit.dress,
+        outfit: { ...k("top", outfit.dress ? "dress" : "top"), ...k("pants", "bottom"), ...k("shoes", "shoes"), ...k("socks", "socks"), ...k("belt", "belt"), ...k("jacket", "jacket"),
+          ...k("hat", "hat"), ...k("tie", "tie"), collant_color: c("collant", 0), borsa_color: c("bag", 0), gioielli_color: c("jewels", 0) },
+        options: { topType: outfit.top_type || "shirt", topSleeves: outfit.top_type === "tshirt" ? "short" : "long", jacketOpen: true, hatStyle: "fedora", pantsLength: "long",
+          shoeType, ...shoeStyleOf(shoeType), heelOpen: "closed", bottomType: outfit.bottom === "gonna" ? "gonna" : "pants", topFit: "regolare", bottomFit: "regolare", jacketFit: "regolare" } },
+    };
+  };
+
   function handleDelete() {
     setDeleting(true);
     try {
@@ -94,6 +111,8 @@ function OutfitCard({ outfit, onDelete }) {
         </div>
         {outfit.from === "wardrobe" && <p className="mt-0.5 text-xs text-gray-500"><Ico e="🪄" /> Dal tuo guardaroba</p>}
         </div>
+        <div className="flex items-center">
+        <ShareOutfit getData={shareData} className="h-11 w-11 rounded-md flex items-center justify-center text-gray-500 hover:text-sky-600 hover:bg-sky-50" />
         <Button
           variant="ghost"
           onClick={handleDelete}
@@ -103,6 +122,7 @@ function OutfitCard({ outfit, onDelete }) {
         >
           <Trash2 className="w-4 h-4" />
         </Button>
+        </div>
       </div>
       <div className="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
         {items.map((item) => (

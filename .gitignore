@@ -4,3 +4,4 @@ dist-test/
 dist-single/
 tests/.engine.bundle.mjs
 tests/.flow.bundle.mjs
+tests/.gap.bundle.mjs

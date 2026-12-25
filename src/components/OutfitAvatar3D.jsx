@@ -521,6 +521,60 @@ function disposeGroup(group) {
 }
 
 // view: "front" | "back" → vista fissa (usata dalla modalità 2D), senza rotazione
+// Luci, ombre e pavimento: gli stessi per l'avatar a schermo e per l'immagine da condividere
+function setStage(scene, renderer) {
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping; // conserva le tinte reali dei colori
+  renderer.toneMappingExposure = 1.0;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene.add(new THREE.HemisphereLight("#ffffff", "#d6d3d1", 0.55));
+  const key = new THREE.DirectionalLight("#ffffff", 1.35);
+  key.position.set(1.4, 10, 2.2); key.castShadow = true; // luce alta: l'ombra intera (testa compresa) resta sul pavimento
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.bias = -0.0008;
+  key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 30 }); key.shadow.camera.updateProjectionMatrix();
+  scene.add(key);
+  const rim = new THREE.DirectionalLight("#ffffff", 0.5);
+  rim.position.set(-4, 3, -4);
+  scene.add(rim);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+  scene.add(floor);
+  // ombra di contatto morbida sotto i piedi (si vede da ogni angolazione)
+  const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+  const cx = cv.getContext("2d"); const gr = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, "rgba(0,0,0,0.38)"); gr.addColorStop(0.55, "rgba(0,0,0,0.16)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+  contact.rotation.x = -Math.PI / 2; contact.position.set(0, 0.003, 0.08); contact.renderOrder = 1;
+  scene.add(contact);
+  return pmrem;
+}
+
+/** Disegna l'avatar una volta sola, su sfondo trasparente, e restituisce un canvas (per l'immagine da condividere) */
+export function renderAvatarCanvas({ outfit, options, gender, isDressMode, width, height }) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  const scene = new THREE.Scene();
+  renderer.setPixelRatio(1);
+  renderer.setSize(width, height);
+  renderer.setClearColor(0x000000, 0);
+  const pmrem = setStage(scene, renderer);
+  const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 100);
+  camera.position.set(1.5, 2.1, 7.7); camera.lookAt(0, 1.72, 0);
+  const figure = buildFigure(outfit, options, gender, isDressMode);
+  scene.add(figure);
+  renderer.render(scene, camera);
+  const out = document.createElement("canvas"); out.width = width; out.height = height;
+  out.getContext("2d").drawImage(renderer.domElement, 0, 0, width, height);
+  disposeGroup(figure); scene.environment?.dispose(); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss?.();
+  return out;
+}
+
 export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDressMode, height = 440, view = null }) {
   const mountRef = useRef(null);
   const stateRef = useRef(null);
@@ -542,39 +596,9 @@ export default function OutfitAvatar3D({ outfit = {}, options = {}, gender, isDr
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(el.clientWidth, height);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NeutralToneMapping; // conserva le tinte reali dei colori
-    renderer.toneMappingExposure = 1.0;
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.55;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const pmrem = setStage(scene, renderer);
     el.appendChild(renderer.domElement);
     renderer.domElement.style.touchAction = "pan-y";
-
-    scene.add(new THREE.HemisphereLight("#ffffff", "#d6d3d1", 0.55));
-    const key = new THREE.DirectionalLight("#ffffff", 1.35);
-    key.position.set(1.4, 10, 2.2); key.castShadow = true; // luce alta: l'ombra intera (testa compresa) resta sul pavimento
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.bias = -0.0008;
-    key.shadow.normalBias = 0.02;
-    Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 30 }); key.shadow.camera.updateProjectionMatrix();
-    scene.add(key);
-    const rim = new THREE.DirectionalLight("#ffffff", 0.5);
-    rim.position.set(-4, 3, -4);
-    scene.add(rim);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
-    scene.add(floor);
-    // ombra di contatto morbida sotto i piedi (si vede da ogni angolazione)
-    const cv = document.createElement("canvas"); cv.width = cv.height = 128;
-    const cx = cv.getContext("2d"); const gr = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, "rgba(0,0,0,0.38)"); gr.addColorStop(0.55, "rgba(0,0,0,0.16)"); gr.addColorStop(1, "rgba(0,0,0,0)");
-    cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
-    const contact = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
-    contact.rotation.x = -Math.PI / 2; contact.position.set(0, 0.003, 0.08); contact.renderOrder = 1;
-    scene.add(contact);
 
     // vista fissa: nessun controllo, si disegna solo quando cambia qualcosa
     const controls = view ? { update() {}, dispose() {}, autoRotate: false } : new OrbitControls(camera, renderer.domElement);

@@ -1,4 +1,5 @@
 import ColorFamilies from "@/components/ColorFamilies";
+import GapFinder from "@/components/GapFinder";
 import { useMemo, useState } from "react";
 import { Plus, Trash2, Pencil, Check, Mic, Square, Loader2 } from "lucide-react";
 import { canListen, listen, parseGarment } from "@/lib/garmentSpeech";
@@ -237,6 +238,8 @@ export default function Wardrobe() {
             <p className="text-sm text-gray-500 mt-1">Aggiungi i capi che hai: HueFit li userà per suggerirti outfit abbinati secondo le regole dello stile.</p>
           </div>
           {w.items.length > 0 && <CloudBanner />}
+          {gender && w.items.length >= 3 && <GapFinder items={w.items} gender={gender} nameOf={itemName}
+            onAdd={(it) => open({ ...it, mode: "solid", seasons: it.seasons || SEASONS.map((s) => s.key) })} />}
           {!gender && <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
             <ChoiceGroup label="Il guardaroba è da" value={gender} onChange={(g) => setWardrobeGender(g)}
               options={[{ key: "uomo", label: "Uomo", icon: <GenderIcon gender="uomo" /> }, { key: "donna", label: "Donna", icon: <GenderIcon gender="donna" /> }]} />

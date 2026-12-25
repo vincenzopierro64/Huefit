@@ -86,6 +86,26 @@ function fitsOccasion(it, base) {
 
 const FIT = { top: "topFit", bottom: "bottomFit", jacket: "jacketFit" };
 
+/** Gli outfit che rispettano tutte le regole: { ctx, outfit } oppure null */
+function evalOutfit(items, base) {
+  const { gender, occasion } = base;
+    const has = { top: !!items.top, bottom: !!items.bottom, jacket: !!items.jacket };
+    let ctx = { ...base, outfitType: items.dress ? "dress" : "two_piece" };
+    for (const it of Object.values(items)) ctx = itemCtx(ctx, it);
+    ctx.multi = Object.fromEntries(Object.entries(items).filter(([, it]) => it.colors.length > 1).map(([p, it]) => [p, it.colors.slice(1)]));
+    const outfit = Object.fromEntries(Object.entries(items).map(([p, it]) => [p, it.colors[0]]));
+    const ps = Object.keys(outfit);
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+      const a = ps[i], b = ps[j];
+      if (!compatible(ctx, a, outfit[a], b, outfit[b]) || !multiOK(ctx, a, outfit[a], b, outfit[b])) return null;
+    }
+    if (violations(ctx, outfit, ORDER, []).length) return null;
+    // vestibilità coerenti (proporzioni)
+    const fits = Object.fromEntries(Object.entries(FIT).filter(([p]) => items[p]).map(([p, f]) => [f, items[p].fit || "regolare"]));
+    for (const [p, f] of Object.entries(FIT)) if (items[p] && !fitOptions(f, fits, occasion, gender, has).includes(fits[f])) return null;
+    return { ctx, outfit };
+}
+
 /**
  * Restituisce { outfits, reason }. Ogni outfit: { items: {pezzo: capo}, ctx, outfit: {pezzo: colore}, colors }
  * opts: { gender, occasion, timeSlot, season, palette, temp }
@@ -112,23 +132,7 @@ export function suggest(wardrobe, opts) {
   }
 
   const out = [];
-  const tryOutfit = (items) => {
-    const has = { top: !!items.top, bottom: !!items.bottom, jacket: !!items.jacket };
-    let ctx = { ...base, outfitType: items.dress ? "dress" : "two_piece" };
-    for (const it of Object.values(items)) ctx = itemCtx(ctx, it);
-    ctx.multi = Object.fromEntries(Object.entries(items).filter(([, it]) => it.colors.length > 1).map(([p, it]) => [p, it.colors.slice(1)]));
-    const outfit = Object.fromEntries(Object.entries(items).map(([p, it]) => [p, it.colors[0]]));
-    const ps = Object.keys(outfit);
-    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
-      const a = ps[i], b = ps[j];
-      if (!compatible(ctx, a, outfit[a], b, outfit[b]) || !multiOK(ctx, a, outfit[a], b, outfit[b])) return null;
-    }
-    if (violations(ctx, outfit, ORDER, []).length) return null;
-    // vestibilità coerenti (proporzioni)
-    const fits = Object.fromEntries(Object.entries(FIT).filter(([p]) => items[p]).map(([p, f]) => [f, items[p].fit || "regolare"]));
-    for (const [p, f] of Object.entries(FIT)) if (items[p] && !fitOptions(f, fits, occasion, gender, has).includes(fits[f])) return null;
-    return { ctx, outfit };
-  };
+  const tryOutfit = (items) => evalOutfit(items, base);
 
   for (const shape of shapes) {
     const jackets = [...P.jacket, null];
@@ -181,4 +185,94 @@ export function closest(outfits, current) {
   let best = 0;
   outfits.forEach((o, i) => { if (same(o) > same(outfits[best])) best = i; });
   return best;
+}
+
+// ── "Cosa mi manca?": il capo nuovo che sblocca più abbinamenti ──
+// Colori da consigliare per un acquisto: quelli facili da trovare e da portare, dai più versatili
+const BUY = ["blu_navy", "bianco", "grigio", "beige", "nero", "antracite", "grigio_chiaro", "grigio_scuro", "panna", "blu_notte", "blu", "celeste", "azzurro", "jeans",
+  "marrone", "marrone_scuro", "cioccolato", "cammello", "cognac", "cuoio", "tabacco", "tortora", "sabbia", "verde_oliva", "verde_militare", "verde_bosco", "bordeaux", "ruggine", "senape", "rosa_cipria", "terracotta"];
+const BUY_SHOES = ["bianco", "nero", "marrone", "cognac", "cuoio", "marrone_scuro", "cioccolato", "blu_navy", "beige", "grigio", "tabacco", "bordeaux"];
+const buyRank = (piece, c) => { const L = piece === "shoes" ? BUY_SHOES : BUY, i = L.indexOf(c); return i < 0 ? L.length + 10 : i; };
+const BUY_TYPES = ["sneakers", "stringate", "mocassini", "stivaletti", "decollete", "ballerine", "sandali"]; // dalle scarpe più versatili
+const MAIN_NEEDED = ["top", "bottom", "shoes"];
+const ALL_SEASONS = ["inverno", "mezza", "estate"];
+const seasonsOf = (it) => (it.seasons?.length ? it.seasons : ALL_SEASONS);
+const share = (items) => ALL_SEASONS.some((s) => items.every((it) => seasonsOf(it).includes(s)));
+
+/**
+ * Per ogni capo che non hai conta gli abbinamenti nuovi che sblocca con quello che hai già.
+ * Un abbinamento = top + parte sotto + scarpe (o vestito + scarpe). Una giacca nuova conta solo gli abbinamenti
+ * che oggi nessuna delle tue giacche completa (altrimenti non è un capo che manca).
+ * occasion: "formale" | "semiformale" | "casual". Restituisce { now, need, tips: [{ item, count, others, example }] }.
+ * È un generatore: ogni yield è l'avanzamento 0..1, così la pagina non si blocca con guardaroba grandi.
+ */
+export function* gapSteps(wardrobe, { gender, occasion }) {
+  const female = gender === "donna";
+  const own = wardrobe.filter((it) => it.colors?.length); // anche i capi da lavare: li hai
+  const bases = ["giorno", "sera"].map((timeSlot) => ({ gender, occasion, timeSlot, pantsLength: "long", topSleeves: "long" }));
+  const fitsAt = (it) => bases.map((b) => fitsOccasion(it, { ...b, outfitType: it.piece === "dress" ? "dress" : "two_piece" }));
+  const pool = (p) => own.filter((it) => it.piece === p).map((it) => ({ it, at: fitsAt(it) })).filter((x) => x.at.some(Boolean));
+  const P = Object.fromEntries(["top", "bottom", "jacket", "shoes", "dress"].map((p) => [p, pool(p)]));
+  // l'abbinamento regge, da solo o con una giacca del guardaroba (nel formale la giacca serve)?
+  const works = (parts) => {
+    const its = parts.map((x) => x.it);
+    if (!share(its)) return false;
+    const items = Object.fromEntries(its.map((it) => [it.piece, it]));
+    return bases.some((base, bi) => {
+      if (!parts.every((x) => x.at[bi])) return false;
+      if (items.jacket) return !!evalOutfit(items, base);
+      let ctx = { ...base, outfitType: items.dress ? "dress" : "two_piece" };
+      for (const it of its) ctx = itemCtx(ctx, it);
+      if (!isRequired("jacket", ctx)) return !!evalOutfit(items, base);
+      return P.jacket.some((j) => j.at[bi] && share([...its, j.it]) && evalOutfit({ ...items, jacket: j.it }, base));
+    });
+  };
+  const combos = (x) => { // tutte le combinazioni con i capi che hai che contengono x (null: solo i capi che hai)
+    const p = x?.it.piece, L = (k) => (p === k ? [x] : P[k]), out = [];
+    if (p !== "dress") for (const t of L("top")) for (const b of L("bottom")) for (const s of L("shoes")) out.push(p === "jacket" ? [t, b, s, x] : [t, b, s]);
+    if (female && p !== "top" && p !== "bottom") for (const d of L("dress")) for (const s of L("shoes")) out.push(p === "jacket" ? [d, s, x] : [d, s]);
+    return out;
+  };
+  const base = combos(null);
+  let now = 0;
+  for (let i = 0; i < base.length; i++) { if (works(base[i])) now++; if (i % 40 === 39) yield 0; }
+
+  // abbinamenti che una giacca del guardaroba completa già
+  const key = (parts) => parts.filter((x) => x.it.piece !== "jacket").map((x) => x.it.id).join("|");
+  const covered = new Set();
+  for (let i = 0; i < base.length; i++) { if (P.jacket.some((j) => works([...base[i], j]))) covered.add(key(base[i])); if (i % 40 === 39) yield 0; }
+
+  // candidati: tipi di capo × colori da consigliare, tranne quelli che hai già
+  const kinds = [["top", "shirt"], ...(occasion === "casual" ? [["top", "tshirt"]] : []), ["bottom", "pants"], ...(female ? [["bottom", "gonna"], ["dress", undefined]] : []), ["jacket", undefined],
+    ...shoeTypes(gender, occasion).map((k) => ["shoes", k])];
+  const cands = [];
+  for (const [piece, sub] of kinds) for (const c of BUY) {
+    if (own.some((it) => it.piece === piece && (it.sub || undefined) === sub && it.colors.length === 1 && it.colors[0] === c)) continue;
+    const it = { piece, sub, colors: [c], seasons: sub === "sandali" ? ["estate"] : ALL_SEASONS, fit: "regolare" };
+    const at = fitsAt(it);
+    if (at.some(Boolean)) cands.push({ it, at });
+  }
+  const scored = [];
+  for (let i = 0; i < cands.length; i++) {
+    const x = cands[i], ok = [];
+    let n = 0;
+    for (const c of combos(x)) { if (!(x.it.piece === "jacket" && covered.has(key(c))) && works(c)) ok.push(c); if (++n % 40 === 0) yield i / cands.length; }
+    if (ok.length) scored.push({ x, ok });
+    yield (i + 1) / cands.length;
+  }
+  // conta quanti abbinamenti sblocca; a risultato simile vince il colore più facile da trovare e da portare
+  const rank = (s) => s.ok.length * (1 - 0.012 * buyRank(s.x.it.piece, s.x.it.colors[0]) - (s.x.it.piece === "shoes" ? 0.03 * BUY_TYPES.indexOf(s.x.it.sub) : 0));
+  scored.sort((a, b) => rank(b) - rank(a));
+  // un consiglio per tipo di capo (le scarpe una volta sola), con gli altri colori che rendono quasi uguale
+  const tips = [], seen = new Set();
+  for (const s of scored) {
+    const { piece, sub, colors } = s.x.it, k = piece === "shoes" ? "shoes" : `${piece}:${sub || ""}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const others = scored.filter((o) => o !== s && o.x.it.piece === piece && o.x.it.sub === sub && o.ok.length >= s.ok.length * 0.8).slice(0, 3).map((o) => o.x.it.colors[0]);
+    tips.push({ item: s.x.it, count: s.ok.length, others, example: s.ok[0].map((e) => e.it).filter((it) => it !== s.x.it), color: colors[0] });
+    if (tips.length === 5) break;
+  }
+  const need = MAIN_NEEDED.filter((p) => !P[p].length && !(female && p !== "shoes" && P.dress.length));
+  return { now, need, tips };
 }

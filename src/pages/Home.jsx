@@ -3,7 +3,7 @@ import ColorFamilies from "@/components/ColorFamilies";
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowLeft, RotateCcw, Heart, Pencil } from "lucide-react";
+import { ArrowRight, ArrowLeft, RotateCcw, Share2, Heart, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import StepIndicator from "@/components/StepIndicator";
@@ -40,6 +40,7 @@ import {
 const STORAGE_KEY = "stileperfetto_wizard_v2";
 import { loadFavorites, saveFavorites } from "@/lib/favorites";
 import { Ico, icoNode } from "@/components/Ico";
+import ShareOutfit from "@/components/ShareOutfit";
 
 const DEFAULT_AVATAR = {
   topType: "tshirt", topSleeves: "short", jacketOpen: true, hatStyle: "fedora",
@@ -85,7 +86,9 @@ function reducer(s, a) {
       if (s.gender === a.value) return s;
       return { ...s, gender: a.value, outfitType: a.value === "uomo" ? "two_piece" : null, start: [], ...clearColors, avatar: { ...s.avatar, bottomType: "pants" } };
     case "time": return s.timeSlot === a.value ? s : { ...s, timeSlot: a.value, ...clearColors };
-    case "occasion": return s.occasion === a.value ? s : { ...s, occasion: a.value, ...clearColors };
+    case "occasion": return s.occasion === a.value ? s : { ...s, occasion: a.value, ...clearColors,
+      // nel Business si parte dalla camicia a maniche lunghe (la maglietta si può scegliere a mano)
+      avatar: a.value === "semiformale" ? { ...s.avatar, topType: "shirt", topSleeves: "long" } : s.avatar };
     case "outfitType": return s.outfitType === a.value ? s : { ...s, outfitType: a.value, start: [], ...clearColors };
     case "start": {
       // i capi appena scelti ripartono da vestibilità regolare
@@ -524,6 +527,14 @@ export default function Home() {
     }
   }
 
+  const shareData = () => ({
+    title: [{ formale: "Formale", semiformale: "Business", casual: "Casual" }[s.occasion], { giorno: "Giorno", sera: "Sera", misto: "Versatile" }[s.timeSlot]].filter(Boolean).join(" · "),
+    pieces: ["jacket", isDress ? "dress" : "top", "tie", "belt", ...(isDress ? [] : ["bottom"]), female ? "collant" : "socks", "shoes", "bag", "hat", "jewels"].filter((p) => outfit[p])
+      .map((p) => ({ label: { jacket: "Giacca", dress: "Vestito", top: av.topType === "tshirt" ? "Maglietta" : "Camicia", tie: "Cravatta", belt: "Cintura", bottom: bottomIsSkirt ? "Gonna" : "Pantalone",
+        socks: "Calzini", collant: "Collant", shoes: "Scarpe", bag: "Borsa", hat: "Cappello", jewels: "Gioielli" }[p], colors: [outfit[p], sec(p), ter(p)].filter(Boolean) })),
+    avatar: { outfit: preview, options: avFull, gender: s.gender, isDressMode: isDress },
+  });
+
   // ── Componenti di passo ──
   function renderColorStep(step) {
     const piece = pieceFor[step];
@@ -798,6 +809,10 @@ export default function Home() {
                   )}
                 </div>
 
+                <ShareOutfit getData={shareData}
+                  className="w-full min-h-[56px] flex items-center justify-center gap-2 px-3 rounded-2xl border-2 border-sky-200 bg-sky-50 text-sky-900 text-base font-semibold shadow-sm transition active:scale-[0.98]">
+                  <Share2 className="w-5 h-5" /> Condividi l'outfit
+                </ShareOutfit>
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <button type="button" onClick={saveFavorite} disabled={s.saved}
                     className="min-h-[76px] flex flex-col items-center justify-center gap-1.5 px-2 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white text-base font-semibold leading-tight shadow-sm transition active:scale-95 disabled:opacity-50">
